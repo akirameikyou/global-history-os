@@ -534,7 +534,7 @@
   </div>
   <button class="tgl" id="infoBtn" type="button">出典</button>
   <a class="tgl" id="langBtn" hreflang="en" title="English">EN</a>
-  <a class="tgl" id="calLink" target="_blank" rel="noopener" title="いまの行事は、行事カレンダーへ"><span class="cal-long">行事カレンダー ↗</span><span class="cal-short">行事 ↗</span></a>
+  <a class="tgl" id="calLink" hidden style="display:none" target="_blank" rel="noopener" title="いまの行事は、行事カレンダーへ"><span class="cal-long">行事カレンダー ↗</span><span class="cal-short">行事 ↗</span></a>
 </div>
 
 <!-- 出典（万次郎版の「航路について」の位置） -->
@@ -555,7 +555,7 @@
       <button class="zoombtn" id="nextY" type="button" title="1年進む" aria-label="1年進む">›</button>
       <button class="zoombtn" id="zoomIn" type="button" title="拡大" aria-label="拡大">＋</button>
       <button class="zoombtn" id="zoomOut" type="button" title="縮小" aria-label="縮小">－</button>
-      <button class="now" id="nowBtn" type="button" aria-pressed="false" title="NOW：いまの行事（今日の前後）を地球と年代バーに出す。歴史の年はしまっておき、もう一度押すと戻る。カメラは動かしません">NOW / 現在</button>
+      <button class="now" id="nowBtn" hidden style="display:none" type="button" aria-pressed="false" title="NOW：いまの行事（今日の前後）を地球と年代バーに出す。歴史の年はしまっておき、もう一度押すと戻る。カメラは動かしません">NOW / 現在</button>
     </div>
   </div>
   <svg id="tl"></svg>
@@ -569,7 +569,7 @@
   <div><span class="lg-dot spread"></span>海外への広がり（道場の設立・初の指導）</div>
   <div><span class="lg-dot world"></span>World Events（同時代の世界）</div>
   <div><span class="lg-dot net"></span>合気会の海外組織がある国（現在）</div>
-  <div><span class="lg-dot event"></span>いまの行事（NOW）</div>
+  <div hidden style="display:none"><span class="lg-dot event"></span>いまの行事（NOW）</div>
   <div><span class="lg-term">紫の語</span>＝用語（押すと説明）</div>
 </div>
 
@@ -1016,7 +1016,9 @@ playBtn.onclick = () => {
 // データ：行事カレンダー（aikido-history-os）の data/events.json。行事を入れるのはカレンダー側の1か所だけで、Focus は読むだけ。
 // 見本（sample: true）は公開の画面に出さない。確かめの時だけ ?samples=1。今日を変えて試す時は ?today=YYYY-MM-DD。
 const QS = new URLSearchParams(location.search);
-const SHOW_SAMPLES = QS.get('samples') === '1';
+// 2026-12-01 合気会のお願いにより行事は出さない（答え待ち）。行事を戻すときは EVENTS_OFF を false に。
+const EVENTS_OFF = true;
+const SHOW_SAMPLES = !EVENTS_OFF && QS.get('samples') === '1';
 const TYPE_JA = UI.types[LANG];
 const STATE_JA = UI.states[LANG];
 const WD = isEn ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['日', '月', '火', '水', '木', '金', '土'];
@@ -1177,7 +1179,7 @@ function placeTimeline() { const tb = document.getElementById('timelineBar'); tb
 addEventListener('resize', placeTimeline); placeTimeline();
 
 emit();
-if (new URLSearchParams(location.search).get('now') === '1') setNow(true); // 表紙の「いまの行事」から開いたとき
+if (!EVENTS_OFF && new URLSearchParams(location.search).get('now') === '1') setNow(true); // 表紙の「いまの行事」から開いたとき
 window.__ueshiba = { State, world }; // 確かめ用
 </script>
 </body></html>

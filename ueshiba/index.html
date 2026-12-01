@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>History OS｜合氣道 Focus（植芝盛平）</title>
-<meta name="description" content="植芝盛平の生涯と、合氣道が世界へ広がる歩み、そしていまの行事を、地球と年代バーでたどる History OS の合氣道 Focus（個人制作・合気会の公式サイトではありません）。" />
+<meta name="description" content="植芝盛平の生涯と、合氣道が世界へ広がる歩みを、地球と年代バーでたどる History OS の合氣道 Focus（個人制作・合気会の公式サイトではありません）。" />
 <link rel="canonical" href="https://akirameikyou.github.io/global-history-os/ueshiba/" />
 <link rel="alternate" hreflang="ja" href="index.html" />
 <link rel="alternate" hreflang="en" href="index.html?lang=en" />
@@ -167,14 +167,14 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
 
     <div class="enter-wrap">
       <button class="enter primary" id="enterBtn" type="button"><span data-k="enter">歴史をたどる</span><span class="arw">→</span><small data-k="enterSub">年代バーで、生涯と海外への広がりを</small></button>
-      <button class="enter now" id="nowEnter" type="button"><span data-k="now">いまの行事</span><span class="arw">●</span><small data-k="nowSub">NOW：世界の合気会の演武会・講習会</small></button>
+      <button class="enter now" id="nowEnter" hidden style="display:none" type="button"><span data-k="now">いまの行事</span><span class="arw">●</span><small data-k="nowSub">NOW：世界の合気会の演武会・講習会</small></button>
     </div>
 
     <div class="guide" aria-label="入口ガイド">
       <button data-dialog="intro" type="button"><span class="g-num">01 / INTRO</span><span class="g-title" data-k="g1t">この世界について</span><span class="g-copy" data-k="g1c">開祖の生涯と、合氣道が世界へ広がる歩み。</span></button>
-      <button data-dialog="view" type="button"><span class="g-num">02 / HOW TO VIEW</span><span class="g-title" data-k="g2t">見方</span><span class="g-copy" data-k="g2c">年代バー・NOW・地球の上の印。</span></button>
+      <button data-dialog="view" type="button"><span class="g-num">02 / HOW TO VIEW</span><span class="g-title" data-k="g2t">見方</span><span class="g-copy" data-k="g2c">年代バーと地球の上の印。</span></button>
       <button data-dialog="method" type="button"><span class="g-num">03 / METHOD</span><span class="g-title" data-k="g3t">資料の扱い</span><span class="g-copy" data-k="g3c">分かれる記述と、地点の確かさ。</span></button>
-      <button data-dialog="sources" type="button"><span class="g-num">04 / SOURCES</span><span class="g-title" data-k="g4t">出典と資料</span><span class="g-copy" data-k="g4c">合気会の沿革・百科事典・行事の告知。</span></button>
+      <button data-dialog="sources" type="button"><span class="g-num">04 / SOURCES</span><span class="g-title" data-k="g4t">出典と資料</span><span class="g-copy" data-k="g4c">合気会の沿革・百科事典。</span></button>
     </div>
   </main>
 
@@ -188,7 +188,7 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
     <div class="d-kicker">01 / INTRO</div><h2>天地を一家に</h2>
     <p>History OS は、歴史を年表だけでなく、時間・場所・人物・同時代の世界を重ねて見るための試みです。</p>
     <p>植芝盛平（1883–1969）は、紀州・田辺に生まれ、武術の修行、北海道の開拓、綾部での精神の探求を経て、合氣道を生みました。開祖は、世界が仲良く一つの家族のようであることを祈り、道歌にこう詠んでいます。「美（うるわ）しき この天地の 御姿は 主（ぬし）のつくりし 一家なりけり」（『合気神髄』189頁）。</p>
-    <p>合氣道 Focus では、開祖の生涯の拠点と移動を地球の上にたどり、1950年代からの海外への広がり、同時代の世界の出来事を同じ年代バーに重ねます。NOW では、世界の合気会の道場・団体の、いまの行事を見ることができます。</p>
+    <p>合氣道 Focus では、開祖の生涯の拠点と移動を地球の上にたどり、1950年代からの海外への広がり、同時代の世界の出来事を同じ年代バーに重ねます。</p>
     <p>掲載は植芝盛平と合気会（公益財団法人合気会）に限ります。個人制作のファンサイトで、合気会の公式サイトではありません。</p>
     <button class="close" type="button">CLOSE</button>
   </div></dialog>
@@ -199,8 +199,7 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
       <div class="step"><b>年代バー</b><span>カーソルをドラッグして年を動かします。背景のドラッグで年代を動かし、背景を押すとその年へ。‹ ▶ › で1年ずつ・再生、＋ − で拡大・縮小。段は上から、年譜・海外・世界。</span></div>
       <div class="step"><b>右</b><span>今の場所と、人物年譜（LIFE）。年譜の行を押すと、その年へ移ってカードが開きます。カードには「この頃」「土地」「時代と世界」。紫の語を押すと用語の説明。</span></div>
       <div class="step"><b>左</b><span>World Events（この年の前後の世界）と、海外への広がり（この年まで）。</span></div>
-      <div class="step"><b>NOW</b><span>年代バーの <strong>NOW / 現在</strong> を押すと、いまの行事を地球と年代バー（月の目盛り）に出し、左の枠が国内・海外の行事に替わります。もう一度押すと元の年に戻ります。</span></div>
-      <div class="step"><b>地球</b><span><i class="dot life"></i>生涯の拠点（いまいる所は明るく、去った所は淡く。線は移動）<br><i class="dot spread"></i>海外への広がり <i class="dot world"></i>同時代の世界 <i class="dot net"></i>合気会の海外組織がある国（現在） <i class="dot event"></i>いまの行事</span></div>
+      <div class="step"><b>地球</b><span><i class="dot life"></i>生涯の拠点（いまいる所は明るく、去った所は淡く。線は移動）<br><i class="dot spread"></i>海外への広がり <i class="dot world"></i>同時代の世界 <i class="dot net"></i>合気会の海外組織がある国（現在）</span></div>
       <div class="step"><b>カメラ</b><span>地球が回るのは、カードの「地点を見る」を押したときだけです。年を送っても地球は動きません。</span></div>
     </div>
     <button class="close" type="button">CLOSE</button>
@@ -212,7 +211,6 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
       <div class="step"><b>分かれる記述</b><span>資料によって年が分かれる所は、本体の「出典」にまとめています（例：北海道への移住 1911／1912、1948年の合気会の認可）。確かめられなかった記述は外すか、確かめられた形に直しています（例：1947年の改組、1961年のハワイ訪問）。</span></div>
       <div class="step"><b>地点</b><span>日本の拠点は、町や建物の位置に置いています（田辺は元町の町域、白滝は上白滝、綾部は大本本部、東京は芝白金と若松町の本部道場、岩間は合気神社）。生家そのものの位置は資料に見当たりません。海外の点は国や都市の代表の位置です。</span></div>
       <div class="step"><b>時代と世界</b><span>カードの「時代と世界」は、同じ年のよく知られた出来事だけを書き、開祖との因果は書きません。世界的な流行病は、発生地の印を出しません。</span></div>
-      <div class="step"><b>行事</b><span>いまの行事は、行事カレンダーと同じデータを読みます。行事を入れるのはカレンダーの1か所だけです。</span></div>
     </div>
     <button class="close" type="button">CLOSE</button>
   </div></dialog>
@@ -224,7 +222,6 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
       <div class="step"><b>年譜</b><span>以前の合氣道版で採用した「植芝盛平年譜」（年表写真）を、ネットで照合したもの。</span></div>
       <div class="step"><b>カード</b><span>ウィキペディア「植芝盛平」（日本語版・英語版）と合気会の沿革。</span></div>
       <div class="step"><b>海外</b><span>『合気道のあゆみ』の周年の記述と、各国の合気会の公式ページ。設立年には周年から逆算したものを含みます。</span></div>
-      <div class="step"><b>行事</b><span>主催者の公式の告知（行事カレンダーのデータ）。</span></div>
       <div class="step"><b>地図・地球</b><span>OpenStreetMap・国土地理院（地点の座標）。地球の画像は NASA Blue Marble。</span></div>
     </div>
     <p class="fine">各機関が本サイトを推薦・監修するものではありません。</p>
@@ -242,41 +239,38 @@ const EN = {
   dokaNote: '— a poem (dōka) by the Founder (Aiki Shinzui, p. 189)',
   lead: 'Born in Tanabe, Kii, he lived on the plains of Hokkaido, in Ayabe, Tokyo and Iwama. From his path Aikido was born, and it crossed the seas to spread around the world. Today, practice continues in dojos everywhere.',
   enter: 'Follow the history', enterSub: 'his life and Aikido spreading abroad, on a timeline', now: 'Current events', nowSub: 'NOW: demonstrations and seminars of the Aikikai worldwide',
-  g1t: 'About', g1c: 'The Founder\'s life and the spread of Aikido.', g2t: 'How to view', g2c: 'Timeline, NOW and the marks on the globe.',
-  g3t: 'Method', g3c: 'Where sources differ, and how places are set.', g4t: 'Sources', g4c: 'Aikikai history, encyclopedias, event announcements.',
+  g1t: 'About', g1c: 'The Founder\'s life and the spread of Aikido.', g2t: 'How to view', g2c: 'Timeline and the marks on the globe.',
+  g3t: 'Method', g3c: 'Where sources differ, and how places are set.', g4t: 'Sources', g4c: 'Aikikai history, encyclopedias.',
   foot: 'A personal fan site — not the official website of the Aikikai. / Globe: NASA Blue Marble', toc: 'History OS contents', loading: 'Preparing the globe…', back: '← Cover',
   introHtml: '<div class="d-kicker">01 / INTRO</div><h2>Heaven and earth as one family</h2>' +
     '<p>History OS is an attempt to see history not only as a timeline, but by overlaying time, place, people and the world of the same era.</p>' +
     '<p>Morihei Ueshiba (1883–1969) was born in Tanabe, Kii. Through martial training, pioneering in Hokkaido and spiritual searching in Ayabe, he created Aikido. The Founder prayed that the world might live in harmony like one family, and wrote in a poem: “How beautiful, this form of heaven and earth — one family, made by the Creator.”</p>' +
-    '<p>Aikido Focus follows the places where the Founder lived and the journeys between them on the globe, and overlays the spread of Aikido abroad from the 1950s and the events of the world on the same timeline. With NOW you can see current events of Aikikai dojos and groups around the world.</p>' +
+    '<p>Aikido Focus follows the places where the Founder lived and the journeys between them on the globe, and overlays the spread of Aikido abroad from the 1950s and the events of the world on the same timeline.</p>' +
     '<p>Coverage is limited to Morihei Ueshiba and the Aikikai Foundation. This is a personal fan site, not the official website of the Aikikai.</p><button class="close" type="button">CLOSE</button>',
   viewHtml: '<div class="d-kicker">02 / HOW TO VIEW</div><h2>How to view</h2><div class="steps">' +
     '<div class="step"><b>Timeline</b><span>Drag the cursor to change the year. Drag the background to scroll the years; click the background to go to that year. ‹ ▶ › step and play one year at a time; + − zoom. The rows are Life, Abroad and World.</span></div>' +
     '<div class="step"><b>Right</b><span>Where he is, and the chronology (LIFE). Click a line to go to that year and open its card, with “At this time”, “Place” and “The era and the world”. Click a purple word for an explanation.</span></div>' +
     '<div class="step"><b>Left</b><span>World Events (the world around this year) and Aikido abroad (up to this year).</span></div>' +
-    '<div class="step"><b>NOW</b><span>Press <strong>NOW</strong> on the timeline to show current events on the globe and on a monthly timeline; the left panels switch to events in Japan and abroad. Press again to return to the year you were viewing.</span></div>' +
-    '<div class="step"><b>Globe</b><span><i class="dot life"></i>Places he lived (bright where he is, faint where he has left; lines are journeys)<br><i class="dot spread"></i>Aikido abroad <i class="dot world"></i>World events <i class="dot net"></i>Countries with Aikikai organizations (today) <i class="dot event"></i>Current events</span></div>' +
+    '<div class="step"><b>Globe</b><span><i class="dot life"></i>Places he lived (bright where he is, faint where he has left; lines are journeys)<br><i class="dot spread"></i>Aikido abroad <i class="dot world"></i>World events <i class="dot net"></i>Countries with Aikikai organizations (today)</span></div>' +
     '<div class="step"><b>Camera</b><span>The globe only turns when you press “Show on globe” in a card. Changing the year does not move it.</span></div>' +
     '</div><button class="close" type="button">CLOSE</button>',
   methodHtml: '<div class="d-kicker">03 / METHOD</div><h2>Method</h2><div class="steps">' +
     '<div class="step"><b>Differences</b><span>Where sources give different years, this is noted under “Sources” in the main view (e.g. the move to Hokkaido, 1911/1912; the approval of the Aikikai in 1948). Statements that could not be confirmed were removed or corrected (e.g. a reorganization in 1947, the 1961 visit to Hawaii).</span></div>' +
     '<div class="step"><b>Places</b><span>Places in Japan are set at the town or building (Tanabe: Motomachi; Shirataki: Kami-Shirataki; Ayabe: Ōmoto headquarters; Tokyo: Shirogane and the Hombu Dojo in Wakamatsu-chō; Iwama: the Aiki Shrine). No source gives the exact birth house. Points abroad are representative locations of countries or cities.</span></div>' +
     '<div class="step"><b>The era</b><span>“The era and the world” in the cards lists only well-known events of the same year and does not claim causes. Worldwide epidemics are not marked at a place of origin.</span></div>' +
-    '<div class="step"><b>Events</b><span>Current events come from the same data as the event calendar; each event is entered in one place only.</span></div>' +
     '</div><button class="close" type="button">CLOSE</button>',
   sourcesHtml: '<div class="d-kicker">04 / SOURCES</div><h2>Sources</h2><div class="steps">' +
     '<div class="step"><b>Aikikai</b><span><a href="https://aikikai.or.jp/eng/aikido/history/" target="_blank" rel="noopener">History</a> · <a href="https://aikikai.or.jp/eng/aikido/message/" target="_blank" rel="noopener">Message from Doshu</a> · <a href="https://aikikai.or.jp/eng/about/overseasorganization/" target="_blank" rel="noopener">Overseas organizations</a>.</span></div>' +
     '<div class="step"><b>Chronology</b><span>The “Chronology of Morihei Ueshiba” adopted in the earlier Aikido edition, checked online.</span></div>' +
     '<div class="step"><b>Cards</b><span>Wikipedia “Morihei Ueshiba” (Japanese and English) and the Aikikai history. The English text is a draft translation from the Japanese.</span></div>' +
     '<div class="step"><b>Abroad</b><span>Anniversary records in “The Path of Aikido” and official pages of Aikikai organizations; some founding years are counted back from anniversaries.</span></div>' +
-    '<div class="step"><b>Events</b><span>Official announcements by the organizers (event calendar data).</span></div>' +
     '<div class="step"><b>Maps</b><span>OpenStreetMap and the Geospatial Information Authority of Japan (coordinates). Globe: NASA Blue Marble.</span></div>' +
     '</div><p class="fine">No institution endorses or supervises this site.</p><button class="close" type="button">CLOSE</button>',
 };
 if (LANG === 'en') {
   document.documentElement.lang = 'en';
   document.title = 'History OS | Aikido Focus (Morihei Ueshiba)';
-  document.querySelector('meta[name="description"]').content = 'Aikido Focus in History OS: follow the life of Morihei Ueshiba, the spread of Aikido around the world and current events on a globe and timeline. A personal project — not the official website of the Aikikai.';
+  document.querySelector('meta[name="description"]').content = 'Aikido Focus in History OS: follow the life of Morihei Ueshiba, the spread of Aikido around the world on a globe and timeline. A personal project — not the official website of the Aikikai.';
   document.querySelectorAll('[data-k]').forEach(el => { const v = EN[el.dataset.k]; if (v == null) return; if (/Html$/.test(el.dataset.k)) el.innerHTML = v; else el.textContent = v; el.hidden = false; });
   const l = document.getElementById('langLink'); l.href = location.pathname; l.textContent = '日本語'; l.hreflang = 'ja';
   document.getElementById('backBtn').setAttribute('aria-label', 'Back to the cover');
