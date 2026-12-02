@@ -10,7 +10,7 @@
 <title>History OS｜合氣道 Focus（植芝盛平）</title>
 <link rel="alternate" hreflang="ja" href="focusShell.html">
 <link rel="alternate" hreflang="en" href="focusShell.html?lang=en">
-<meta name="description" content="植芝盛平の生涯と、合氣道が世界へ広がる歩みを、地球と年代バーでたどる History OS の合氣道 Focus（個人制作・合気会の公式サイトではありません）。">
+<meta name="description" content="植芝盛平の生涯と、合氣道が世界へ広がる歩みを、地球と年代バーでたどる History OS の合氣道 Focus（個人製作のファンサイト・公益財団法人合気会の公式サイトではありません）。">
 <style>
   /* ↓ manjiro/focusShell.html の CSS をそのまま写した（History OS の統一の見た目） */
   :root{
@@ -482,7 +482,7 @@
 <body>
 
 <div id="globeViz"></div>
-<div class="attrib attrib2" id="attrib">地球: NASA Blue Marble<br>個人制作・合気会の公式サイトではありません</div>
+<div class="attrib attrib2" id="attrib">地球: NASA Blue Marble<br>個人製作のファンサイトです<br>公益財団法人合気会の公式サイトではありません</div>
 <a class="ryuoh" id="ryuohLink" href="https://akirameikyou.github.io/ryu-oh/" target="_blank" rel="noopener" title="合氣道用品 龍王（RYU-OH）の公式サイトへ"><img src="../assets/ryuoh_mark.png" alt="" width="26" height="26"><span>龍王 <small>RYU-OH</small></span></a>
 
 <div class="title">
@@ -555,7 +555,7 @@
       <button class="zoombtn" id="nextY" type="button" title="1年進む" aria-label="1年進む">›</button>
       <button class="zoombtn" id="zoomIn" type="button" title="拡大" aria-label="拡大">＋</button>
       <button class="zoombtn" id="zoomOut" type="button" title="縮小" aria-label="縮小">－</button>
-      <button class="now" id="nowBtn" hidden style="display:none" type="button" aria-pressed="false" title="NOW：いまの行事（今日の前後）を地球と年代バーに出す。歴史の年はしまっておき、もう一度押すと戻る。カメラは動かしません">NOW / 現在</button>
+      <button class="now" id="nowBtn" type="button" aria-pressed="false" title="NOW：いまの行事（今日の前後）を地球と年代バーに出す。歴史の年はしまっておき、もう一度押すと戻る。カメラは動かしません">NOW / 現在</button>
     </div>
   </div>
   <svg id="tl"></svg>
@@ -569,7 +569,7 @@
   <div><span class="lg-dot spread"></span>海外への広がり（道場の設立・初の指導）</div>
   <div><span class="lg-dot world"></span>World Events（同時代の世界）</div>
   <div><span class="lg-dot net"></span>合気会の海外組織がある国（現在）</div>
-  <div hidden style="display:none"><span class="lg-dot event"></span>いまの行事（NOW）</div>
+  <div><span class="lg-dot event"></span>いまの行事（NOW）</div>
   <div><span class="lg-term">紫の語</span>＝用語（押すと説明）</div>
 </div>
 
@@ -591,7 +591,7 @@ import { aikidoPersonFocus as PERSON0, aikidoChronology as CHRONO0, aikidoGlossa
 import { ueshibaPlaces as PLACES0, ueshibaStays as STAYS } from '../data/ueshiba_places.js?v=20261115g';
 import { ueshibaWorld as WORLD0 } from '../data/ueshiba_world.js?v=20261115g';
 import { aikidoDojos as NETWORK0, aikidoDojoFoundings as FOUND0, aikidoFirstContacts as FIRST0 } from '../data/ueshiba_spread.js?v=20261115g';
-import { UI } from '../data/ueshiba_i18n.js?v=20261115g';
+import { UI } from '../data/ueshiba_i18n.js?v=20261202b';
 import { EN } from '../data/ueshiba_en.js?v=20261115g';
 
 // ---------- 言語（?lang=en で英語。無ければ日本語）----------
@@ -611,7 +611,7 @@ const GLOSSARY = isEn ? Object.fromEntries(Object.values(EN.glossary).map(g => [
 const FOUND = isEn ? FOUND0.map(d => { const e = EN.spread[d.id]; return e ? { ...d, country: e.name, org: e.org || d.org, note: e.note } : d; }) : FOUND0;
 const FIRST = isEn ? FIRST0.map(d => { const e = EN.spread[d.id]; return e ? { ...d, region: e.name, note: e.note } : d; }) : FIRST0;
 const NETWORK = isEn ? NETWORK0.map(d => ({ ...d, country: EN.countries[d.country] || d.country })) : NETWORK0;
-import { CALENDAR_URL, EVENTS_URL, ICS_DIR, NOW_WINDOW } from '../data/ueshiba_config.js?v=20261115a';
+import { NOW_WINDOW, AIKIKAI_EVENTS_API, AIKIKAI_EVENT_PAGE, AIKIKAI_VENUES } from '../data/ueshiba_config.js?v=20261202a';
 
 // ---------- 定数（万次郎版と同じ約束）----------
 // 原則：年カーソル ≠ 年代バーの表示幅 ≠ カメラ。カメラを動かすのは「地点を見る」だけ（植芝版は自転もしない）。
@@ -923,8 +923,7 @@ document.getElementById('infoBody').innerHTML = T('sourcesHtml');
 infoBtn.onclick = () => { infoPanel.hidden = !infoPanel.hidden; infoBtn.classList.toggle('on', !infoPanel.hidden); };
 document.getElementById('infoClose').onclick = () => { infoPanel.hidden = true; infoBtn.classList.remove('on'); };
 const calLink = document.getElementById('calLink');
-const CAL_URL = isEn ? CALENDAR_URL.replace('/ja/', '/en/') : CALENDAR_URL;
-if (CAL_URL) calLink.href = CAL_URL; else calLink.hidden = true;
+calLink.hidden = true; calLink.removeAttribute('href'); // 行事カレンダーへの導線は出さない（2026-12-02 清水さんの決定）
 
 // ---------- タイムライン（万次郎版と同じ描き方：題・生涯バー・段・目盛り・カーソル）----------
 const tl = document.getElementById('tl'), SVGNS = 'http://www.w3.org/2000/svg';
@@ -1016,9 +1015,10 @@ playBtn.onclick = () => {
 // データ：行事カレンダー（aikido-history-os）の data/events.json。行事を入れるのはカレンダー側の1か所だけで、Focus は読むだけ。
 // 見本（sample: true）は公開の画面に出さない。確かめの時だけ ?samples=1。今日を変えて試す時は ?today=YYYY-MM-DD。
 const QS = new URLSearchParams(location.search);
-// 2026-12-01 合気会のお願いにより行事は出さない（答え待ち）。行事を戻すときは EVENTS_OFF を false に。
-const EVENTS_OFF = true;
-const SHOW_SAMPLES = !EVENTS_OFF && QS.get('samples') === '1';
+// 2026-12-02 行事は合気会「行事予定」に載っているものだけ（合気会の了承による）。行事カレンダー（aikido-history-os）は読まない・導線も出さない。
+// 全部止めるときは EVENTS_OFF を true に（NOW のボタンを隠す。表紙の入口は ueshiba/index.html で隠す）。
+const EVENTS_OFF = false;
+const EV_PAGE = isEn ? AIKIKAI_EVENT_PAGE.en : AIKIKAI_EVENT_PAGE.ja;
 const TYPE_JA = UI.types[LANG];
 const STATE_JA = UI.states[LANG];
 const WD = isEn ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['日', '月', '火', '水', '木', '金', '土'];
@@ -1050,11 +1050,23 @@ function inWindow(e) {
   const to = new Date(TODAY0); to.setMonth(to.getMonth() + NOW_WINDOW.aheadMonths);
   return evEnd(e) >= from && a <= to;
 }
-fetch(EVENTS_URL).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(j => {
-  const all = (j.events || []).filter(e => e.place && Number.isFinite(e.place.lat) && Number.isFinite(e.place.lng) && evStart(e));
-  EVENTS = all.filter(e => SHOW_SAMPLES || !e.sample).sort((a, b) => evStart(a) - evStart(b));
-  EV_HIDDEN = all.length - EVENTS.length; EV_STATUS = 'ok';
-}).catch(err => { console.warn('行事を読めませんでした', EVENTS_URL, err); EV_STATUS = 'fail'; }).finally(() => { if (State.now) emit(); });
+// 合気会の行事予定を読む（NOW を初めて開いた時に1度だけ。今年と来年）。日付は「2026/10/17」または「2026/10/17-2026/10/18」
+const aikDay = s => s.replace(/\//g, '-');
+function fromAikikai(d) {
+  const [a, b] = String(d.calendar_from_to || '').split('-').map(x => x.trim()).filter(Boolean);
+  if (!/^\d{4}\/\d{2}\/\d{2}$/.test(a || '')) return null;
+  const ll = AIKIKAI_VENUES[(d.calendar_place || '').trim()];
+  return { id: 'aik' + d.id, start: aikDay(a), end: b ? aikDay(b) : '', title: { lang: LANG, orig: d.calendar_title || '' },
+    place: { name: d.calendar_place || '', country: 'JP', lat: ll ? ll[0] : NaN, lng: ll ? ll[1] : NaN }, url: EV_PAGE };
+}
+let evLoad = null;
+function loadEvents() {
+  if (evLoad || EVENTS_OFF) return; const y = TODAY.getFullYear();
+  evLoad = Promise.all([y, y + 1].map(yr => fetch(AIKIKAI_EVENTS_API + '&lang=' + (isEn ? 'en' : 'jp') + '&year=' + yr).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })))
+    .then(js => { EVENTS = js.flatMap(j => j.data || []).map(fromAikikai).filter(Boolean).sort((a, b) => evStart(a) - evStart(b)); EV_STATUS = 'ok'; })
+    .catch(err => { console.warn('合気会の行事予定を読めませんでした', err); EV_STATUS = 'fail'; }).finally(() => { if (State.now) emit(); });
+}
+const hasLL = e => Number.isFinite(e.place.lat) && Number.isFinite(e.place.lng);
 const nowEvents = () => EVENTS.filter(inWindow);
 
 const nowBtn = document.getElementById('nowBtn');
@@ -1063,7 +1075,7 @@ function setNow(v) {
   if (v === State.now) return;
   State.now = v; nowBtn.classList.toggle('on', v); document.body.classList.toggle('now-on', v); nowBtn.setAttribute('aria-pressed', String(v));
   ['prevY', 'nextY', 'playBtn', 'zoomIn', 'zoomOut'].forEach(id => { document.getElementById(id).disabled = v; });
-  if (v) { stopPlay(); saved = { vp: { ...State.vp }, sel: State.sel }; State.sel = null; }
+  if (v) { loadEvents(); stopPlay(); saved = { vp: { ...State.vp }, sel: State.sel }; State.sel = null; }
   else if (saved) { State.vp = saved.vp; State.sel = saved.sel; saved = null; }
   if (!detailCard.hidden) detailCard.hidden = true;
   emit();
@@ -1074,7 +1086,7 @@ function setSpSec(now) {
   document.getElementById('wlPanel').classList.remove('nowmode');
   document.getElementById('spSec').innerHTML = T('spSec');
 }
-const calA = label => '<a href="' + esc(CAL_URL) + '" target="_blank" rel="noopener" style="color:#fff3cf">' + label + '</a>';
+const calA = label => '<a href="' + esc(EV_PAGE) + '" target="_blank" rel="noopener" style="color:#fff3cf">' + label + '</a>'; // 合気会の行事予定へ
 // NOW の左：上の枠＝国内、下の枠＝海外（北斎版の HOLDINGS と同じく、枠は増やさずに意味を切り替える）。
 // これからの行事を日付の順に。この1か月に終わった行事は下に淡く
 function nowLists() {
@@ -1083,17 +1095,18 @@ function nowLists() {
   document.getElementById('worldSec').innerHTML = T('jpSec');
   document.getElementById('spSec').innerHTML = T('ovSec');
   worldList.innerHTML = ''; spList.innerHTML = '';
-  if (EV_STATUS !== 'ok') { worldList.appendChild(mk('div', 'wl-empty', EV_STATUS === 'loading' ? T('evLoading') : T('evFail') + calA(T('calLong')))); return; }
+  spList.appendChild(mk('div', 'wl-empty', T('evSource') + calA(T('evPage')))); // 下の枠：出どころと「詳しくは合気会の告知で」
+  if (EV_STATUS !== 'ok') { worldList.appendChild(mk('div', 'wl-empty', EV_STATUS === 'loading' ? T('evLoading') : T('evFail') + calA(T('evPage')))); return; }
   const list = nowEvents();
-  if (!list.length) { worldList.appendChild(mk('div', 'wl-empty', T('evNone') + (EV_HIDDEN ? fill(T('evChecking'), { n: EV_HIDDEN }) : '') + (isEn ? '. ' : '。') + calA(T('calLong')))); return; }
+  if (!list.length) { worldList.appendChild(mk('div', 'wl-empty', T('evNone'))); return; }
   fillEvents(worldList, list.filter(e => e.place.country === 'JP'));
-  fillEvents(spList, list.filter(e => e.place.country !== 'JP'));
+  const ov = list.filter(e => e.place.country !== 'JP'); if (ov.length) fillEvents(spList, ov);
 }
 function fillEvents(box, list) {
   if (!list.length) { box.appendChild(mk('div', 'wl-empty', T('evNoneHere'))); return; }
   const row = e => {
     const r = mk('div', 'evi' + (evPast(e) ? ' past' : '') + (e.event_state === 'cancelled' ? ' cancelled' : '') + (State.sel === 'evt:' + e.id ? ' sel' : ''),
-      '<div><span class="d">' + esc(whenJa(e)) + '</span><span class="k">' + esc(TYPE_JA[e.type] || TYPE_JA.other) + '</span></div><div class="t">' + esc(evTitle(e)) + '</div><div class="w">' + esc(placeJa(e)) + '</div>');
+      '<div><span class="d">' + esc(whenJa(e)) + '</span></div><div class="t">' + esc(evTitle(e)) + '</div><div class="w">' + esc(placeJa(e)) + '</div>');
     r.onclick = () => { const src = frozen(r); State.sel = 'evt:' + e.id; emit(); openEvent(e.id, src); };
     return r;
   };
@@ -1106,7 +1119,7 @@ function nowWorld() { // NOW の地球：いまの行事（金）を前に。合
   NETWORK.forEach(d => out.push({ key: 'net:' + d.id, lat: d.lat, lng: d.lng, label: d.country, color: 'rgba(238,243,248,.3)', r: 0.14, alt: 0.006 }));
   SPREAD.forEach(d => out.push({ key: d.key, lat: d.lat, lng: d.lng, label: d.year + ' ' + d.name, color: 'rgba(87,201,192,.35)', r: 0.2, alt: 0.008 }));
   setLifeHtml(lifeHtml(State.y, true)); world.arcsData([]);
-  nowEvents().forEach(e => out.push({ key: 'evt:' + e.id, lat: e.place.lat, lng: e.place.lng, label: whenJa(e) + ' ' + evTitle(e), color: evPast(e) || e.event_state === 'cancelled' ? 'rgba(224,194,122,.45)' : '#e0c27a', r: 0.36, alt: 0.016 }));
+  nowEvents().filter(hasLL).forEach(e => out.push({ key: 'evt:' + e.id, lat: e.place.lat, lng: e.place.lng, label: whenJa(e) + ' ' + evTitle(e), color: evPast(e) || e.event_state === 'cancelled' ? 'rgba(224,194,122,.45)' : '#e0c27a', r: 0.36, alt: 0.016 }));
   const pts = out.map(p => p.key === State.sel ? { ...p, color: p.key.startsWith('evt') ? '#fff3cf' : OS_COLORS.focusBr, r: p.r * 1.6, alt: 0.035 } : p);
   world.pointsData(pts);
   const s = pts.find(p => p.key === State.sel);
@@ -1114,14 +1127,12 @@ function nowWorld() { // NOW の地球：いまの行事（金）を前に。合
 }
 function openEvent(id, src) {
   const e = EVENTS.find(x => x.id === id); if (!e) return;
-  const a = evStart(e), ym = a.getFullYear() + '-' + String(a.getMonth() + 1).padStart(2, '0');
-  const state = evPast(e) ? (e.held_confirmed ? T('endedOk') : T('endedNo')) : (STATE_JA[e.event_state] || STATE_JA.scheduled);
-  const links = '<div class="ev-links"><a class="main" href="' + esc(CAL_URL + '?ym=' + ym) + '" target="_blank" rel="noopener">' + T('calCheck') + '</a>' +
-    (e.url ? '<a href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer">' + T('official') + '</a>' : '') +
-    (!evPast(e) ? '<a href="' + esc(ICS_DIR + e.id + '.ics') + '">' + T('addIcs') + '</a>' : '') + '</div>';
-  const kv = [[T('kvWhen'), whenJa(e) + T('localTime')], [T('kvWhere'), placeJa(e)], [T('kvOrg'), orgName(e)], [T('kvType'), TYPE_JA[e.type] || TYPE_JA.other], [T('kvState'), state]]
+  // 行事予定の頁の内容だけ：日付・行事名・会場。開始時刻・主催者・種類は出さない
+  const links = '<div class="ev-links"><a class="main" href="' + esc(e.url) + '" target="_blank" rel="noopener">' + T('evPage') + '</a></div>' +
+    '<p class="dc-para" style="font-size:11.5px;color:var(--sub)">' + esc(T('evMore')) + '</p>';
+  const kv = [[T('kvWhere'), placeJa(e)]] // 日付は題の下に出ている
     .filter(x => x[1]).map(([k, v]) => '<div class="kv"><div class="k">' + k + '</div><div class="v">' + esc(v) + '</div></div>').join('');
-  showCard({ kind: 'event', tag: T('tagEvent') + (e.sample ? T('sample') : ''), title: evTitle(e), sub: whenJa(e), html: kv + links, look: 'evt:' + e.id }, src);
+  showCard({ kind: 'event', tag: T('tagEvent'), title: evTitle(e), sub: whenJa(e), html: kv + links, look: hasLL(e) ? 'evt:' + e.id : null }, src);
 }
 function drawNowTL() { // NOW の年代バー：今日の1か月前〜13か月先を月の目盛りで。行事は金の点（押すとカード。年もカメラも動かさない）
   const W = tlW(), H = LY.H, yb = 36;
@@ -1179,6 +1190,7 @@ function placeTimeline() { const tb = document.getElementById('timelineBar'); tb
 addEventListener('resize', placeTimeline); placeTimeline();
 
 emit();
+if (EVENTS_OFF) { nowBtn.hidden = true; nowBtn.style.display = 'none'; }
 if (!EVENTS_OFF && new URLSearchParams(location.search).get('now') === '1') setNow(true); // 表紙の「いまの行事」から開いたとき
 window.__ueshiba = { State, world }; // 確かめ用
 </script>
