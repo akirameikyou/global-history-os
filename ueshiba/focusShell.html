@@ -8,6 +8,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>History OS｜合氣道 Focus（植芝盛平）</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css"><!-- JAPAN 日本詳細（北斎版と同じ版） -->
 <link rel="alternate" hreflang="ja" href="focusShell.html">
 <link rel="alternate" hreflang="en" href="focusShell.html?lang=en">
 <meta name="description" content="植芝盛平の生涯と、合氣道が世界へ広がる歩みを、地球と年代バーでたどる History OS の合氣道 Focus（個人製作のファンサイト・公益財団法人合気会の公式サイトではありません）。">
@@ -34,6 +35,11 @@
   *{box-sizing:border-box}
   html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans)}
   #globeViz{position:fixed;inset:0;z-index:1}
+  /* JAPAN 日本詳細（2026-12-11 道場の印）：北斎版と同じく、地球と同じ全面に MapLibre＋地理院タイル */
+  #japanMap{position:fixed;inset:0;z-index:1;background:var(--bg)}
+  .viewsw{display:flex} .viewsw .tgl:first-child{border-radius:8px 0 0 8px} .viewsw .tgl:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
+  .lg-dot.dojo{background:#fbd0da}
+  .dcard .dojo-item+.dojo-item{border-top:1px solid var(--rule);margin-top:10px;padding-top:10px}
   [hidden]{display:none!important}
   button{font-family:inherit}
 
@@ -138,7 +144,7 @@
   .pl-active{margin-left:8px;font-size:10px;color:var(--art);letter-spacing:0}
   .pl-active .x{margin-left:6px;cursor:pointer;border:1px solid rgba(199,155,255,.5);border-radius:4px;padding:0 5px;color:var(--art)}
   /* P-LINK を開いている間は、右の人物パネルを短くして重ならないようにする（PC） */
-  @media (min-width:641px){ body.pl-open .right-panel{max-height:max(150px,calc(100% - 104px - 40vh - 30px - 14px))} }
+  @media (min-width:641px){ body.pl-open .right-panel{max-height:max(150px,calc(100% - 112px - 40vh - 30px - 14px))} }
 
   /* ── 右上：CHAPTER・航路について・追跡 ── */
   #spaceControls{position:absolute;top:24px;right:24px;z-index:35;display:flex;gap:8px;align-items:flex-start}
@@ -150,6 +156,16 @@
   .wl-corner{position:absolute;left:24px;bottom:30px;z-index:30}
   #wlinkBtn.on{color:var(--c-relation-br);border-color:rgba(199,155,255,.7);background:rgba(199,155,255,.16)}
   .chap-wrap{position:relative}
+  /* 2026-12-11 右上のボタンを右の枠（340px）の幅に収める：1段目＝地球・日本・道場、2段目＝章・出典・言語。両端を枠にそろえる */
+  @media (min-width:641px){
+    #spaceControls{width:340px;flex-wrap:wrap;justify-content:flex-end;row-gap:6px}
+    .right-panel{top:112px}
+    #spaceControls .sc-break{flex-basis:100%;height:0}
+    #spaceControls .viewsw{flex:1} #spaceControls .viewsw .tgl{flex:1}
+    #spaceControls .chap-wrap{flex:1} #chapBtn{width:100%;text-align:left}
+    #spaceControls .tgl{text-align:center}
+  }
+  @media (max-width:640px){ #spaceControls .sc-break{display:none} }
   .chap-menu{position:absolute;right:0;top:calc(100% + 6px);width:260px;max-height:62vh;overflow:auto;z-index:36;
     background:rgba(10,16,26,.96);border:1px solid var(--rule);border-radius:7px;box-shadow:0 14px 36px rgba(0,0,0,.5)}
   .chap-menu::-webkit-scrollbar{width:6px} .chap-menu::-webkit-scrollbar-thumb{background:rgba(102,224,255,.25);border-radius:3px}
@@ -439,14 +455,19 @@
   .ryuoh{position:absolute;right:24px;bottom:34px;z-index:25;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--sub);font-family:var(--serif);font-size:13px;letter-spacing:.12em;opacity:.75;transition:opacity .2s}
   .ryuoh:hover,.ryuoh:focus-visible{opacity:1;color:var(--ink);outline:none}
   .ryuoh img{display:block;width:26px;height:26px}
+  .ryuoh .ryuoh-pre{font-family:var(--sans);font-size:11px;letter-spacing:.08em;color:var(--sub)}
   .ryuoh small{font-family:var(--sans);font-size:9px;letter-spacing:.16em;color:var(--dim);margin-left:2px}
-  @media (max-width:640px){ .ryuoh{display:none} .attrib2{top:36px;bottom:auto;width:auto;max-width:calc(100vw - 150px);background:rgba(6,10,16,.6)} }
+  @media (max-width:640px){ .ryuoh{display:none} .attrib2{top:36px;bottom:auto;width:auto;max-width:calc(100vw - 24px);background:rgba(6,10,16,.82)} }
   /* 生涯の拠点の印：画面の上で一定の大きさ（寄るほど地点が正確に見える）。いまいる所＝明るく大きめ、去った所＝淡く小さく */
   .lm{position:relative;width:16px;height:16px;pointer-events:auto;cursor:pointer}
   .lm .d{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(102,224,255,.55);box-shadow:0 0 0 1.5px rgba(5,12,22,.7)}
   .lm.now .d{width:10px;height:10px;margin:-5px 0 0 -5px;background:#c8f4ff;box-shadow:0 0 0 2px rgba(5,12,22,.75),0 0 10px rgba(102,224,255,.7)}
   .lm.sel .d{box-shadow:0 0 0 2px #fff,0 0 12px rgba(200,244,255,.9)}
   .lm.faint .d{background:rgba(102,224,255,.35)}
+  /* 日本詳細の足取り（2026-12-11）：地球と同じ印。いまいる所と選んだ所だけ地名を添える */
+  .jlm .jl{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:11px;letter-spacing:.04em;color:#c8f4ff;white-space:nowrap;text-shadow:0 0 3px #050c16,0 0 6px #050c16;display:none;pointer-events:none}
+  .jlm.now .jl,.jlm.sel .jl{display:block}
+  .lm.jlm.maplibregl-marker{position:absolute;top:0;left:0} /* .lm の position:relative に負けないように（負けると縮尺で印がずれる） */
   /* NOW（北斎版と同じ札）と、いまの行事（金。行事カレンダーと同じ色） */
   :root{ --c-event:#e0c27a; --c-event-br:#f2dcaa; }
   #nowBtn{background:rgba(36,27,18,.8);border:1px solid var(--amber);color:var(--amber-soft);border-radius:6px;height:26px;padding:0 10px;font-size:10.5px;cursor:pointer;white-space:nowrap;font-family:inherit}
@@ -482,8 +503,9 @@
 <body>
 
 <div id="globeViz"></div>
+<div id="japanMap" hidden></div>
 <div class="attrib attrib2" id="attrib">地球: NASA Blue Marble<br>個人製作のファンサイトです<br>公益財団法人合気会の公式サイトではありません</div>
-<a class="ryuoh" id="ryuohLink" href="https://akirameikyou.github.io/ryu-oh/" target="_blank" rel="noopener" title="合氣道用品 龍王（RYU-OH）の公式サイトへ"><img src="../assets/ryuoh_mark.png" alt="" width="26" height="26"><span>龍王 <small>RYU-OH</small></span></a>
+<a class="ryuoh" id="ryuohLink" href="https://akirameikyou.github.io/ryu-oh/" target="_blank" rel="noopener" title="合氣道用品 龍王（RYU-OH）の公式サイトへ"><span class="ryuoh-pre" id="ryuohPre">協力：合氣道用具</span><img src="../assets/ryuoh_mark.png" alt="" width="26" height="26"><span>龍王 <small>RYU-OH</small></span></a>
 
 <div class="title">
   <h1>植芝盛平</h1>
@@ -528,6 +550,9 @@
 
 <!-- 右上：章・出典・行事 -->
 <div id="spaceControls">
+  <div class="viewsw"><button class="tgl on" id="viewWorld" type="button" aria-pressed="true">WORLD 地球</button><button class="tgl" id="viewJapan" type="button" aria-pressed="false">JAPAN 日本詳細</button></div>
+  <button class="tgl" id="dojoBtn" type="button" aria-pressed="false" title="合気会の道場の場所を印で出す（印だけ。掲載の希望をいただいた道場は、押すと内容が出ます）">道場</button>
+  <div class="sc-break"></div>
   <div class="chap-wrap">
     <button class="tgl" id="chapBtn" type="button">CHAPTER : 全体 ▾</button>
     <div class="chap-menu" id="chapMenu" hidden></div>
@@ -571,6 +596,7 @@
   <div><span class="lg-dot net"></span>合気会の海外組織がある国（現在）</div>
   <div><span class="lg-dot event"></span>いまの行事（NOW）</div>
   <div><span class="lg-term">紫の語</span>＝用語（押すと説明）</div>
+  <div id="lgDojo" hidden><span class="lg-dot dojo"></span>合気会の道場（現在の場所）</div>
 </div>
 
 <!-- 詳細カード -->
@@ -585,14 +611,16 @@
   <button class="dc-act" id="dcAct" type="button" hidden>地点を見る</button>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script type="module">
 import Globe from 'https://esm.sh/globe.gl@2.46.2?deps=three-globe@2.45.2'; // 万次郎版と同じ固定版
-import { aikidoPersonFocus as PERSON0, aikidoChronology as CHRONO0, aikidoGlossary as GLOSSARY0 } from '../data/ueshiba_person.js?v=20261115g';
-import { ueshibaPlaces as PLACES0, ueshibaStays as STAYS } from '../data/ueshiba_places.js?v=20261115g';
+import { aikidoPersonFocus as PERSON0, aikidoChronology as CHRONO0, aikidoGlossary as GLOSSARY0 } from '../data/ueshiba_person.js?v=20261211d';
+import { ueshibaPlaces as PLACES0, ueshibaStays as STAYS } from '../data/ueshiba_places.js?v=20261211d';
 import { ueshibaWorld as WORLD0 } from '../data/ueshiba_world.js?v=20261115g';
 import { aikidoDojos as NETWORK0, aikidoDojoFoundings as FOUND0, aikidoFirstContacts as FIRST0 } from '../data/ueshiba_spread.js?v=20261115g';
-import { UI } from '../data/ueshiba_i18n.js?v=20261202b';
-import { EN } from '../data/ueshiba_en.js?v=20261115g';
+import { UI } from '../data/ueshiba_i18n.js?v=20261211d';
+import { dojoMarksJP, dojoMarksWorld, dojoDetails } from '../data/ueshiba_dojo_marks.js?v=20261211e'; // 道場の印（scripts/build_ueshiba_dojo_marks.py で生成）
+import { EN } from '../data/ueshiba_en.js?v=20261211d';
 
 // ---------- 言語（?lang=en で英語。無ければ日本語）----------
 // 画面の文言は data/ueshiba_i18n.js、データの英語は data/ueshiba_en.js。英語が無い所は日本語のまま出す。
@@ -655,6 +683,34 @@ const subs = []; const on = f => subs.push(f); const emit = () => subs.forEach(f
 function ensureVisible(y) { const v = State.vp, span = v.to - v.from; if (y >= v.from && y <= v.to) return; const from = clamp(y > v.to ? y - span * 0.25 : y - span * 0.75, RANGE.min, RANGE.max - span); State.vp = { from, to: from + span }; }
 function setY(y, opt = {}) { if (State.now) setNow(false); const ny = clamp(Math.round(y), RANGE.min, NOW_YEAR); if (ny === State.y && !opt.force) return; State.y = ny; if (!opt.noScroll) ensureVisible(ny); emit(); }
 function setSel(key) { State.sel = key; emit(); }
+
+// ---------- 道場の印（2026-12-11 清水さん）：状態とデータ ----------
+// 合気会の公開情報（国内登録 道場・団体 検索／海外組織一覧ほか）から作った道場の場所を、地球と日本詳細に「印」で出す。
+// 印は座標だけ（名前は出さない）。押して内容が出るのは、掲載の希望が確かめられた道場（dojoDetails にある所）だけ。
+// 詳細の無い印は押しても何も起きない（公開時の約束）。データは scripts/build_ueshiba_dojo_marks.py で作る。
+// 確かめ用：?dojoTest=1 で「架空の試験道場」を1件だけ足し、押すと内容が出る流れを試せる（公開データは変えない）。
+// ?dojo=1 で道場の印を出した状態で、?view=japan で日本詳細から開く。
+const DQS = new URLSearchParams(location.search);
+const DOJO_COLOR = '#fbd0da';
+const DOJO_DETAILS = { ...dojoDetails };
+let DOJO_JP = dojoMarksJP;
+if (DQS.get('dojoTest') === '1') {
+  DOJO_DETAILS['TEST-0001'] = { name: '【試験】架空の道場', address: '（架空の住所・確かめ用）', url: 'https://example.com/', source: '確かめ用（?dojoTest=1 の時だけ出る）', founded: 1975, foundedSource: '確かめ用の架空の年' };
+  DOJO_JP = [...DOJO_JP, [35.68, 139.02, ['TEST-0001']]];
+}
+const DOJO_ALL = [...DOJO_JP, ...dojoMarksWorld];
+const DOJO_BY_ID = new Map(); DOJO_ALL.forEach(m => (m[2] || []).forEach(id => { if (DOJO_DETAILS[id]) DOJO_BY_ID.set(id, m); }));
+const Dojo = { show: DQS.get('dojo') === '1', view: 'WORLD' };
+let jmap = null, jmapReady = false;
+// 創立年と年代バーの同期（2026-12-11 清水さん）：掲載の希望がある道場は、創立年から印が出る。
+// 年代バーの年 ≥ 創立年なら出す。創立年が分からない道場はいつでも出す。NOW の時は全部出す。
+const dojoYearNow = () => State.now ? Infinity : State.y;
+const dojoOpen = id => { const d = DOJO_DETAILS[id]; return !!d && (d.founded == null || d.founded <= dojoYearNow()); };
+const dojoTitleOf = ids => (ids || []).filter(dojoOpen).map(id => { const d = DOJO_DETAILS[id]; return isEn && d.nameEn ? d.nameEn : d.name; }).join(' / ');
+// 地球の上で押せる印＝詳細のある所だけ（詳細の無い印は particles で描き、押しても反応しない）
+function dojoDetailPts() {
+  return DOJO_ALL.filter(m => m[2] && m[2].some(dojoOpen)).map(m => ({ key: 'dojo:' + m[2].find(dojoOpen), lat: m[0], lng: m[1], label: dojoTitleOf(m[2]), color: DOJO_COLOR, r: 0.16, alt: 0.007 }));
+}
 
 // ---------- 地球儀 ----------
 const world = Globe()(document.getElementById('globeViz'))
@@ -725,6 +781,7 @@ function keyObj(key) {
   if (k === 'net') return NETWORK.find(d => d.id === id);
   if (k === 'world') return WORLDS.find(d => d.id === id);
   if (k === 'evt') { const e = EVENTS.find(x => x.id === id); return e && { ...e.place, title: evTitle(e) }; }
+  if (k === 'dojo') { const m = DOJO_BY_ID.get(id); return m && { lat: m[0], lng: m[1], title: dojoTitleOf(m[2]) }; }
   return null;
 }
 function renderWorld() { // 描画だけ。カメラは触らない
@@ -734,6 +791,7 @@ function renderWorld() { // 描画だけ。カメラは触らない
   WORLDS.filter(w => w.year <= y && y <= (w.endYear || w.year) && Number.isFinite(w.lat)).forEach( // 場所を持たない出来事（世界的な流行）は地球に出さない
 w => out.push({ key: 'world:' + w.id, lat: w.lat, lng: w.lng, label: w.year + ' ' + w.title, color: 'rgba(230,148,69,.9)', r: 0.3, alt: 0.01 }));
   SPREAD.filter(d => d.year <= y).forEach(d => out.push({ key: d.key, lat: d.lat, lng: d.lng, label: d.year + ' ' + d.name, color: d.kind === 'found' ? OS_COLORS.spread : 'rgba(87,201,192,.55)', r: d.kind === 'found' ? 0.28 : 0.22, alt: 0.009 }));
+  if (Dojo.show) out.push(...dojoDetailPts());
   setLifeHtml(lifeHtml(y)); // 生涯の拠点：いまいる所は明るく、去った所は淡く（HTML の印）
   // 選んだ点（まだ先の年でも、選んだことが分かるように出す）
   const so = State.sel && keyObj(State.sel);
@@ -747,6 +805,7 @@ w => out.push({ key: 'world:' + w.id, lat: w.lat, lng: w.lng, label: w.year + ' 
 on(renderWorld);
 function goTo(key) { // カメラを動かすのはここだけ（「地点を見る」）
   const o = keyObj(key); if (!o) return;
+  if (Dojo.view === 'JAPAN' && jmap) { jmap.flyTo({ center: [o.lng, o.lat], zoom: key.startsWith('dojo') ? 13 : 9, duration: 900 }); return; }
   world.pointOfView({ lat: o.lat, lng: o.lng, altitude: key.startsWith('life') ? 0.9 : 1.5 }, 1000);
 }
 
@@ -785,6 +844,7 @@ document.getElementById('dcClose').onclick = closeCard;
 const para = s => '<p class="dc-para">' + s + '</p>';
 function openFor(key, src) {
   if (key.startsWith('evt:')) return openEvent(key.slice(4), src);
+  if (key.startsWith('dojo:')) return openDojo(key.slice(5), src);
   const [k] = key.split(':'), o = keyObj(key); if (!o) return;
   if (k === 'life') showCard({ tag: T('tagLifePlace'), title: o.title, sub: o.year + SEP + o.placeName, html: para(linkify(o.description, new Set())), look: key }, src);
   else if (k === 'world') showCard({ kind: 'world', tag: T('tagWorld'), title: o.title, sub: o.endYear ? o.year + '–' + o.endYear : String(o.year), html: esc(o.description).split('\n\n').map(para).join(''), look: Number.isFinite(o.lat) ? key : null }, src);
@@ -1119,7 +1179,8 @@ function nowWorld() { // NOW の地球：いまの行事（金）を前に。合
   NETWORK.forEach(d => out.push({ key: 'net:' + d.id, lat: d.lat, lng: d.lng, label: d.country, color: 'rgba(238,243,248,.3)', r: 0.14, alt: 0.006 }));
   SPREAD.forEach(d => out.push({ key: d.key, lat: d.lat, lng: d.lng, label: d.year + ' ' + d.name, color: 'rgba(87,201,192,.35)', r: 0.2, alt: 0.008 }));
   setLifeHtml(lifeHtml(State.y, true)); world.arcsData([]);
-  nowEvents().filter(hasLL).forEach(e => out.push({ key: 'evt:' + e.id, lat: e.place.lat, lng: e.place.lng, label: whenJa(e) + ' ' + evTitle(e), color: evPast(e) || e.event_state === 'cancelled' ? 'rgba(224,194,122,.45)' : '#e0c27a', r: 0.36, alt: 0.016 }));
+  if (Dojo.show) out.push(...dojoDetailPts());
+  nowEvents().filter(hasLL).forEach(e => out.push({ key: 'evt:' + e.id, lat: e.place.lat, lng: e.place.lng, label: whenJa(e) + ' ' + evTitle(e), color: evPast(e) || e.event_state === 'cancelled' ? 'rgba(224,194,122,.45)' : '#e0c27a', r: 0.17, alt: 0.008 })); // 2026-12-11 清水さん「点が大きすぎる」：0.36→0.17（同じ会場に重なっても塊にならない大きさ）
   const pts = out.map(p => p.key === State.sel ? { ...p, color: p.key.startsWith('evt') ? '#fff3cf' : OS_COLORS.focusBr, r: p.r * 1.6, alt: 0.035 } : p);
   world.pointsData(pts);
   const s = pts.find(p => p.key === State.sel);
@@ -1172,7 +1233,7 @@ if (isEn) { const md = document.querySelector('meta[name="description"]'); if (m
 if (isEn) {
   const set = (sel, key, how = 'text') => document.querySelectorAll(sel).forEach(el => {
     const v = T(key); if (how === 'html') el.innerHTML = v; else if (how === 'title') { el.title = v; el.setAttribute('aria-label', v); } else if (how === 'aria') el.setAttribute('aria-label', v); else if (how === 'alt') el.alt = v; else el.textContent = v; });
-  set('#attrib', 'attrib', 'html'); document.getElementById('ryuohLink').title = 'RYU-OH (Aikido gear) — official site'; set('.title h1', 'name'); document.querySelector('.title p').textContent = 'HISTORY OS · AIKIDO FOCUS'; set('.fp-name', 'name'); set('#fpPortrait', 'portraitAlt', 'alt');
+  set('#attrib', 'attrib', 'html'); document.getElementById('ryuohLink').title = 'RYU-OH (Aikido gear) — official site'; document.getElementById('ryuohPre').textContent = 'Supported by: Aikido gear'; set('.title h1', 'name'); document.querySelector('.title p').textContent = 'HISTORY OS · AIKIDO FOCUS'; set('.fp-name', 'name'); set('#fpPortrait', 'portraitAlt', 'alt');
   set('#curLab', 'curLab'); set('.fp-lifehead', 'lifeHead', 'html'); set('#infoBtn', 'sources'); set('#infoPanel > .sec', 'sources');
   set('#calLink .cal-long', 'calLong'); set('#calLink .cal-short', 'calShort'); set('#calLink', 'calTitle', 'title');
   set('#infoClose', 'close', 'aria'); set('#dcClose', 'close', 'aria'); set('#dcAct', 'look');
@@ -1186,12 +1247,139 @@ if (isEn) {
 }
 
 // スマホ：凡例の行数（言語で変わる）に合わせて、年代バーを凡例の上に置く
-function placeTimeline() { const tb = document.getElementById('timelineBar'); tb.style.bottom = innerWidth <= 640 ? (document.getElementById('legend').offsetHeight + 10) + 'px' : ''; }
+function placeTimeline() { const tb = document.getElementById('timelineBar'), m = innerWidth <= 640; tb.style.bottom = m ? (document.getElementById('legend').offsetHeight + 10) + 'px' : '';
+  // スマホ：注記（出典・ファンサイト・道場の掲載方針）は、上だと右上のボタンと人物の枠に隠れるので、年代バーのすぐ上に置く（2026-12-11）
+  const at = document.getElementById('attrib'); if (m) { at.style.top = 'auto'; at.style.bottom = (parseFloat(tb.style.bottom) + tb.offsetHeight + 6) + 'px'; } else { at.style.top = ''; at.style.bottom = ''; } }
 addEventListener('resize', placeTimeline); placeTimeline();
 
+// ---------- 道場の印（2026-12-11）：地球の印・JAPAN 日本詳細・カード ----------
+// 地球：詳細の無い印は particles（一度に描く・押しても反応しない）。詳細のある印だけ pointsData で押せる（renderWorld/nowWorld で足す）。
+world.particleLat(d => d[0]).particleLng(d => d[1]).particleAltitude(0.0045).particlesSize(2.4).particlesSizeAttenuation(false).particlesColor(() => DOJO_COLOR);
+const DOJO_PLAIN = DOJO_ALL.filter(m => !(m[2] && m[2].some(id => DOJO_DETAILS[id])));
+function dojoFC() {
+  return { type: 'FeatureCollection', features: DOJO_ALL.map(m => { const ids = (m[2] || []).filter(id => DOJO_DETAILS[id]);
+    const ys = ids.map(id => DOJO_DETAILS[id].founded), f = ys.some(y => y == null) ? 0 : (ys.length ? Math.min(...ys) : 0);
+    return { type: 'Feature', geometry: { type: 'Point', coordinates: [m[1], m[0]] }, properties: { d: ids.length ? 1 : 0, ids: ids.join(','), f } }; }) };
+}
+function initJapanMap() { // 北斎版 hokusai/focusShell.html と同じ地図（地理院タイル：引きは Landsat、寄ると写真）
+  jmap = new maplibregl.Map({ container: 'japanMap', attributionControl: false,
+    style: { version: 8, sources: {
+        landsat: { type: 'raster', tiles: ['https://cyberjapandata.gsi.go.jp/xyz/lndst/{z}/{x}/{y}.png'], tileSize: 256, minzoom: 2, maxzoom: 13, attribution: '地理院タイル' },
+        photo: { type: 'raster', tiles: ['https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg'], tileSize: 256, minzoom: 14, maxzoom: 18, attribution: '地理院タイル(全国最新写真)' } },
+      layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#050c16' } },
+        { id: 'landsat', type: 'raster', source: 'landsat', maxzoom: 15, paint: { 'raster-brightness-max': 0.82, 'raster-saturation': -0.12 } },
+        { id: 'photo', type: 'raster', source: 'photo', minzoom: 13, paint: { 'raster-brightness-max': 0.9, 'raster-saturation': -0.08 } }] },
+    center: [137.5, 37.2], zoom: 4.6, maxZoom: 17, minZoom: 3 });
+  jmap.on('load', () => { jmapReady = true;
+    // 開祖の足取り（地球と同じ：その年の移動だけを細かい点線で。道場の印より下）
+    jmap.addSource('lifeMove', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    jmap.addLayer({ id: 'lifeMoveL', type: 'line', source: 'lifeMove', layout: { 'line-cap': 'round' },
+      paint: { 'line-color': 'rgba(200,244,255,.8)', 'line-width': 1.6, 'line-dasharray': LINE_SOLID ? [1, 0] : [1.5, 2.5] } });
+    jmap.addSource('dojo', { type: 'geojson', data: dojoFC() });
+    // 引き（z4〜5）では小さく、寄ると大きく。約1,900点が日本を塗りつぶさない大きさ
+    jmap.addLayer({ id: 'dojoC', type: 'circle', source: 'dojo', layout: { visibility: Dojo.show ? 'visible' : 'none' }, paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, ['case', ['==', ['get', 'd'], 1], 3, 2.2], 8, ['case', ['==', ['get', 'd'], 1], 5, 3], 13, ['case', ['==', ['get', 'd'], 1], 8, 5.5]],
+      'circle-color': DOJO_COLOR, 'circle-opacity': ['case', ['==', ['get', 'd'], 1], 0.98, 0.78],
+      'circle-stroke-color': ['case', ['==', ['get', 'd'], 1], '#ffffff', 'rgba(5,12,22,.85)'], 'circle-stroke-width': ['case', ['==', ['get', 'd'], 1], 1.6, 0.6] } });
+    dojoYearFilter(); renderJapanLife();
+    // 押せるのは詳細のある印だけ。詳細の無い印は指の形にもしない
+    jmap.on('mousemove', 'dojoC', e => { jmap.getCanvas().style.cursor = e.features.some(f => f.properties.d === 1) ? 'pointer' : ''; });
+    jmap.on('mouseleave', 'dojoC', () => { jmap.getCanvas().style.cursor = ''; });
+    jmap.on('click', 'dojoC', e => { const f = e.features.find(x => x.properties.d === 1); if (!f) return;
+      const id = String(f.properties.ids).split(',')[0]; setSel('dojo:' + id); openDojo(id, { x: e.originalEvent.clientX, y: e.originalEvent.clientY }); });
+  });
+}
+// JAPAN の印：詳細のある印は、年代バーの年が創立年に届いてから出す（印だけの点はいつでも）
+function dojoYearFilter() {
+  if (!jmapReady) return; const y = dojoYearNow();
+  jmap.setFilter('dojoC', ['any', ['==', ['get', 'd'], 0], ['==', ['get', 'f'], 0], ['<=', ['get', 'f'], y === Infinity ? 9999 : y]]);
+}
+on(() => { dojoYearFilter(); });
+// ---------- 日本詳細の足取り（2026-12-11 清水さん「日本地図に開祖の足取りを」） ----------
+// 地球と同じ考え：その年までに居た所の印（いまいる所は明るく、去った所は淡く）と、その年の移動だけの点線。
+// モンゴル・ハワイは日本の外：線は地図の端へ向かう（ハワイは日付変更線を越えて東へ）。NOW では印を淡く、線は出さない。
+const jLm = new Map();
+const lngE = lng => lng < -30 ? lng + 360 : lng; // 太平洋の東（ハワイ）は東回りに
+function jlmObj(id) {
+  let o = jLm.get(id); if (o) return o;
+  const p = placeById(id), el = mk('div', 'lm jlm', '<span class="d"></span><span class="jl"></span>');
+  el.addEventListener('pointerdown', e => e.stopPropagation());
+  el.addEventListener('click', e => { e.stopPropagation(); setSel('life:' + id); openFor('life:' + id, { x: e.clientX, y: e.clientY }); });
+  o = { el, marker: new maplibregl.Marker({ element: el }).setLngLat([lngE(p.lng), p.lat]), on: false }; jLm.set(id, o); return o;
+}
+function renderJapanLife() {
+  if (!jmapReady) return;
+  const faintAll = State.now, y = State.y, cur = !faintAll && y <= 1969 ? stayAt(y) : null, seen = new Set();
+  (faintAll ? STAYS : STAYS.filter(s => s.from <= y)).forEach(s => seen.add(s.place));
+  if (State.sel && State.sel.startsWith('life:')) seen.add(State.sel.slice(5));
+  [...new Set([...seen, ...jLm.keys()])].filter(id => placeById(id)).forEach(id => { const o = jlmObj(id), show = seen.has(id);
+    if (show !== o.on) { if (show) o.marker.addTo(jmap); else o.marker.remove(); o.on = show; }
+    if (!show) return; const p = placeById(id), now = !!cur && cur.place === id;
+    o.el.classList.toggle('now', now); o.el.classList.toggle('faint', faintAll); o.el.classList.toggle('sel', State.sel === 'life:' + id); // className を書き換えると MapLibre の位置決めの class（maplibregl-marker）が消えて、縮尺で印がずれる
+    o.el.title = p.title + (now ? T('here') : ''); o.el.lastChild.textContent = p.title; });
+  const feats = faintAll ? [] : MOVES.filter(m => y <= 1969 && Math.floor(m.year) === y && m.year === Math.floor(m.year)).map(m => { const a = placeById(m.from), b = placeById(m.to);
+    return { type: 'Feature', geometry: { type: 'LineString', coordinates: [[lngE(a.lng), a.lat], [lngE(b.lng), b.lat]] }, properties: {} }; });
+  jmap.getSource('lifeMove').setData({ type: 'FeatureCollection', features: feats });
+}
+on(renderJapanLife);
+function foundedHtml(d) { // 創立年と、今年で何周年か（海外の道場のカード annivHtml と同じ考え）
+  if (d.founded == null) return '';
+  const Y = new Date().getFullYear(), n = Y - d.founded;
+  const mo = d.foundedMonth >= 1 && d.foundedMonth <= 12 ? d.foundedMonth : 0;
+  const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const main = isEn ? 'Founded ' + (mo ? MON[mo - 1] + ' ' : '') + d.founded + (n > 0 ? ' — ' + n + ' years in ' + Y : '') : d.founded + '年' + (mo ? mo + '月' : '') + '創立' + (n > 0 ? '（' + Y + '年で' + n + '周年）' : '');
+  return '<div class="kv"><div class="k">' + T('kvFounded') + '</div><div class="v">' + esc(main) + '</div></div>' +
+    (d.foundedSource ? '<p class="dc-para" style="font-size:11px;color:var(--sub)">' + T('foundedSrc') + (isEn ? ': ' : '：') + esc(d.foundedSource) + '</p>' : '');
+}
+function placeHtml(d) { // 稽古場所：施設名（あれば施設のページへのリンク）と住所
+  const name = isEn && d.placeEn ? d.placeEn : d.place, pu = /^https?:\/\//i.test(d.placeUrl || '') ? d.placeUrl : '';
+  const n = name ? (pu ? '<a href="' + esc(pu) + '" target="_blank" rel="noopener">' + esc(name) + ' ↗</a>' : esc(name)) : '';
+  return [n, esc(d.address || '')].filter(Boolean).join('<br>');
+}
+function openDojo(id, src) {
+  const m = DOJO_BY_ID.get(id); if (!m || !dojoOpen(id)) return; // 詳細の無い道場・まだ創立前の道場は開かない
+  const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+  const open = m[2].filter(dojoOpen);
+  const html = open.map(x => { const d = DOJO_DETAILS[x], u = safeUrl(d.url);
+    return '<div class="dojo-item">' + (open.length > 1 ? '<div class="dc-sec">' + esc(d.name) + '</div>' : '') + foundedHtml(d) +
+      (d.schedule ? '<div class="kv"><div class="k">' + T('kvSchedule') + '</div><div class="v">' + esc(isEn && d.scheduleEn ? d.scheduleEn : d.schedule).replace(/\n/g, '<br>') + '</div></div>' : '') +
+      ((d.place || d.address) ? '<div class="kv"><div class="k">' + T('kvAddr') + '</div><div class="v">' + placeHtml(d) + '</div></div>' : '') +
+      (u ? '<div class="ev-links"><a class="main" href="' + esc(u) + '" target="_blank" rel="noopener">' + T('dojoSite') + '</a></div>' : '') +
+      (d.source ? '<p class="dc-para" style="font-size:11px;color:var(--sub)">' + T('dojoSrc') + (isEn ? ': ' : '：') + esc(d.source) + '</p>' : '') + '</div>'; }).join('');
+  showCard({ kind: 'dojo', tag: T('tagDojo'), title: dojoTitleOf(m[2]), sub: '', html, look: 'dojo:' + id }, src);
+}
+function attribHtml() { // 下の注記：地図の出典（JAPAN）と、道場の場所の出典（道場を出している時）
+  let h = T('attrib'); if (Dojo.view === 'JAPAN') h = h.replace(/^[^<]*/, T('attribMapJP'));
+  return Dojo.show ? h + '<br>' + T('attribDojo') + '<br>' + T('dojoNote') : h;
+}
+function applyDojo() {
+  world.particlesData(Dojo.show && Dojo.view === 'WORLD' ? [DOJO_PLAIN] : []);
+  if (jmapReady) jmap.setLayoutProperty('dojoC', 'visibility', Dojo.show ? 'visible' : 'none');
+  const b = document.getElementById('dojoBtn'); b.classList.toggle('on', Dojo.show); b.setAttribute('aria-pressed', String(Dojo.show));
+  document.getElementById('lgDojo').hidden = !Dojo.show;
+  document.getElementById('attrib').innerHTML = attribHtml();
+  placeTimeline(); // 凡例に「道場」の行が出入りするので、スマホでは年代バーと注記の位置を測り直す
+  renderWorld();
+}
+function setView(v) {
+  if (Dojo.view === v) return; Dojo.view = v; const jp = v === 'JAPAN';
+  document.getElementById('globeViz').hidden = jp; document.getElementById('japanMap').hidden = !jp;
+  if (jp && !jmap) initJapanMap(); else if (jp) jmap.resize();
+  [['viewWorld', !jp], ['viewJapan', jp]].forEach(([id, onv]) => { const b = document.getElementById(id); b.classList.toggle('on', onv); b.setAttribute('aria-pressed', String(onv)); });
+  applyDojo();
+}
+document.getElementById('viewWorld').onclick = () => setView('WORLD');
+document.getElementById('viewJapan').onclick = () => setView('JAPAN');
+document.getElementById('dojoBtn').onclick = () => { Dojo.show = !Dojo.show; applyDojo(); };
+document.getElementById('viewWorld').textContent = T('viewWorld'); document.getElementById('viewJapan').textContent = T('viewJapan');
+document.getElementById('dojoBtn').textContent = T('dojoBtn'); document.getElementById('dojoBtn').title = T('dojoTitle');
+document.getElementById('lgDojo').lastChild.textContent = T('lgDojo');
+
 emit();
+applyDojo();
+if (DQS.get('view') === 'japan') setView('JAPAN');
 if (EVENTS_OFF) { nowBtn.hidden = true; nowBtn.style.display = 'none'; }
 if (!EVENTS_OFF && new URLSearchParams(location.search).get('now') === '1') setNow(true); // 表紙の「いまの行事」から開いたとき
-window.__ueshiba = { State, world }; // 確かめ用
+window.__ueshiba = { State, world, Dojo, get jmap() { return jmap; } }; // 確かめ用
 </script>
 </body></html>

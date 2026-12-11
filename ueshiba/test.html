@@ -14,6 +14,7 @@ import { ueshibaPlaces as PLACES } from '../data/ueshiba_places.js';
 import { ueshibaWorld as WORLD } from '../data/ueshiba_world.js';
 import { aikidoDojos as NETWORK, aikidoDojoFoundings as FOUND, aikidoFirstContacts as FIRST } from '../data/ueshiba_spread.js';
 import { AIKIKAI_EVENTS_API, AIKIKAI_EVENT_PAGE, AIKIKAI_VENUES } from '../data/ueshiba_config.js';
+import { dojoMarksJP, dojoMarksWorld, dojoDetails } from '../data/ueshiba_dojo_marks.js';
 const out = document.getElementById('out'); let pass = 0, fail = 0;
 const eq = (name, a, b) => { const ok = JSON.stringify(a) === JSON.stringify(b); ok ? pass++ : fail++;
   out.innerHTML += `<span class="${ok ? 'ok' : 'ng'}">${ok ? 'OK' : 'NG'}</span> ${name}${ok ? '' : ` → ${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`}\n`; };
@@ -31,6 +32,16 @@ eq('メールアドレス・電話が無い', [/[\w.+-]+@[\w-]+\.[\w.]+/.test(bl
 eq('行事は合気会の行事予定だけを読む', [AIKIKAI_EVENTS_API.startsWith('https://aikikai.or.jp/'), AIKIKAI_EVENT_PAGE.ja, AIKIKAI_EVENT_PAGE.en], [true, 'https://www.aikikai.or.jp/event/', 'https://www.aikikai.or.jp/eng/event/']);
 eq('会場の点に緯度経度がある', Object.values(AIKIKAI_VENUES).every(v => Number.isFinite(v[0]) && Number.isFinite(v[1])), true);
 eq('件数（年表・地点・世界・設立・初到達・国）', [CHRONO.length, PLACES.length, WORLD.length, FOUND.length, FIRST.length, NETWORK.length], [26, 8, 8, 11, 10, 85]);
+
+// 道場の印（2026-12-11）：公開してよい形だけか
+const DM = [...dojoMarksJP, ...dojoMarksWorld], DD = Object.entries(dojoDetails), Y = new Date().getFullYear();
+eq('道場の印に緯度経度がある', DM.every(m => Number.isFinite(m[0]) && Number.isFinite(m[1]) && Math.abs(m[0]) <= 90 && Math.abs(m[1]) <= 180), true);
+eq('道場の印の id はすべて詳細にある', DM.flatMap(m => m[2] || []).filter(id => !dojoDetails[id]), []);
+eq('道場の詳細は決めた項目だけ', DD.filter(([, d]) => Object.keys(d).some(k => !['name', 'address', 'url', 'source', 'founded', 'foundedSource', 'foundedMonth', 'nameEn', 'place', 'placeEn', 'placeUrl', 'schedule', 'scheduleEn'].includes(k))).map(([id]) => id), []);
+eq('土佐清水道場は掲載のお申し出から、名簿の古い場所（清水高校）は残さない', [!!dojoDetails['REQ-0001'], DM.some(m => m[0] === 32.78538 && m[1] === 132.94255)], [true, false]);
+eq('合気会の校閲（2026-12-11）で外した記述が年譜に戻っていない', ['戸張', '大商人', '遍歴が始まる', '武道に関心を抱く', '惣角に譲り', '教授代理', '119枚', '本部道場の前身）を開く', '葬儀には参列'].filter(w => JSON.stringify([CHRONO, GLOSSARY]).includes(w)), []);
+eq('道場の創立年は1920年〜今年の整数', DD.filter(([, d]) => d.founded != null && !(Number.isInteger(d.founded) && d.founded >= 1920 && d.founded <= Y)).map(([id]) => id), []);
+eq('道場のデータにメールアドレスが無い', /@/.test(JSON.stringify([DM, dojoDetails])), false);
 
 out.innerHTML += `\n${pass} 件合格、${fail} 件不合格\n`;
 document.title = fail ? `NG ${fail}` : `OK ${pass}`;

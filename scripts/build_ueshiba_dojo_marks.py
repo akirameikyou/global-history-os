@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""合氣道Focus：道場リスト（dojos_japan.csv / dojos_world.csv）から地図の印のデータを作る。
+
+出力 data/ueshiba_dojo_marks.js（公開してよい形だけ）
+  - 印：座標だけ（名前・住所・メール・備考は入れない）。同じ座標は1つにまとめる。
+  - 詳細：掲載の希望が確かめられた行だけ
+          （detail_level == 'detail' かつ link_permission_status == '許可'）。
+          道場名・住所・公式サイト・出典だけ。メールは入れない。
+  詳細が1件も無ければ、画面の印は押しても何も起きない（公開時の約束）。
+  創立年（任意の列 founded_year・founded_year_source）：掲載の希望がある道場だけ詳細に入れる。
+          画面では創立年から印が出る（年代バーと同期）。年が無い・読めない時は年を持たない（いつでも出る）。
+  同じ座標に「詳細のある道場」と「印だけの道場」があれば、印だけの点も別に残す
+          （詳細のある道場が創立前で消える年でも、ほかの道場の印は残る）。
+
+元のCSV（メール入り）は公開リポジトリに入れない。このスクリプトはパスを引数で受け取るだけ。
+
+掲載のお申し出（--requests、既定 data/ueshiba_dojo_requests.csv）：道場から直接いただいた掲載の希望と内容。
+  公開してよい内容だけを書く（メールは書かない）。replaces_id に名簿の id があれば、名簿のその行の代わりに使う
+  （場所が変わった道場の古い印を残さないため）。scope は jp か world。
+  列：id,replaces_id,scope,name,name_en,place,place_en,place_url,address,schedule,schedule_en,url,lat,lng,
+      founded_year,founded_month,founded_year_source,source
+
+使い方:
+  python scripts/build_ueshiba_dojo_marks.py <dojos_japan.csv> <dojos_world.csv> [--requests data/ueshiba_dojo_requests.csv] [--out data/ueshiba_dojo_marks.js]
+"""
+import argparse
+import csv
+import json
+import sys
+from datetime import date
+
+DETAIL_OK = ('detail', '許可')
+ROUND = 5  # 小数5桁 ≒ 1m。元の座標より細かくはしない
+FOUNDED_MIN = 1920  # 合氣道の道場として考えられる最も早い年（皇武館は1931年）。これより前は読み違いとみなす
+
+
+def num(s):
+    try:
+        v = float(str(s).strip())
+    except ValueError:
+        return None
+    return v
+
+
+def read(path):
+    with open(path, encoding='utf-8-sig', newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def coord(r, bbox=None):
+    lat, lng = num(r.get('lat', '')), num(r.get('lng', ''))
+    if lat is None or lng is None:
+        return None
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        return None
+    if bbox and not (bbox[0] <= lat <= bbox[1] and bbox[2] <= lng <= bbox[3]):
+        return None
+    return (round(lat, ROUND), round(lng, ROUND))
+
+
+def founded(r, warn):
+    s = str(r.get('founded_year', '') or '').strip()
+    if not s:
+        return None
+    try:
+        y = int(s)
+    except ValueError:
+        warn.append(f"{r.get('id')}: 創立年が数字でない（{s}）→ 年なしで扱う")
+        return None
+    if not (FOUNDED_MIN <= y <= date.today().year):
+        warn.append(f"{r.get('id')}: 創立年が範囲外（{y}）→ 年なしで扱う")
+        return None
+    return y
+
+
+def is_detail(r):
+    return (r.get('detail_level', '').strip(), r.get('link_permission_status', '').strip()) == DETAIL_OK
+
+
+EXTRA = (('name_en', 'nameEn'), ('place', 'place'), ('place_en', 'placeEn'), ('place_url', 'placeUrl'),
+         ('schedule', 'schedule'), ('schedule_en', 'scheduleEn'))
+
+
+def merge_requests(jp_rows, w_rows, reqs):
+    """掲載のお申し出を名簿に重ねる。replaces_id の行は外し、お申し出の行を detail・許可として足す。"""
+    gone = {r.get('replaces_id', '').strip() for r in reqs} - {''}
+    found = {r['id'].strip() for r in jp_rows + w_rows} & gone
+    if gone - found:
+        sys.exit(f'止めました：replaces_id が名簿に見つかりません {sorted(gone - found)}')
+    jp = [r for r in jp_rows if r['id'].strip() not in gone]
+    w = [r for r in w_rows if r['id'].strip() not in gone]
+    for q in reqs:
+        r = dict(q, detail_level='detail', link_permission_status='許可', website_url=q.get('url', ''),
+                 address_source_url=q.get('source', ''), source_url=q.get('source', ''),
+                 organization_or_dojo_name=q.get('name', ''), country='' if q.get('scope') == 'world' else 'Japan')
+        (w if q.get('scope', '').strip() == 'world' else jp).append(r)
+    return jp, w
+
+
+def build(jp_rows, w_rows):
+    JP_BBOX = (20.0, 46.0, 122.0, 154.0)  # 日本の範囲（沖ノ鳥島〜宗谷・与那国〜南鳥島）
+    stats = {'jp_rows': len(jp_rows), 'world_rows': len(w_rows), 'skipped_out_of_range': 0}
+    marks = {'jp': {}, 'world': {}}  # 座標 → {'plain': 印だけの道場の数, 'ids': 詳細のある道場}
+    details = {}
+    warn = []
+
+    def add(scope, r, c, name, address, url, src):
+        if c is None:
+            return
+        d = marks[scope].setdefault(c, {'plain': 0, 'ids': []})
+        rid = r['id'].strip()
+        if is_detail(r):
+            item = {'name': name.strip(), 'address': address.strip(), 'url': url.strip(), 'source': src.strip()}
+            y = founded(r, warn)
+            if y is not None:
+                item['founded'] = y
+                item['foundedSource'] = str(r.get('founded_year_source', '') or '').strip()
+                m = str(r.get('founded_month', '') or '').strip()
+                if m.isdigit() and 1 <= int(m) <= 12:
+                    item['foundedMonth'] = int(m)
+            for k, js_k in EXTRA:
+                v = str(r.get(k, '') or '').strip()
+                if v:
+                    item[js_k] = v
+            details[rid] = item
+            d['ids'].append(rid)
+        else:
+            d['plain'] += 1
+
+    for r in jp_rows:
+        c = coord(r, JP_BBOX)
+        if c is None and coord(r) is not None:
+            stats['skipped_out_of_range'] += 1
+        add('jp', r, c, r.get('name', ''), r.get('address', ''), r.get('website_url', ''), r.get('address_source_url', ''))
+    for r in w_rows:
+        if r.get('country', '').strip() == 'Japan':  # 日本は dojos_japan.csv の方を使う
+            continue
+        add('world', r, coord(r), r.get('organization_or_dojo_name', ''), r.get('address', ''), r.get('website_url', ''), r.get('source_url', ''))
+
+    def pack(d):
+        out = []
+        for (lat, lng), v in sorted(d.items()):
+            if v['plain'] or not v['ids']:
+                out.append([lat, lng])
+            if v['ids']:
+                out.append([lat, lng, v['ids']])
+        return out
+
+    out = {'jp': pack(marks['jp']), 'world': pack(marks['world'])}
+    stats.update({'jp_marks': len(out['jp']), 'world_marks': len(out['world']), 'details': len(details),
+                  'details_with_founded': sum(1 for v in details.values() if 'founded' in v)})
+    stats['warnings'] = warn
+    return out, details, stats
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('japan_csv')
+    ap.add_argument('world_csv')
+    ap.add_argument('--requests', default='data/ueshiba_dojo_requests.csv')
+    ap.add_argument('--out', default='data/ueshiba_dojo_marks.js')
+    a = ap.parse_args()
+    jp_rows, w_rows = read(a.japan_csv), read(a.world_csv)
+    if a.requests:
+        jp_rows, w_rows = merge_requests(jp_rows, w_rows, read(a.requests))
+    marks, details, stats = build(jp_rows, w_rows)
+    # 公開してよい形だけか、最後にもう一度確かめる（メールらしい文字が入っていたら止める）
+    blob = json.dumps({'m': marks, 'd': details}, ensure_ascii=False)
+    if '@' in blob:
+        sys.exit('止めました：出力に @ が入っています（メールが混ざった恐れ）')
+    js = (
+        '// data/ueshiba_dojo_marks.js — 合氣道Focus の道場の印（scripts/build_ueshiba_dojo_marks.py で生成。手で直さない）\n'
+        '// 印＝座標だけ（同じ座標は1つ）。[lat, lng] または詳細のある所だけ [lat, lng, [id...]]。\n'
+        '// 詳細＝掲載の希望が確かめられた道場だけ（道場名・住所・公式サイト・出典・創立年とその出典）。メールは入れない。\n'
+        '// 同じ座標に印だけの道場もあれば [lat, lng] も別に入る。\n'
+        f'export const DOJO_MARKS_BUILT = {json.dumps(date.today().isoformat())};\n'
+        f'export const DOJO_MARK_STATS = {json.dumps({k: stats[k] for k in ("jp_marks", "world_marks", "details", "details_with_founded")})};\n'
+        f'export const dojoMarksJP = {json.dumps(marks["jp"], separators=(",", ":"))};\n'
+        f'export const dojoMarksWorld = {json.dumps(marks["world"], separators=(",", ":"))};\n'
+        f'export const dojoDetails = {json.dumps(details, ensure_ascii=False, indent=1)};\n'
+    )
+    with open(a.out, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(js)
+    print(json.dumps(stats, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

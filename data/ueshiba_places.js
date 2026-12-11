@@ -6,7 +6,7 @@
 export const ueshibaPlaces = [
   {
     id: 'ueshiba_birth_tanabe',
-    title: '田辺',
+    title: '和歌山・田辺',
     year: '1883',
     placeName: 'Tanabe, Wakayama',
     description: '植芝盛平の生誕地。現在の和歌山県田辺市元町。武術修行の遍歴はここから始まった。',
@@ -26,7 +26,7 @@ export const ueshibaPlaces = [
 
   {
     id: 'ueshiba_ayabe_omoto',
-    title: '綾部',
+    title: '京都・綾部',
     year: '1920',
     placeName: 'Ayabe, Kyoto',
     description: '大本の出口王仁三郎と関わり、精神的探求を深めた土地。植芝塾を開設し、「合気」の理念が育まれた。',
@@ -46,7 +46,7 @@ export const ueshibaPlaces = [
 
   {
     id: 'ueshiba_iwama',
-    title: '岩間',
+    title: '茨城・岩間',
     year: '1942',
     placeName: 'Iwama, Ibaraki',
     description: '武道研究と農耕を続けた拠点。1943年に合気神社を建立。「合気道」の名称が用いられ始めた時期と重なる。',
