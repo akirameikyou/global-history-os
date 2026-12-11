@@ -15,7 +15,7 @@
   合氣道 Focus の表紙（2026-11-15）。骨組みは万次郎版・北斎版の表紙と同じ：上に名前、中央に題字と一文、入口、四つの案内
   （INTRO / HOW TO VIEW / METHOD / SOURCES）。入口を押すと本体（focusShell.html）を全画面の iframe で重ね、左上の「表紙へ」で戻る。
   合氣道版の意匠：背景は本体と同じ夜の青に、日本を中心にした経線・緯線だけ。題の一文は開祖の道歌。
-  入口は二つ：歴史をたどる（年代バー）／いまの行事（NOW で開く）。?lang=en で英語（本体にも lang を渡す）。
+  入口は三つ：歴史をたどる（年代バー）／いまの行事（NOW で開く）／道場と足取り（JAPAN 日本詳細＋道場の印、2026-12-11）。?lang=en で英語（本体にも lang を渡す）。
 -->
 <style>
 :root{
@@ -70,6 +70,11 @@ html[lang="en"] .title-text{letter-spacing:.06em;margin-right:-.06em}
 .enter.primary{border-color:rgba(102,224,255,.42);background:rgba(20,72,104,.22)}
 .enter.now .arw{color:var(--event)}
 .enter.now{border-color:rgba(224,194,122,.4)}
+.enter.japan .arw{color:#fbd0da}
+.enter.japan{border-color:rgba(251,208,218,.36)}
+/* 2026-12-11 道場の掲載についての注記（合気会のお願い）：小さすぎない大きさで入口の下に */
+.dojo-note{margin:12px auto 0;max-width:640px;font-size:9.5px;line-height:1.7;letter-spacing:.08em;color:rgba(237,243,246,.5)}
+.dojo-note i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#fbd0da;margin-right:6px;vertical-align:1px}
 .enter:hover,.enter:focus-visible{background:rgba(46,112,154,.16);border-color:rgba(102,224,255,.55);transform:translateY(-1px);outline:none}
 .enter:hover .arw{transform:translateX(4px)}
 .guide{width:min(92vw,860px);margin:26px auto 0;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(237,243,246,.10);border-bottom:1px solid rgba(237,243,246,.10)}
@@ -94,7 +99,7 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
 .step strong{font-weight:500;color:rgba(237,243,246,.88)}
 .step a{color:#cbe6ff}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:-1px;margin-right:4px}
-.dot.life{background:var(--focus)} .dot.spread{background:var(--spread)} .dot.world{background:#E69445} .dot.event{background:var(--event)} .dot.net{background:rgba(238,243,248,.45)}
+.dot.dojo{background:#fbd0da} .dot.life{background:var(--focus)} .dot.spread{background:var(--spread)} .dot.world{background:#E69445} .dot.event{background:var(--event)} .dot.net{background:rgba(238,243,248,.45)}
 .close{margin-top:20px;border:1px solid var(--border);background:none;color:rgba(237,243,246,.70);padding:8px 13px;font-size:9px;letter-spacing:.14em;cursor:pointer}
 .dlg .fine{font-size:10px;line-height:1.8;color:rgba(237,243,246,.45);margin:16px 0 0}
 /* スクロールバーに背景・矢印ボタンを付けない（History OS UI原則） */
@@ -122,7 +127,8 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
   .lead{font-size:11px;line-height:1.85;max-width:330px}
   .lead br{display:none}
   .enter-wrap{margin-top:22px;gap:8px}
-  .enter{font-size:9px;padding:11px 16px 11px 19px}
+  .enter{font-size:9px;padding:11px 16px 11px 19px;width:min(280px,84vw)}
+  .dojo-note{font-size:8.5px;max-width:330px;margin-top:10px}
   .guide{width:min(94vw,365px);margin-top:18px;grid-template-columns:repeat(2,1fr)}
   .guide button{min-height:62px;padding:9px 8px 10px}
   .guide button:nth-child(2){border-right:0}
@@ -168,7 +174,9 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
     <div class="enter-wrap">
       <button class="enter primary" id="enterBtn" type="button"><span data-k="enter">歴史をたどる</span><span class="arw">→</span><small data-k="enterSub">年代バーで、生涯と海外への広がりを</small></button>
       <button class="enter now" id="nowEnter" type="button"><span data-k="now">いまの行事</span><span class="arw">●</span><small data-k="nowSub">NOW：合気会の行事予定から</small></button>
+      <button class="enter japan" id="japanEnter" type="button"><span data-k="japan">道場と足取り</span><span class="arw">●</span><small data-k="japanSub">日本地図で：合気会の道場と開祖の歩み</small></button>
     </div>
+    <p class="dojo-note" data-k="dojoNote"><i></i>道場の印は合気会の公開情報から作成した場所です。道場の内容は、掲載のご希望をいただいた道場のみ掲載しています。</p>
 
     <div class="guide" aria-label="入口ガイド">
       <button data-dialog="intro" type="button"><span class="g-num">01 / INTRO</span><span class="g-title" data-k="g1t">この世界について</span><span class="g-copy" data-k="g1c">開祖の生涯と、合氣道が世界へ広がる歩み。</span></button>
@@ -200,6 +208,7 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
       <div class="step"><b>右</b><span>今の場所と、人物年譜（LIFE）。年譜の行を押すと、その年へ移ってカードが開きます。カードには「この頃」「土地」「時代と世界」。紫の語を押すと用語の説明。</span></div>
       <div class="step"><b>左</b><span>World Events（この年の前後の世界）と、海外への広がり（この年まで）。</span></div>
       <div class="step"><b>地球</b><span><i class="dot life"></i>生涯の拠点（いまいる所は明るく、去った所は淡く。線は移動）<br><i class="dot spread"></i>海外への広がり <i class="dot world"></i>同時代の世界 <i class="dot net"></i>合気会の海外組織がある国（現在） <i class="dot event"></i>いまの行事</span></div>
+      <div class="step"><b>日本詳細</b><span>右上の <strong>JAPAN 日本詳細</strong> で日本の地図に切り替わります。開祖の拠点と、その年の移動の線を年代バーに合わせて出します。<br><i class="dot dojo"></i><strong>道場</strong> を押すと、合気会の道場の場所を印で出します。道場の内容は、掲載のご希望をいただいた道場のみ掲載しています（ほかの印は場所だけで、押しても何も出ません）。掲載された道場は、創立年に年代バーが届くと現れます。</span></div>
       <div class="step"><b>NOW</b><span>年代バーの <strong>NOW / 現在</strong> を押すと、合気会の「行事予定」に載っている行事を、日付・行事名・会場で並べます（地球と月の目盛りの年代バーにも）。詳しくは合気会の告知で。もう一度押すと元の年に戻ります。</span></div>
       <div class="step"><b>カメラ</b><span>地球が回るのは、カードの「地点を見る」を押したときだけです。年を送っても地球は動きません。</span></div>
     </div>
@@ -223,7 +232,8 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
       <div class="step"><b>年譜</b><span>以前の合氣道版で採用した「植芝盛平年譜」（年表写真）を、ネットで照合したもの。</span></div>
       <div class="step"><b>カード</b><span>ウィキペディア「植芝盛平」（日本語版・英語版）と合気会の沿革。</span></div>
       <div class="step"><b>海外</b><span>『合気道のあゆみ』の周年の記述と、各国の合気会の公式ページ。設立年には周年から逆算したものを含みます。</span></div>
-      <div class="step"><b>地図・地球</b><span>OpenStreetMap・国土地理院（地点の座標）。地球の画像は NASA Blue Marble。</span></div>
+      <div class="step"><b>道場</b><span>道場の場所は合気会の公開情報から作成。道場の内容（名前・稽古日・場所など）は、各道場からいただいた掲載のお申し出によります。</span></div>
+      <div class="step"><b>地図・地球</b><span>OpenStreetMap・国土地理院（地点の座標と日本の地図）。地球の画像は NASA Blue Marble。</span></div>
     </div>
     <p class="fine">各機関が本サイトを推薦・監修するものではありません。</p>
     <button class="close" type="button">CLOSE</button>
@@ -239,7 +249,8 @@ const EN = {
   dokaTr: 'How beautiful, this form of heaven and earth — one family, made by the Creator.',
   dokaNote: '— a poem (dōka) by the Founder (Aiki Shinzui, p. 189)',
   lead: 'Born in Tanabe, Kii, he lived on the plains of Hokkaido, in Ayabe, Tokyo and Iwama. From his path Aikido was born, and it crossed the seas to spread around the world. Today, practice continues in dojos everywhere.',
-  enter: 'Follow the history', enterSub: 'his life and Aikido spreading abroad, on a timeline', now: 'Current events', nowSub: 'NOW: from the Aikikai event schedule',
+  enter: 'Follow the history', enterSub: 'his life and Aikido spreading abroad, on a timeline', now: 'Current events', nowSub: 'NOW: from the Aikikai event schedule', japan: 'Dojos and his path', japanSub: 'on a map of Japan: Aikikai dojos and the Founder\'s journey',
+  dojoNote: 'Dojo marks show locations compiled from Aikikai public information. Dojo details are listed only for dojos that asked to be listed.',
   g1t: 'About', g1c: 'The Founder\'s life and the spread of Aikido.', g2t: 'How to view', g2c: 'Timeline, NOW and the marks on the globe.',
   g3t: 'Method', g3c: 'Where sources differ, and how places are set.', g4t: 'Sources', g4c: 'Aikikai history, encyclopedias.',
   foot: 'A personal fan site made out of love for Aikido and its Founder. Not the official website of the Aikikai Foundation. / Globe: NASA Blue Marble', toc: 'History OS contents', loading: 'Preparing the globe…', back: '← Cover',
@@ -253,6 +264,7 @@ const EN = {
     '<div class="step"><b>Right</b><span>Where he is, and the chronology (LIFE). Click a line to go to that year and open its card, with “At this time”, “Place” and “The era and the world”. Click a purple word for an explanation.</span></div>' +
     '<div class="step"><b>Left</b><span>World Events (the world around this year) and Aikido abroad (up to this year).</span></div>' +
     '<div class="step"><b>Globe</b><span><i class="dot life"></i>Places he lived (bright where he is, faint where he has left; lines are journeys)<br><i class="dot spread"></i>Aikido abroad <i class="dot world"></i>World events <i class="dot net"></i>Countries with Aikikai organizations (today) <i class="dot event"></i>Current events</span></div>' +
+    '<div class="step"><b>Japan</b><span><strong>JAPAN Detail map</strong> (top right) switches to a map of Japan, showing the places the Founder lived and the journeys of each year on the timeline.<br><i class="dot dojo"></i><strong>Dojos</strong> shows Aikikai dojo locations as marks. Details are listed only for dojos that asked to be listed (other marks show the location only and do nothing when clicked). A listed dojo appears when the timeline reaches its founding year.</span></div>' +
     '<div class="step"><b>NOW</b><span>Press <strong>NOW</strong> on the timeline to list the events on the Aikikai event schedule, with date, name and venue (also on the globe and a monthly timeline). For details, see the Aikikai announcement. Press again to return to the year you were viewing.</span></div>' +
     '<div class="step"><b>Camera</b><span>The globe only turns when you press “Show on globe” in a card. Changing the year does not move it.</span></div>' +
     '</div><button class="close" type="button">CLOSE</button>',
@@ -266,7 +278,8 @@ const EN = {
     '<div class="step"><b>Chronology</b><span>The “Chronology of Morihei Ueshiba” adopted in the earlier Aikido edition, checked online.</span></div>' +
     '<div class="step"><b>Cards</b><span>Wikipedia “Morihei Ueshiba” (Japanese and English) and the Aikikai history. The English text is a draft translation from the Japanese.</span></div>' +
     '<div class="step"><b>Abroad</b><span>Anniversary records in “The Path of Aikido” and official pages of Aikikai organizations; some founding years are counted back from anniversaries.</span></div>' +
-    '<div class="step"><b>Maps</b><span>OpenStreetMap and the Geospatial Information Authority of Japan (coordinates). Globe: NASA Blue Marble.</span></div>' +
+    '<div class="step"><b>Dojos</b><span>Dojo locations are compiled from Aikikai public information. Dojo details (name, practice days, place) come from each dojo\'s request to be listed.</span></div>' +
+    '<div class="step"><b>Maps</b><span>OpenStreetMap and the Geospatial Information Authority of Japan (coordinates and the map of Japan). Globe: NASA Blue Marble.</span></div>' +
     '</div><p class="fine">No institution endorses or supervises this site.</p><button class="close" type="button">CLOSE</button>',
 };
 if (LANG === 'en') {
@@ -318,16 +331,17 @@ if (LANG === 'en') {
   fit(); addEventListener('resize', fit);
 })();
 const app = document.getElementById('app'), osFrame = document.getElementById('osFrame');
-function enter(now) {
+function enter(now, japan) {
   app.classList.add('entered', 'loading');
   osFrame.addEventListener('load', () => setTimeout(() => app.classList.remove('loading'), 900), { once: true });
-  const q = new URLSearchParams(); if (LANG === 'en') q.set('lang', 'en'); if (now) q.set('now', '1');
+  const q = new URLSearchParams(); if (LANG === 'en') q.set('lang', 'en'); if (now) q.set('now', '1'); if (japan) { q.set('view', 'japan'); q.set('dojo', '1'); }
   const here = new URLSearchParams(location.search); // 見本の行事（?samples=1）と試しの日付（?today=）は本体へ渡す（確認用のリンク）
   if (here.get('samples') === '1') q.set('samples', '1'); if (here.get('today')) q.set('today', here.get('today'));
   osFrame.src = 'focusShell.html' + (q.toString() ? '?' + q : ''); // ここで初めて本体を読み込む
 }
 document.getElementById('enterBtn').addEventListener('click', () => enter(false));
 document.getElementById('nowEnter').addEventListener('click', () => enter(true));
+document.getElementById('japanEnter').addEventListener('click', () => enter(false, true)); // 日本詳細＋道場の印（2026-12-11）
 document.getElementById('backBtn').addEventListener('click', () => { app.classList.remove('entered', 'loading'); osFrame.removeAttribute('src'); });
 document.querySelectorAll('[data-dialog]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.dialog).showModal()));
 document.addEventListener('click', e => { if (e.target.classList.contains('close')) e.target.closest('dialog').close(); });
