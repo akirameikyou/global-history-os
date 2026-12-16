@@ -39,6 +39,7 @@ export const UI = {
   dojoTitle: { ja: '合気会の道場の場所を印で出す（道場の内容は、掲載のご希望をいただいた道場のみ掲載。ほかの印は場所だけ）', en: 'Show the locations of Aikikai dojos as marks (details are listed only for dojos that asked to be listed; other marks show the location only)' },
   kvSchedule: { ja: '稽古日', en: 'Practice days' },
   dojoNote: { ja: '道場の内容は、掲載のご希望をいただいた道場のみ掲載しています（ほかの印は場所だけ）。', en: 'Dojo details are listed only for dojos that asked to be listed (other marks show the location only).' },
+  dojoContact: { ja: '掲載のご希望・訂正・削除：', en: 'Listing, corrections or removal: ' },
   tagDojo: { ja: '道場', en: 'Dojo' },
   kvAddr: { ja: '稽古場所', en: 'Practice place' },
   dojoSite: { ja: '公式サイト ↗', en: 'Official website ↗' },

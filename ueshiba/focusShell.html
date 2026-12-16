@@ -1350,7 +1350,7 @@ function openDojo(id, src) {
 }
 function attribHtml() { // 下の注記：地図の出典（JAPAN）と、道場の場所の出典（道場を出している時）
   let h = T('attrib'); if (Dojo.view === 'JAPAN') h = h.replace(/^[^<]*/, T('attribMapJP'));
-  return Dojo.show ? h + '<br>' + T('attribDojo') + '<br>' + T('dojoNote') : h;
+  return Dojo.show ? h + '<br>' + T('attribDojo') + '<br>' + T('dojoNote') + '<br>' + T('dojoContact') + '<a href="mailto:aikido.focus@gmail.com" style="color:inherit;text-decoration:underline">aikido.focus@gmail.com</a>' : h;
 }
 function applyDojo() {
   world.particlesData(Dojo.show && Dojo.view === 'WORLD' ? [DOJO_PLAIN] : []);
@@ -1359,6 +1359,7 @@ function applyDojo() {
   document.getElementById('lgDojo').hidden = !Dojo.show;
   document.getElementById('attrib').innerHTML = attribHtml();
   placeTimeline(); // 凡例に「道場」の行が出入りするので、スマホでは年代バーと注記の位置を測り直す
+  layoutLeftCol(); // 注記の行数が変わるので、左の枠の高さを測り直す（注記が枠に隠れないように）
   renderWorld();
 }
 function setView(v) {

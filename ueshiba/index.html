@@ -74,6 +74,7 @@ html[lang="en"] .title-text{letter-spacing:.06em;margin-right:-.06em}
 .enter.japan{border-color:rgba(251,208,218,.36)}
 /* 2026-12-11 道場の掲載についての注記（合気会のお願い）：小さすぎない大きさで入口の下に */
 .dojo-note{margin:12px auto 0;max-width:640px;font-size:9.5px;line-height:1.7;letter-spacing:.08em;color:rgba(237,243,246,.5)}
+.dojo-note a{color:rgba(237,243,246,.78);text-decoration:underline;text-underline-offset:2px}
 .dojo-note i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#fbd0da;margin-right:6px;vertical-align:1px}
 .enter:hover,.enter:focus-visible{background:rgba(46,112,154,.16);border-color:rgba(102,224,255,.55);transform:translateY(-1px);outline:none}
 .enter:hover .arw{transform:translateX(4px)}
@@ -176,7 +177,7 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
       <button class="enter now" id="nowEnter" type="button"><span data-k="now">いまの行事</span><span class="arw">●</span><small data-k="nowSub">NOW：合気会の行事予定から</small></button>
       <button class="enter japan" id="japanEnter" type="button"><span data-k="japan">道場と足取り</span><span class="arw">●</span><small data-k="japanSub">日本地図で：合気会の道場と開祖の歩み</small></button>
     </div>
-    <p class="dojo-note" data-k="dojoNote"><i></i>道場の印は合気会の公開情報から作成した場所です。道場の内容は、掲載のご希望をいただいた道場のみ掲載しています。</p>
+    <p class="dojo-note"><i></i><span data-k="dojoNote">道場の印は合気会の公開情報から作成した場所です。道場の内容は、掲載のご希望をいただいた道場のみ掲載しています。</span><br><span data-k="dojoContact">道場の掲載のご希望・訂正・削除のお問い合わせ：</span><a href="mailto:aikido.focus@gmail.com">aikido.focus@gmail.com</a></p>
 
     <div class="guide" aria-label="入口ガイド">
       <button data-dialog="intro" type="button"><span class="g-num">01 / INTRO</span><span class="g-title" data-k="g1t">この世界について</span><span class="g-copy" data-k="g1c">開祖の生涯と、合氣道が世界へ広がる歩み。</span></button>
@@ -232,7 +233,7 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
       <div class="step"><b>年譜</b><span>以前の合氣道版で採用した「植芝盛平年譜」（年表写真）を、ネットで照合したもの。</span></div>
       <div class="step"><b>カード</b><span>ウィキペディア「植芝盛平」（日本語版・英語版）と合気会の沿革。</span></div>
       <div class="step"><b>海外</b><span>『合気道のあゆみ』の周年の記述と、各国の合気会の公式ページ。設立年には周年から逆算したものを含みます。</span></div>
-      <div class="step"><b>道場</b><span>道場の場所は合気会の公開情報から作成。道場の内容（名前・稽古日・場所など）は、各道場からいただいた掲載のお申し出によります。</span></div>
+      <div class="step"><b>道場</b><span>道場の場所は合気会の公開情報から作成。道場の内容（名前・稽古日・場所など）は、各道場からいただいた掲載のお申し出によります。掲載のご希望・訂正・削除は <a href="mailto:aikido.focus@gmail.com">aikido.focus@gmail.com</a> へ。</span></div>
       <div class="step"><b>地図・地球</b><span>OpenStreetMap・国土地理院（地点の座標と日本の地図）。地球の画像は NASA Blue Marble。</span></div>
     </div>
     <p class="fine">各機関が本サイトを推薦・監修するものではありません。</p>
@@ -251,6 +252,7 @@ const EN = {
   lead: 'Born in Tanabe, Kii, he lived on the plains of Hokkaido, in Ayabe, Tokyo and Iwama. From his path Aikido was born, and it crossed the seas to spread around the world. Today, practice continues in dojos everywhere.',
   enter: 'Follow the history', enterSub: 'his life and Aikido spreading abroad, on a timeline', now: 'Current events', nowSub: 'NOW: from the Aikikai event schedule', japan: 'Dojos and his path', japanSub: 'on a map of Japan: Aikikai dojos and the Founder\'s journey',
   dojoNote: 'Dojo marks show locations compiled from Aikikai public information. Dojo details are listed only for dojos that asked to be listed.',
+  dojoContact: 'To request a listing, a correction or removal for your dojo: ',
   g1t: 'About', g1c: 'The Founder\'s life and the spread of Aikido.', g2t: 'How to view', g2c: 'Timeline, NOW and the marks on the globe.',
   g3t: 'Method', g3c: 'Where sources differ, and how places are set.', g4t: 'Sources', g4c: 'Aikikai history, encyclopedias.',
   foot: 'A personal fan site made out of love for Aikido and its Founder. Not the official website of the Aikikai Foundation. / Globe: NASA Blue Marble', toc: 'History OS contents', loading: 'Preparing the globe…', back: '← Cover',
@@ -278,7 +280,7 @@ const EN = {
     '<div class="step"><b>Chronology</b><span>The “Chronology of Morihei Ueshiba” adopted in the earlier Aikido edition, checked online.</span></div>' +
     '<div class="step"><b>Cards</b><span>Wikipedia “Morihei Ueshiba” (Japanese and English) and the Aikikai history. The English text is a draft translation from the Japanese.</span></div>' +
     '<div class="step"><b>Abroad</b><span>Anniversary records in “The Path of Aikido” and official pages of Aikikai organizations; some founding years are counted back from anniversaries.</span></div>' +
-    '<div class="step"><b>Dojos</b><span>Dojo locations are compiled from Aikikai public information. Dojo details (name, practice days, place) come from each dojo\'s request to be listed.</span></div>' +
+    '<div class="step"><b>Dojos</b><span>Dojo locations are compiled from Aikikai public information. Dojo details (name, practice days, place) come from each dojo\'s request to be listed. To request a listing, a correction or removal, write to <a href="mailto:aikido.focus@gmail.com">aikido.focus@gmail.com</a>.</span></div>' +
     '<div class="step"><b>Maps</b><span>OpenStreetMap and the Geospatial Information Authority of Japan (coordinates and the map of Japan). Globe: NASA Blue Marble.</span></div>' +
     '</div><p class="fine">No institution endorses or supervises this site.</p><button class="close" type="button">CLOSE</button>',
 };
