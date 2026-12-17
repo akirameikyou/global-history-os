@@ -133,7 +133,7 @@
   .chrono-text{font-size:12px;line-height:1.55;color:rgba(238,243,248,.85);margin-top:2px}
 
   /* ── 右下：P-LINK ── */
-  #plinkPanel{right:24px;bottom:30px;width:340px;max-height:40vh}
+  #plinkPanel{right:24px;bottom:74px;width:340px;max-height:40vh} /* 龍王の札（bottom 34px）の上に置く */
   .plink>summary{padding:12px 16px;font-size:11px;letter-spacing:.16em;color:var(--cyan);cursor:pointer;list-style:none}
   .plink>summary::-webkit-details-marker{display:none}
   .pl-item{padding:8px 16px;cursor:pointer;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--rule);transition:.18s}
@@ -145,7 +145,19 @@
   .pl-active{margin-left:8px;font-size:10px;color:var(--art);letter-spacing:0}
   .pl-active .x{margin-left:6px;cursor:pointer;border:1px solid rgba(199,155,255,.5);border-radius:4px;padding:0 5px;color:var(--art)}
   /* P-LINK を開いている間は、右の人物パネルを短くして重ならないようにする（PC） */
-  @media (min-width:641px){ body.pl-open .right-panel{max-height:max(150px,calc(100% - 112px - 40vh - 30px - 14px))} }
+  @media (min-width:641px){ body.pl-open .right-panel{max-height:max(150px,calc(100% - 112px - 40vh - 74px - 14px))} }
+  #plinkPanel{overflow:auto}
+  .pl-item .age{font-size:10.5px;color:var(--c-relation-br);flex-basis:100%;margin-top:1px}
+  .pl-diff{font-size:12px;color:var(--c-relation-br);margin:2px 0 6px}
+  .pl-unknown{display:inline-block;margin:2px 0 8px;border:1px dashed rgba(199,155,255,.6);border-radius:4px;padding:1px 8px;font-size:11px;color:var(--c-relation-br)}
+  .pl-mark{padding:7px 6px;border-top:1px solid var(--rule);cursor:pointer;border-radius:4px}
+  .pl-mark:hover{background:rgba(199,155,255,.08)}
+  .pl-mark .y{font-family:var(--mono);color:var(--c-relation-br);font-size:11.5px;margin-right:6px}
+  .pl-mark .ag{font-size:10.5px;color:var(--c-relation-br)}
+  .pl-mark .tx{font-size:12px;line-height:1.6;margin-top:2px}
+  .pl-mark .nt,.pl-src{font-size:10.5px;color:var(--dim);line-height:1.55;margin-top:2px}
+  .pl-srcs{font-size:10.5px;color:var(--dim);line-height:1.6;margin-top:8px;border-top:1px solid var(--rule);padding-top:6px}
+  .pl-srcs a{color:var(--dim)}
 
   /* ── 右上：CHAPTER・航路について・追跡 ── */
   #spaceControls{position:absolute;top:24px;right:24px;z-index:35;display:flex;gap:8px;align-items:flex-start}
@@ -578,6 +590,15 @@
   <div id="infoBody"></div>
 </div>
 
+<!-- 右下：P-LINK（人物関係）2026-12-17 清水さん：出口王仁三郎・武田惣角・南方熊楠。押すと年代バーの下にその人の生涯の棒 -->
+<div class="panel" id="plinkPanel">
+  <details class="plink" id="plink">
+    <summary><span id="plinkSum">P-LINK ＋（人物関係）</span><span class="pl-active" id="plinkActive" hidden></span></summary>
+    <div class="pl-hint" id="plinkHint">押すと、年代バーの下にその人の生涯の棒が出ます。年齢はその年の誕生日を迎えた満年齢です。</div>
+    <div id="plinkList"></div>
+  </details>
+</div>
+
 <!-- 中央下：タイムライン -->
 <div id="timelineBar">
   <div class="tl-head">
@@ -650,6 +671,8 @@ const FOUND = isEn ? FOUND0.map(d => { const e = EN.spread[d.id]; return e ? { .
 const FIRST = isEn ? FIRST0.map(d => { const e = EN.spread[d.id]; return e ? { ...d, region: e.name, note: e.note } : d; }) : FIRST0;
 const NETWORK = isEn ? NETWORK0.map(d => ({ ...d, country: EN.countries[d.country] || d.country })) : NETWORK0;
 import { NOW_WINDOW, AIKIKAI_EVENTS_API, AIKIKAI_EVENT_PAGE, AIKIKAI_VENUES } from '../data/ueshiba_config.js?v=20261202a';
+import { plinkPersons as PL, plinkSources as PL_SRC, ageIn, FOCUS_BIRTH } from '../data/ueshiba_plink.js?v=20261217a';
+import { personGlobeHref, personGlobeBase, personGlobeAvailable } from '../data/person_bridge.js?v=20261109c';
 
 // ---------- 定数（万次郎版と同じ約束）----------
 // 原則：年カーソル ≠ 年代バーの表示幅 ≠ カメラ。カメラを動かすのは「地点を見る」だけ（植芝版は自転もしない）。
@@ -688,7 +711,7 @@ const SPREAD = [...FOUND.map(d => ({ ...d, kind: 'found', key: 'found:' + d.id, 
 const WORLDS = [...WORLD].sort((a, b) => a.year - b.year);
 
 // ---------- 状態 ----------
-const State = { y: 1883, vp: { from: 1875, to: 1975 }, chapter: 'all', sel: null, playing: false, now: false };
+const State = { y: 1883, vp: { from: 1875, to: 1975 }, chapter: 'all', sel: null, playing: false, now: false, pl: null }; // pl＝P-LINK で比べている人（カードを閉じても残す。✕で外す）
 const subs = []; const on = f => subs.push(f); const emit = () => subs.forEach(f => f());
 function ensureVisible(y) { const v = State.vp, span = v.to - v.from; if (y >= v.from && y <= v.to) return; const from = clamp(y > v.to ? y - span * 0.25 : y - span * 0.75, RANGE.min, RANGE.max - span); State.vp = { from, to: from + span }; }
 function setY(y, opt = {}) { if (State.now) setNow(false); const ny = clamp(Math.round(y), RANGE.min, NOW_YEAR); if (ny === State.y && !opt.force) return; State.y = ny; if (!opt.noScroll) ensureVisible(ny); emit(); }
@@ -1009,7 +1032,8 @@ const tAt = px => { const v = State.vp; return v.from + px / tlW() * (v.to - v.f
 const tlGutter = () => innerWidth > 640 && tl.getBoundingClientRect().left >= 96;
 function drawTL() {
   if (State.now) return drawNowTL();
-  const W = tlW(), v = State.vp, span = v.to - v.from, cl = x => clamp(x, 0, W), H = LY.H, gb = LY.wd + 7;
+  const P = plPerson(), PY = LY.H + 8; // P-LINK：比べる人の生涯の棒（北斎版と同じく年代バーの下に別の棒）
+  const W = tlW(), v = State.vp, span = v.to - v.from, cl = x => clamp(x, 0, W), H = P ? LY.H + 34 : LY.H, gb = P ? PY + 7 : LY.wd + 7;
   tl.style.height = H + 'px'; tl.setAttribute('viewBox', '0 0 ' + W + ' ' + H); tl.innerHTML = '';
   const add = (tag, a, text, onDown, title) => {
     const el = document.createElementNS(SVGNS, tag); for (const k in a) el.setAttribute(k, a[k]); if (text != null) el.textContent = text;
@@ -1044,12 +1068,76 @@ function drawTL() {
     add('line', { x1: cl(x1), y1: LY.wd, x2: cl(x2), y2: LY.wd, stroke: OS_COLORS.world, 'stroke-width': 2, 'stroke-opacity': .45 });
     if (x1 >= -4 && x1 <= W + 4) add('circle', { cx: x1, cy: LY.wd, r: sel ? 4.4 : 3, fill: OS_COLORS.world, stroke: sel ? OS_COLORS.selRing : '#050c16', 'stroke-width': sel ? 1.4 : 1 }, null,
       () => { setSel('world:' + e.id); openFor('world:' + e.id, null); }, e.year + ' ' + e.title); });
+  if (P) drawPLinkBar(P, add, cl, W, PY);
   const cx = xOf(State.y + 0.5);
   add('line', { x1: cx, y1: 2, x2: cx, y2: gb, stroke: '#ffffff', 'stroke-width': 1.4, 'stroke-opacity': .85 });
   add('polygon', { points: (cx - 4) + ',2 ' + (cx + 4) + ',2 ' + cx + ',9', fill: '#fff' });
 }
+// ---------- P-LINK（人物関係）2026-12-17 ----------
+// 北斎版と同じ考え：人を押す＝年代バーの下にその人の生涯の棒を重ねる（年カーソル・表示幅・カメラは変えない）。もう一度押すか ✕ で外す。
+// 会った年は棒の上の点（塗り＝会う、中抜き＝そのほかの節目）。点を押すとその年へ。年齢は年譜と同じ「年 − 生まれ年」。
+const PL_COL = '#c79bff', PL_COL_BR = '#e0ccff';
+const L = o => o == null ? '' : (typeof o === 'string' ? o : (o[LANG] ?? o.ja));
+const plPerson = () => State.pl ? PL.find(p => p.id === State.pl) || null : null;
+const PG = { base: personGlobeBase(), avail: false };
+const yr = y => isEn ? String(y) : y + '年';
+const ageS = a => a == null ? '' : (isEn ? 'age ' + a : a + '歳');
+const shortName = P => isEn ? L(P.name).split(' ').pop() : ({ deguchi: '王仁三郎', takeda: '惣角', minakata: '熊楠' }[P.id] || L(P.name));
+const MORI = () => isEn ? 'Morihei' : '盛平';
+const diffS = P => { const d = FOCUS_BIRTH - P.born; return isEn ? d + ' years older than Morihei' : MORI() + 'より' + d + '歳上'; };
+const agesAt = (P, y) => { const a = ageIn(P.born, P.died, y), m = ageIn(FOCUS_BIRTH, 1969, y); if (a == null) return '';
+  return isEn ? shortName(P) + ' ' + a + (m != null ? ' / Morihei ' + m : '') : shortName(P) + ' ' + a + '歳' + (m != null ? '／盛平 ' + m + '歳' : ''); };
+function drawPLinkBar(P, add, cl, W, PY) {
+  const unk = P.unknown ? '　' + L(P.unknown) : '';
+  add('text', { x: 2, y: PY - 7, fill: PL_COL_BR, 'font-size': 9, 'font-family': 'sans-serif' }, L(P.name) + ' ' + P.born + '–' + P.died + '　' + diffS(P) + unk);
+  add('line', { x1: cl(xOf(P.bornT)), y1: PY, x2: cl(xOf(P.diedT)), y2: PY, stroke: PL_COL, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-opacity': .6 });
+  if (P.stay) { const x1 = xOf(P.stay.from), x2 = xOf(P.stay.to);
+    if (x2 > 0 && x1 < W) add('line', { x1: cl(x1), y1: PY + 5, x2: cl(x2), y2: PY + 5, stroke: PL_COL_BR, 'stroke-width': 1.6, 'stroke-dasharray': '3 2', 'stroke-opacity': .8 }, null, null, L(P.stay)); }
+  P.marks.forEach(m => { const x = xOf(m.year + 0.5); if (x < -4 || x > W + 4) return; const here = State.y === m.year;
+    add('circle', { cx: x, cy: PY, r: here ? 4.6 : 3.4, fill: m.kind === 'meet' ? PL_COL : 'rgba(5,12,22,.85)', stroke: here ? '#ffffff' : PL_COL_BR, 'stroke-width': here ? 1.6 : 1.3 },
+      null, () => { setY(m.year, { force: true, noScroll: true }); }, yr(m.year) + ' ' + L(m)); });
+  const t = agesAt(P, State.y); if (!t) return;
+  const cx = xOf(State.y + 0.5), right = cx < W - 150;
+  add('text', { x: right ? cx + 6 : cx - 6, y: PY + 15, fill: PL_COL_BR, 'font-size': 9, 'font-family': 'sans-serif', 'text-anchor': right ? 'start' : 'end' }, t);
+}
+const plinkList = document.getElementById('plinkList'), plinkEl = document.getElementById('plink');
+if (isEn) { document.getElementById('plinkSum').textContent = 'P-LINK ＋ (people)'; document.getElementById('plinkHint').textContent = 'Choose a person to add their lifespan below the timeline. Ages are the age reached in that year.'; }
+plinkEl.addEventListener('toggle', () => document.body.classList.toggle('pl-open', plinkEl.open));
+function setPl(id) { State.pl = id; emit(); }
+function renderPLink() {
+  plinkList.innerHTML = '';
+  PL.forEach(P => { const d = mk('div', 'pl-item' + (State.pl === P.id ? ' sel' : ''));
+    const now = State.now ? '' : agesAt(P, State.y);
+    d.innerHTML = '<span class="nm">' + esc(L(P.name)) + '</span><span class="rel">' + esc(L(P.rel)) + '</span><span class="yrs">' + P.born + '–' + P.died + ' ・ ' + esc(diffS(P)) + '</span>'
+      + (now ? '<span class="age">' + esc(yr(State.y) + '：' + now) + '</span>' : '');
+    d.onclick = () => { const was = State.pl === P.id; setPl(was ? null : P.id); if (!was) openPerson(P, frozen(d)); else if (!detailCard.hidden && detailCard.classList.contains('k-person')) closeCard(); };
+    plinkList.appendChild(d); });
+  const pa = document.getElementById('plinkActive'), sp = plPerson();
+  if (sp) { pa.hidden = false; pa.innerHTML = '— ' + (isEn ? 'comparing: ' : '比較中: ') + esc(L(sp.name)) + '<span class="x" id="plinkClear">✕</span>';
+    pa.querySelector('#plinkClear').onclick = e => { e.preventDefault(); e.stopPropagation(); setPl(null); }; }
+  else pa.hidden = true;
+}
+function openPerson(P, src) {
+  const srcLink = k => { const s = PL_SRC[k]; return s ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(L(s)) + '</a>' : ''; };
+  const marks = P.marks.map(m => { const a = ageIn(P.born, P.died, m.year), mo = ageIn(FOCUS_BIRTH, 1969, m.year);
+    return '<div class="pl-mark" data-y="' + m.year + '"><span class="y">' + yr(m.year) + '</span><span class="ag">' + esc(shortName(P) + ' ' + ageS(a) + (isEn ? ' / Morihei ' : '／盛平 ') + ageS(mo)) + '</span>'
+      + '<div class="tx">' + esc(L(m)) + '</div>' + (m.note ? '<div class="nt">' + esc(L(m.note)) + '</div>' : '')
+      + '<div class="pl-src">' + (isEn ? 'Source: ' : '出典：') + srcLink(m.src) + '</div></div>'; }).join('');
+  const pg = P.baseId && PG.avail ? '<p class="dc-para"><a href="' + esc(personGlobeHref(P.baseId, State.y, PG.base)) + '" target="_blank" rel="noopener">' + (isEn ? 'See in Person Globe ↗' : '人物地球でこの人を見る ↗') + '</a></p>' : '';
+  const html = '<div class="pl-diff">' + esc(diffS(P)) + (isEn ? ' (born ' + P.born + '; Morihei 1883)' : '（' + P.born + '年生まれ・盛平は1883年生まれ）') + '</div>'
+    + (P.unknown ? '<span class="pl-unknown">' + esc(L(P.unknown)) + '</span>' : '')
+    + para(esc(L(P.line))) + marks + pg
+    + '<div class="pl-srcs">' + (isEn ? 'Dates: ' : '生没：') + '<a href="https://www.wikidata.org/wiki/' + P.qid + '" target="_blank" rel="noopener">Wikidata ' + P.qid + '</a>'
+    + (isEn ? '. Morihei\'s side follows the Aikikai materials only.' : '。盛平の側は合気会の資料だけで書いています。') + '</div>';
+  showCard({ kind: 'person', tag: 'P-LINK ・ ' + L(P.rel), title: L(P.name), sub: L(P.bornNote) + ' — ' + L(P.diedNote), html }, src);
+  document.querySelectorAll('#dcBody .pl-mark').forEach(el => { el.onclick = e => { e.stopPropagation(); setY(+el.dataset.y, { force: true }); }; });
+}
+on(renderPLink);
+personGlobeAvailable(PG.base).then(v => { PG.avail = !!v; });
+
 on(drawTL);
 on(layoutLeftCol);
+on(() => { if (innerWidth <= 640) placeTimeline(); }); // スマホ：P-LINK の棒で年代バーが高くなったら、注記をその上へ置き直す
 const tlYear = document.getElementById('tlYear'), tlEra = document.getElementById('tlEra');
 on(() => { if (State.now) { tlYear.textContent = 'NOW'; tlEra.textContent = todayJa() + T('nowEra'); return; } tlYear.textContent = State.y + (isEn ? '' : '年'); const c = chapterOfYear(State.y); tlEra.textContent = chapName(c) + (State.y >= NOW_YEAR ? T('present') : ''); });
 let drag = null;
@@ -1264,7 +1352,8 @@ if (isEn) {
 // スマホ：凡例の行数（言語で変わる）に合わせて、年代バーを凡例の上に置く
 function placeTimeline() { const tb = document.getElementById('timelineBar'), m = innerWidth <= 640; tb.style.bottom = m ? (document.getElementById('legend').offsetHeight + 10) + 'px' : '';
   // スマホ：注記（出典・ファンサイト・道場の掲載方針）は、上だと右上のボタンと人物の枠に隠れるので、年代バーのすぐ上に置く（2026-12-11）
-  const at = document.getElementById('attrib'); if (m) { at.style.top = 'auto'; at.style.bottom = (parseFloat(tb.style.bottom) + tb.offsetHeight + 6) + 'px'; } else { at.style.top = ''; at.style.bottom = ''; } }
+  const at = document.getElementById('attrib'); if (m) { at.style.top = 'auto'; at.style.bottom = (parseFloat(tb.style.bottom) + tb.offsetHeight + 6) + 'px'; } else { at.style.top = ''; at.style.bottom = ''; }
+  document.getElementById('plinkPanel').style.bottom = m ? (parseFloat(tb.style.bottom) + tb.offsetHeight + 8) + 'px' : ''; } // スマホ：P-LINK の枠も年代バーのすぐ上に
 addEventListener('resize', placeTimeline); placeTimeline();
 
 // ---------- 道場の印（2026-12-11）：地球の印・JAPAN 日本詳細・カード ----------
