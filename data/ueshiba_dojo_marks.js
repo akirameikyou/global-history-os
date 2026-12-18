@@ -46,7 +46,7 @@ export const dojoDetails = {
  },
  "REQ-0004": {
   "name": "Paris Aïkido Club",
-  "address": "",
+  "address": "Gymnase Ortolan, 18 rue Ortolan, Paris 5e / Gymnase Amyot, 3 rue Amyot, Paris 5e",
   "url": "http://www.parisaikidoclub.com/spip/",
   "source": "道場からの掲載の了承（2026-12-18、メールの返信） / Permission from the dojo (email reply, 18 Dec 2026)",
   "founded": 1968,
