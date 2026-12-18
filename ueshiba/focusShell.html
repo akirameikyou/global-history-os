@@ -744,14 +744,14 @@ const dojoOpen = id => { const d = DOJO_DETAILS[id]; return !!d && (d.founded ==
 const dojoTitleOf = ids => (ids || []).filter(dojoOpen).map(id => { const d = DOJO_DETAILS[id]; return isEn && d.nameEn ? d.nameEn : d.name; }).join(' / ');
 // 地球の上で押せる印＝詳細のある所だけ（詳細の無い印は particles で描き、押しても反応しない）
 function dojoDetailPts() {
-  return DOJO_ALL.filter(m => m[2] && m[2].some(dojoOpen)).map(m => ({ key: 'dojo:' + m[2].find(dojoOpen), lat: m[0], lng: m[1], label: dojoTitleOf(m[2]), color: DOJO_COLOR, r: 0.16, alt: 0.007 }));
+  return DOJO_ALL.filter(m => m[2] && m[2].some(dojoOpen)).map(m => ({ key: 'dojo:' + m[2].find(dojoOpen), lat: m[0], lng: m[1], label: dojoTitleOf(m[2]), color: DOJO_COLOR, r: 0.12, alt: 0.002, dojo: true })); // 2026-12-18 清水さん「ほかの点も含みこんでしまう」：寄っても画面の上で小さいまま（GLB.kd）
 }
 
 // ---------- 地球儀 ----------
 const world = Globe()(document.getElementById('globeViz'))
   .globeImageUrl('https://unpkg.com/three-globe@2.45.2/example/img/earth-blue-marble.jpg')
   .backgroundColor('#050c16').width(innerWidth).height(innerHeight)
-  .pointsData([]).pointLat('lat').pointLng('lng').pointColor('color').pointRadius(d => d.r * GLB.k).pointAltitude('alt').pointResolution(16).pointsTransitionDuration(0)
+  .pointsData([]).pointLat('lat').pointLng('lng').pointColor('color').pointRadius(gRadius).pointAltitude('alt').pointResolution(16).pointsTransitionDuration(0)
   .pointLabel(d => '<div style="background:rgba(10,16,26,.92);border:1px solid rgba(255,255,255,.12);border-radius:5px;padding:3px 8px;font-size:11px;color:#eef3f8">' + esc(d.label) + '</div>')
   .onPointClick((d, ev) => { setSel(d.key); openFor(d.key, ev ? { x: ev.clientX, y: ev.clientY } : null); }) // 押す＝選ぶだけ。カメラは動かさない
   .arcsData([]).arcStartLat('sLat').arcStartLng('sLng').arcEndLat('eLat').arcEndLng('eLng').arcColor('color').arcStroke(d => d.stroke * GLB.k).arcAltitude('alt').arcDashLength('dash').arcDashGap('gap').arcDashAnimateTime(0).arcsTransitionDuration(0)
@@ -759,10 +759,13 @@ const world = Globe()(document.getElementById('globeViz'))
   .ringsData([]).ringLat('lat').ringLng('lng').ringColor(d => t => (d.ring || 'rgba(200,244,255,') + (1 - t) + ')').ringMaxRadius(2.4).ringPropagationSpeed(1.6).ringRepeatPeriod(1300);
 world.pointOfView({ lat: 37, lng: 138, altitude: 1.9 }, 0);
 // 寄ると点と線を小さくする（地球の上の大きさで描くので、寄ると点が町より大きくなる。万次郎版の applyGlobeScale と同じ考え）
-const GLB = { k: 1, at: 1.9, min: 0.35 };
+// 掲載の道場の印（dojo: true）は、寄るほどもっと小さくする（kd は高さに比例＝画面の上でほぼ同じ大きさ）。町の中のほかの道場の点を覆わないように。
+const GLB = { k: 1, kd: 1, at: 1.9, min: 0.35, dmin: 0.01 };
+function gRadius(d) { return d.r * (d.dojo ? GLB.kd : GLB.k); }
 function applyGlobeScale(alt) {
-  const k = clamp(alt / GLB.at, GLB.min, 1); if (Math.abs(k - GLB.k) < 0.04) return;
-  GLB.k = k; world.pointRadius(d => d.r * GLB.k).arcStroke(d => d.stroke * GLB.k);
+  const k = clamp(alt / GLB.at, GLB.min, 1), kd = clamp(alt / GLB.at, GLB.dmin, 1);
+  if (Math.abs(k - GLB.k) < 0.04 && Math.abs(kd - GLB.kd) < 0.15 * GLB.kd) return;
+  GLB.k = k; GLB.kd = kd; world.pointRadius(gRadius).arcStroke(d => d.stroke * GLB.k);
 }
 if (typeof world.onZoom === 'function') world.onZoom(p => applyGlobeScale(p.altitude));
 // 滞在と移動：その年にいる所（旅の年は旅先）・去った所・移動の線
@@ -833,7 +836,7 @@ w => out.push({ key: 'world:' + w.id, lat: w.lat, lng: w.lng, label: w.year + ' 
   // 選んだ点（まだ先の年でも、選んだことが分かるように出す）
   const so = State.sel && keyObj(State.sel);
   if (so && Number.isFinite(so.lat) && !State.sel.startsWith('life:') && !State.sel.startsWith('mus:') && !out.some(p => p.key === State.sel)) out.push({ key: State.sel, lat: so.lat, lng: so.lng, label: so.title || so.name || so.country, color: OS_COLORS.focus, r: 0.3, alt: 0.01 });
-  const pts = out.map(p => p.key === State.sel ? { ...p, color: p.key.startsWith('world') ? OS_COLORS.worldBr : p.key.startsWith('life') ? OS_COLORS.focusBr : OS_COLORS.spreadBr, r: p.r * 1.6, alt: 0.03 } : p);
+  const pts = out.map(p => p.key === State.sel ? { ...p, color: p.key.startsWith('world') ? OS_COLORS.worldBr : p.key.startsWith('life') ? OS_COLORS.focusBr : OS_COLORS.spreadBr, r: p.r * 1.6, alt: p.dojo ? p.alt : 0.03 } : p); // 道場の印は選んでも高く伸ばさない（柱になってほかの点を隠すので）
   world.pointsData(pts);
   world.arcsData(State.now ? [] : moveArcs(y));
   const s = pts.find(p => p.key === State.sel) || (State.sel && State.sel.startsWith('life:') && so ? { key: State.sel, lat: so.lat, lng: so.lng } : null);
@@ -1288,7 +1291,7 @@ function nowWorld() { // NOW の地球：いまの行事（金）を前に。合
   setLifeHtml(lifeHtml(State.y, true).concat([museumHtml()])); world.arcsData([]);
   if (Dojo.show) out.push(...dojoDetailPts());
   nowEvents().filter(hasLL).forEach(e => out.push({ key: 'evt:' + e.id, lat: e.place.lat, lng: e.place.lng, label: whenJa(e) + ' ' + evTitle(e), color: evPast(e) || e.event_state === 'cancelled' ? 'rgba(224,194,122,.45)' : '#e0c27a', r: 0.17, alt: 0.008 })); // 2026-12-11 清水さん「点が大きすぎる」：0.36→0.17（同じ会場に重なっても塊にならない大きさ）
-  const pts = out.map(p => p.key === State.sel ? { ...p, color: p.key.startsWith('evt') ? '#fff3cf' : OS_COLORS.focusBr, r: p.r * 1.6, alt: 0.035 } : p);
+  const pts = out.map(p => p.key === State.sel ? { ...p, color: p.key.startsWith('evt') ? '#fff3cf' : OS_COLORS.focusBr, r: p.r * 1.6, alt: p.dojo ? p.alt : 0.035 } : p);
   world.pointsData(pts);
   const s = pts.find(p => p.key === State.sel);
   world.ringsData(s ? [{ ...s, ring: 'rgba(242,220,170,' }] : []);
