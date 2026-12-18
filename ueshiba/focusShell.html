@@ -726,7 +726,7 @@ function setSel(key) { State.sel = key; emit(); }
 const DQS = new URLSearchParams(location.search);
 const DOJO_COLOR = '#fbd0da';
 // 植芝盛平記念館：田辺市扇ヶ浜2-10（田辺市立武道館に併設）。位置は航空写真で記念館の棟（武道館の北側）に合わせた
-const MUSEUM = { lat: 33.72667, lng: 135.37769, url: 'https://www.city.tanabe.lg.jp/soshiki/kyoikuiinkai/5/3/1894.html', color: '#8fd19e' };
+const MUSEUM = { opened: 2020, lat: 33.72667, lng: 135.37769, url: 'https://www.city.tanabe.lg.jp/soshiki/kyoikuiinkai/5/3/1894.html', color: '#8fd19e' };
 const DOJO_DETAILS = { ...dojoDetails };
 let DOJO_JP = dojoMarksJP;
 if (DQS.get('dojoTest') === '1') {
@@ -828,8 +828,8 @@ function renderWorld() { // 描画だけ。カメラは触らない
 w => out.push({ key: 'world:' + w.id, lat: w.lat, lng: w.lng, label: w.year + ' ' + w.title, color: 'rgba(230,148,69,.9)', r: 0.3, alt: 0.01 }));
   SPREAD.filter(d => d.year <= y).forEach(d => out.push({ key: d.key, lat: d.lat, lng: d.lng, label: d.year + ' ' + d.name, color: d.kind === 'found' ? OS_COLORS.spread : 'rgba(87,201,192,.55)', r: d.kind === 'found' ? 0.28 : 0.22, alt: 0.009 }));
   if (Dojo.show) out.push(...dojoDetailPts());
-  // 記念館は「いま」の施設：年代バーが現在まで来たときに地球に出す（日本詳細ではいつも出す）。地球の点は寄ると町より大きくなるので、生涯の拠点と同じ HTML の印で一定の大きさに
-  setLifeHtml(lifeHtml(y).concat(y >= NOW_YEAR ? [museumHtml()] : [])); // 生涯の拠点：いまいる所は明るく、去った所は淡く（HTML の印）
+  // 記念館：年代バーが開館の年（2020年）まで来たら地球に出す（2026-12-18 清水さん。日本詳細ではいつも出す）。地球の点は寄ると町より大きくなるので、生涯の拠点と同じ HTML の印で一定の大きさに
+  setLifeHtml(lifeHtml(y).concat(y >= MUSEUM.opened ? [museumHtml()] : [])); // 生涯の拠点：いまいる所は明るく、去った所は淡く（HTML の印）
   // 選んだ点（まだ先の年でも、選んだことが分かるように出す）
   const so = State.sel && keyObj(State.sel);
   if (so && Number.isFinite(so.lat) && !State.sel.startsWith('life:') && !State.sel.startsWith('mus:') && !out.some(p => p.key === State.sel)) out.push({ key: State.sel, lat: so.lat, lng: so.lng, label: so.title || so.name || so.country, color: OS_COLORS.focus, r: 0.3, alt: 0.01 });
@@ -1059,6 +1059,10 @@ function drawTL() {
     const sel = c.eventId && State.sel === 'life:' + c.eventId && State.y === c.year;
     add('circle', { cx: x, cy: LY.ev, r: sel ? 4.4 : 3, fill: OS_COLORS.focus, stroke: sel ? OS_COLORS.selRing : '#050c16', 'stroke-width': sel ? 1.4 : 1 }, null,
       () => { setY(c.year, { force: true, noScroll: true }); openChrono(c, null); emit(); }, c.year + ' ' + c.text); }));
+  // 記念館の開館（緑のひし形。2026-12-18 清水さん「年代バーにも記念館設立時にマーク」）。押すとその年へ行き、記念館のカードを開く
+  { const x = xOf(MUSEUM.opened + 0.5); if (x >= -6 && x <= W + 6) { const sel = State.sel === 'mus:tanabe', r = sel ? 5 : 3.8;
+    add('polygon', { points: x + ',' + (LY.ev - r) + ' ' + (x + r) + ',' + LY.ev + ' ' + x + ',' + (LY.ev + r) + ' ' + (x - r) + ',' + LY.ev, fill: MUSEUM.color, stroke: sel ? OS_COLORS.selRing : '#050c16', 'stroke-width': sel ? 1.4 : 1 }, null,
+      () => { setY(MUSEUM.opened, { force: true, noScroll: true }); setSel('mus:tanabe'); openMuseum(null); }, MUSEUM.opened + ' ' + T('museumName') + par(T('kvOpened'))); } }
   // 海外（ティール。初の指導は中抜き）
   SPREAD.forEach(d => { const x = xOf(d.year + 0.5); if (x < -4 || x > W + 4) return; const sel = State.sel === d.key;
     add('circle', { cx: x, cy: LY.sp, r: sel ? 4 : 2.8, fill: d.kind === 'found' ? OS_COLORS.spread : 'rgba(5,12,22,.6)', stroke: sel ? OS_COLORS.selRing : OS_COLORS.spread, 'stroke-width': sel ? 1.4 : 1.2 }, null,
