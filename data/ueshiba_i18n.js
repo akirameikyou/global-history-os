@@ -49,9 +49,10 @@ export const UI = {
   museumIntro: { ja: '開祖の生まれ故郷・田辺市が、開祖の足跡と功績を伝えるために、市立武道館に併設して建てた記念館です。', en: 'A memorial museum built by the city of Tanabe, the Founder\'s birthplace, attached to the city Budokan, to pass on his path and achievements.' },
   kvHours: { ja: '開館時間', en: 'Hours' }, museumHours: { ja: '午前10時〜午後5時（最終入館は午後4時30分）', en: '10:00–17:00 (last entry 16:30)' },
   kvClosed: { ja: '休館日', en: 'Closed' }, museumClosed: { ja: '月曜日（祝日の場合は翌営業日）、12月28日〜1月4日。臨時の休館・開館があります。', en: 'Mondays (the next open day when Monday is a holiday), 28 December – 4 January. There are occasional extra closures and openings.' },
+  kvOpened: { ja: '開館', en: 'Opened' }, museumOpened: { ja: '2020年', en: '2020' }, // 2026-12-18 田辺市スポーツ振興課の返信「記念館開館は2020年」
   kvFee: { ja: '入館料', en: 'Admission' }, museumFee: { ja: '無料', en: 'Free' },
   museumLink: { ja: '田辺市「植芝盛平記念館について」 ↗', en: 'Tanabe City: about the museum (Japanese) ↗' },
-  museumSrc: { ja: '出典：田辺市の公式ページ（2026年2月27日更新）。最新の開館日は田辺市のページで。印の位置は航空写真で記念館の建物に合わせています。', en: 'Source: Tanabe City official page (updated 27 February 2026). Check the city page for current opening days. The mark is placed on the museum building, checked against aerial photos.' },
+  museumSrc: { ja: '出典：田辺市の公式ページ（2026年2月27日更新）。最新の開館日は田辺市のページで。開館の年と印の位置（武道館の北側）は、田辺市教育委員会スポーツ振興課に確かめました（2026年12月）。', en: 'Source: Tanabe City official page (updated 27 February 2026). Check the city page for current opening days. The opening year and the position of the mark (north side of the Budokan) were confirmed by the Tanabe City Board of Education, Sports Promotion Division (December 2026).' },
   kvAddr: { ja: '稽古場所', en: 'Practice place' },
   dojoSite: { ja: '公式サイト ↗', en: 'Official website ↗' },
   dojoSrc: { ja: '出典', en: 'Source' },

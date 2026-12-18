@@ -649,7 +649,7 @@ import { aikidoPersonFocus as PERSON0, aikidoChronology as CHRONO0, aikidoGlossa
 import { ueshibaPlaces as PLACES0, ueshibaStays as STAYS } from '../data/ueshiba_places.js?v=20261211d';
 import { ueshibaWorld as WORLD0 } from '../data/ueshiba_world.js?v=20261115g';
 import { aikidoDojos as NETWORK0, aikidoDojoFoundings as FOUND0, aikidoFirstContacts as FIRST0 } from '../data/ueshiba_spread.js?v=20261115g';
-import { UI } from '../data/ueshiba_i18n.js?v=20261211d';
+import { UI } from '../data/ueshiba_i18n.js?v=20261218a';
 import { dojoMarksJP, dojoMarksWorld, dojoDetails } from '../data/ueshiba_dojo_marks.js?v=20261218a'; // 道場の印（scripts/build_ueshiba_dojo_marks.py で生成）
 import { EN } from '../data/ueshiba_en.js?v=20261211d';
 
@@ -1436,7 +1436,7 @@ function museumHtml() {
 }
 function openMuseum(src) {
   const kv = (k, v) => '<div class="kv"><div class="k">' + T(k) + '</div><div class="v">' + esc(T(v)) + '</div></div>';
-  const html = para(esc(T('museumIntro'))) + kv('kvHours', 'museumHours') + kv('kvClosed', 'museumClosed') + kv('kvFee', 'museumFee') +
+  const html = para(esc(T('museumIntro'))) + kv('kvOpened', 'museumOpened') + kv('kvHours', 'museumHours') + kv('kvClosed', 'museumClosed') + kv('kvFee', 'museumFee') +
     '<div class="ev-links"><a class="main" href="' + MUSEUM.url + '" target="_blank" rel="noopener">' + T('museumLink') + '</a></div>' +
     '<p class="dc-para" style="font-size:11px;color:var(--sub)">' + esc(T('museumSrc')) + '</p>';
   showCard({ kind: 'museum', tag: T('tagMuseum'), title: T('museumName'), sub: T('museumSub'), html, look: 'mus:tanabe' }, src);

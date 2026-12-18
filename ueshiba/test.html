@@ -15,6 +15,7 @@ import { ueshibaWorld as WORLD } from '../data/ueshiba_world.js';
 import { aikidoDojos as NETWORK, aikidoDojoFoundings as FOUND, aikidoFirstContacts as FIRST } from '../data/ueshiba_spread.js';
 import { AIKIKAI_EVENTS_API, AIKIKAI_EVENT_PAGE, AIKIKAI_VENUES } from '../data/ueshiba_config.js';
 import { dojoMarksJP, dojoMarksWorld, dojoDetails } from '../data/ueshiba_dojo_marks.js';
+import { UI } from '../data/ueshiba_i18n.js';
 const out = document.getElementById('out'); let pass = 0, fail = 0;
 const eq = (name, a, b) => { const ok = JSON.stringify(a) === JSON.stringify(b); ok ? pass++ : fail++;
   out.innerHTML += `<span class="${ok ? 'ok' : 'ng'}">${ok ? 'OK' : 'NG'}</span> ${name}${ok ? '' : ` → ${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`}\n`; };
@@ -45,6 +46,7 @@ eq('合気会の校閲（2026-12-11）で外した記述が年譜に戻ってい
 eq('道場の創立年は1920年〜今年の整数', DD.filter(([, d]) => d.founded != null && !(Number.isInteger(d.founded) && d.founded >= 1920 && d.founded <= Y)).map(([id]) => id), []);
 eq('道場のデータにメールアドレスが無い', /@/.test(JSON.stringify([DM, dojoDetails])), false);
 
+eq('記念館：開館は2020年、出典に田辺市の確認（人名は出さない）', [UI.museumOpened.ja, UI.museumOpened.en, UI.museumSrc.ja.includes('スポーツ振興課'), /中島/.test(UI.museumSrc.ja + UI.museumSrc.en)], ['2020年', '2020', true, false]);
 out.innerHTML += `\n${pass} 件合格、${fail} 件不合格\n`;
 document.title = fail ? `NG ${fail}` : `OK ${pass}`;
 </script>
