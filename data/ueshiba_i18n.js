@@ -45,6 +45,10 @@ export const UI = {
   findBtn: { ja: '探す', en: 'Find' },
   // スマホ：枠を隠す（2026-12-20 清水さん「道場を出した時、生涯の枠を畳んでも見えない。注記も含めて消せるように」）
   cleanBtn: { ja: '隠す', en: 'Hide' }, cleanBtnOn: { ja: '表示', en: 'Show' },
+  // スマホ：下の凡例と P-LINK は、はじめは閉じておき、左下の小さなボタンで開く（2026-12-20 清水さん）
+  mLegend: { ja: '凡例', en: 'Legend' }, mPlink: { ja: 'P-LINK', en: 'P-LINK' },
+  mLegendTitle: { ja: '地図の印の説明（凡例）を出す・しまう', en: 'Show or hide the legend for the marks' },
+  mPlinkTitle: { ja: '人物関係（P-LINK）の枠を出す・しまう', en: 'Show or hide the P-LINK (people) panel' },
   cleanTitle: { ja: '人物の枠・注記・凡例・P-LINK を隠して、地図を広く見る（もう一度押すと戻る）', en: 'Hide the person panel, notes, legend and P-LINK to see more of the map (tap again to bring them back)' },
   findTitleBtn: { ja: '道場を国・都市・名前で探す', en: 'Find a dojo by country, city or name' },
   findTitle: { ja: '道場を探す', en: 'Find a dojo' },

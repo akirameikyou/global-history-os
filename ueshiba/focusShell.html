@@ -203,7 +203,7 @@
   .fd-back{color:var(--cyan);font-size:12px}
   .fd-note{font-size:10.5px;color:var(--dim);line-height:1.55;padding:8px 14px 12px;border-top:1px solid var(--rule)}
   #findBtn.on{color:var(--cyan);border-color:rgba(102,224,255,.5)}
-  #cleanBtn{display:none}
+  #cleanBtn,#mBar{display:none}
   @media (max-width:640px){ /* 注記を1行に畳んだ時（空きが足りない小さな画面）。押すと開いて枠の上に重ねて読む */
     #attrib.fold{max-height:1.75em;overflow:hidden;cursor:pointer;padding-right:22px}
     #attrib.fold::before{content:'▾';position:absolute;right:7px;top:1px;color:var(--cyan)}
@@ -211,7 +211,13 @@
   }
   @media (max-width:640px){
     #cleanBtn{display:inline-block}
-    body.m-clean .right-panel,body.m-clean #attrib,body.m-clean #plinkPanel,body.m-clean .legend{display:none!important}
+    /* 凡例と P-LINK：はじめは閉じる。左下の「凡例」「P-LINK」で開く（2026-12-20） */
+    #mBar{display:flex;position:absolute;left:8px;bottom:6px;gap:6px;z-index:31}
+    #mBar .tgl{padding:5px 10px;font-size:10.5px}
+    body:not(.m-legend) .legend{display:none!important}
+    body:not(.m-plink) #plinkPanel{display:none!important}
+    body.m-plink #plinkPanel{display:block!important}
+    body.m-clean .right-panel,body.m-clean #attrib,body.m-clean #plinkPanel,body.m-clean .legend,body.m-clean #mBar{display:none!important}
   }
   @media (max-width:640px){ #findPanel{top:8px;left:8px;right:8px;width:auto;max-height:calc(100dvh - 16px)} }
   .chap-item:hover{background:rgba(102,224,255,.07)} .chap-item.on{background:rgba(102,224,255,.13);border-left:2px solid var(--cyan)}
@@ -664,6 +670,7 @@
 </div>
 
 <!-- 凡例 -->
+<div id="mBar"><button class="tgl" id="mLegendBtn" type="button" aria-pressed="false">凡例</button><button class="tgl" id="mPlinkBtn" type="button" aria-pressed="false">P-LINK</button></div>
 <div class="legend" id="legend">
   <div><svg viewBox="0 0 26 8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" stroke="#66e0ff" stroke-width="3" stroke-opacity=".6" stroke-linecap="round"/></svg>生涯</div>
   <div><span class="lg-dot fill"></span>年譜・生涯の拠点</div>
@@ -696,7 +703,7 @@ import { aikidoPersonFocus as PERSON0, aikidoChronology as CHRONO0, aikidoGlossa
 import { ueshibaPlaces as PLACES0, ueshibaStays as STAYS } from '../data/ueshiba_places.js?v=20261211d';
 import { ueshibaWorld as WORLD0 } from '../data/ueshiba_world.js?v=20261115g';
 import { aikidoDojos as NETWORK0, aikidoDojoFoundings as FOUND0, aikidoFirstContacts as FIRST0 } from '../data/ueshiba_spread.js?v=20261115g';
-import { UI } from '../data/ueshiba_i18n.js?v=20261220b';
+import { UI } from '../data/ueshiba_i18n.js?v=20261220c';
 import { dojoMarksJP, dojoMarksWorld, dojoDetails, dojoPlaces } from '../data/ueshiba_dojo_marks.js?v=20261220a'; // 道場の印（scripts/build_ueshiba_dojo_marks.py で生成）
 import { EN } from '../data/ueshiba_en.js?v=20261211d';
 
@@ -1412,7 +1419,9 @@ if (isEn) {
 }
 
 // スマホ：凡例の行数（言語で変わる）に合わせて、年代バーを凡例の上に置く
-function placeTimeline() { const tb = document.getElementById('timelineBar'), m = innerWidth <= 640; tb.style.bottom = m ? (document.getElementById('legend').offsetHeight + 10) + 'px' : '';
+function placeTimeline() { const tb = document.getElementById('timelineBar'), m = innerWidth <= 640, lg = document.getElementById('legend'), mb = document.getElementById('mBar');
+  if (m) { const lh = getComputedStyle(lg).display !== 'none' ? lg.offsetHeight + 8 : 6; mb.style.bottom = lh + 'px'; // スマホ：下から 凡例（開いた時）→ 小さなボタン → 年代バー
+    tb.style.bottom = (lh + (getComputedStyle(mb).display !== 'none' ? mb.offsetHeight + 6 : 4)) + 'px'; } else tb.style.bottom = '';
   const at = document.getElementById('attrib'), pl = document.getElementById('plinkPanel'), sc = document.getElementById('spaceControls').getBoundingClientRect();
   if (!m) { at.style.top = ''; at.style.bottom = ''; at.classList.remove('fold', 'open'); pl.style.bottom = '';
     document.querySelectorAll('.right-panel, #infoPanel').forEach(el => { el.style.top = ''; el.style.maxHeight = ''; }); return; }
@@ -1671,6 +1680,11 @@ const cleanBtn = document.getElementById('cleanBtn');
 function setClean(v) { document.body.classList.toggle('m-clean', v); cleanBtn.textContent = T(v ? 'cleanBtnOn' : 'cleanBtn'); cleanBtn.classList.toggle('on', v); cleanBtn.setAttribute('aria-pressed', String(v)); placeTimeline(); }
 cleanBtn.onclick = () => setClean(!document.body.classList.contains('m-clean'));
 cleanBtn.title = T('cleanTitle'); setClean(false);
+// スマホ：凡例と P-LINK の小さなボタン
+function mToggle(cls, btn) { const v = !document.body.classList.contains(cls); document.body.classList.toggle(cls, v); btn.classList.toggle('on', v); btn.setAttribute('aria-pressed', String(v)); placeTimeline(); }
+const mLegendBtn = document.getElementById('mLegendBtn'), mPlinkBtn = document.getElementById('mPlinkBtn');
+mLegendBtn.onclick = () => mToggle('m-legend', mLegendBtn); mPlinkBtn.onclick = () => mToggle('m-plink', mPlinkBtn);
+mLegendBtn.textContent = T('mLegend'); mLegendBtn.title = T('mLegendTitle'); mPlinkBtn.textContent = T('mPlink'); mPlinkBtn.title = T('mPlinkTitle'); placeTimeline();
 document.getElementById('findTitle').textContent = T('findTitle'); findQ.placeholder = T('findPh');
 document.getElementById('findClose').setAttribute('aria-label', T('close'));
 document.getElementById('findNote').textContent = T('findNote');
