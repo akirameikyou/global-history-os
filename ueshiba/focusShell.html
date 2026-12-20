@@ -449,6 +449,11 @@
     #plinkPanel{right:8px;left:8px;width:auto;bottom:240px;max-height:30vh}
     body.fp-folded #plinkPanel{display:none}
     body.fp-folded .fp-portrait{display:none}
+    /* 畳んだ時は1行（名前と生没年）だけにする。今の場所と説明は開いた時に（2026-12-20 清水さん「畳んでも同じぐらい場所を取る」） */
+    body.fp-folded .fp-cur,body.fp-folded .fp-lead{display:none}
+    body.fp-folded .fp-ident{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+    body.fp-folded .fp-name{font-size:15px}
+    body.fp-folded .fp-kicker{margin-bottom:2px}
     .route-panel{left:8px;right:8px;top:84px;width:auto;max-height:calc(100dvh - 84px - 220px)}
     #timelineBar{left:8px;right:8px;max-width:none;bottom:70px} /* 凡例（2〜3行）の上に置く */
     .tl-head{margin-bottom:3px;gap:8px}
@@ -1631,12 +1636,18 @@ function listedRow(x) { const cl = countryLabel(x.c), pl = x.place && (!isEn || 
 function renderFind() {
   findList.innerHTML = ''; const q = fold(findQ.value.trim());
   if (q) { // 名前・国・都市で絞る（アクセント記号は無視：Goteborg で Göteborg）
-    const L = LISTED.filter(x => fold(x.name + ' ' + x.place + ' ' + x.c).includes(q));
-    const C = FIND.filter(f => fold(f.c + ' ' + countryLabel(f.c)).includes(q));
-    const P = []; FIND.forEach(f => f.ps.forEach(p => { if (p[1] && fold(p[1] + ' ' + cityLabel(p)).includes(q)) P.push(p); }));
-    if (L.length) { findSec(T('findListed')); L.forEach(listedRow); }
-    if (C.length) { findSec(T('findCountries')); C.forEach(f => findRow(esc(countryLabel(f.c)) + '<span class="n">' + cnt(f.n) + '</span>', '', () => { findQ.value = ''; findCountry = f.c; renderFind(); })); }
-    if (P.length) { findSec(T('findCities')); P.slice(0, 80).forEach(p => findRow(esc(cityLabel(p)) + ' <span class="s">' + esc(countryLabel(p[0])) + '</span><span class="n">' + cnt(p[4]) + '</span>', '', () => pickPlace(p))); }
+    // 並べ方（2026-12-20 清水さん「S を入れた時点で頭文字 S を上に」）：名前の頭が一致 → 語の頭が一致 → 途中に含む。同じ順位は道場の多い順
+    const rank = (...names) => Math.min(...names.map(n => { const f = fold(n); return f.startsWith(q) ? 0 : f.split(/[\s\-'’(（・,]+/).some(w => w.startsWith(q)) ? 1 : (q.length >= 3 && f.includes(q)) ? 2 : 9; })); // 1〜2文字では頭の一致だけ（途中の一致は多すぎるため）
+    const Lr = LISTED.map(x => [x, rank(x.name, x.place, x.c)]).filter(a => a[1] < 9).sort((a, b) => a[1] - b[1]);
+    const Cr = FIND.map(f => [f, rank(f.c, countryLabel(f.c))]).filter(a => a[1] < 9).sort((a, b) => a[1] - b[1] || b[0].n - a[0].n);
+    const Pr = []; FIND.forEach(f => f.ps.forEach(p => { if (!p[1]) return; const k = rank(p[1], cityLabel(p)); if (k < 9) Pr.push([p, k]); }));
+    Pr.sort((a, b) => a[1] - b[1] || b[0][4] - a[0][4] || a[0][1].localeCompare(b[0][1]));
+    const L = Lr.map(a => a[0]), C = Cr.map(a => a[0]), P = Pr.map(a => a[0]);
+    const secs = [ // 欄も、いちばん良く一致した欄から並べる（同じなら 掲載の道場 → 国 → 都市）
+      [Lr, 0, () => { findSec(T('findListed')); L.forEach(listedRow); }],
+      [Cr, 1, () => { findSec(T('findCountries')); C.forEach(f => findRow(esc(countryLabel(f.c)) + '<span class="n">' + cnt(f.n) + '</span>', '', () => { findQ.value = ''; findCountry = f.c; renderFind(); })); }],
+      [Pr, 2, () => { findSec(T('findCities')); P.slice(0, 80).forEach(p => findRow(esc(cityLabel(p)) + ' <span class="s">' + esc(countryLabel(p[0])) + '</span><span class="n">' + cnt(p[4]) + '</span>', '', () => pickPlace(p))); }]];
+    secs.filter(x => x[0].length).sort((a, b) => a[0][0][1] - b[0][0][1] || a[1] - b[1]).forEach(x => x[2]());
     if (!L.length && !C.length && !P.length) { const d = document.createElement('div'); d.className = 'fd-note'; d.style.border = '0'; d.textContent = T('findNone'); findList.appendChild(d); }
     return;
   }
