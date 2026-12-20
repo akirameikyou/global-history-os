@@ -184,6 +184,26 @@
     background:rgba(10,16,26,.96);border:1px solid var(--rule);border-radius:7px;box-shadow:0 14px 36px rgba(0,0,0,.5)}
   .chap-menu::-webkit-scrollbar{width:6px} .chap-menu::-webkit-scrollbar-thumb{background:rgba(102,224,255,.25);border-radius:3px}
   .chap-item{display:flex;align-items:baseline;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rule);cursor:pointer}
+  /* 道場を探す（2026-12-20）：右上の「探す」で開く。スマホでは画面いっぱいの枠、選ぶと閉じて地図が寄る */
+  #findPanel{position:absolute;top:112px;right:24px;width:340px;max-height:calc(100dvh - 140px);z-index:60;display:flex;flex-direction:column;
+    background:rgba(10,16,26,.97);border:1px solid rgba(102,224,255,.35);border-radius:10px;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+  #findPanel[hidden]{display:none}
+  .fd-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px}
+  .fd-head b{font-size:13px;letter-spacing:.06em;color:var(--ink)}
+  .fd-x{background:none;border:0;color:var(--sub);font-size:18px;cursor:pointer;padding:2px 6px}
+  #findQ{margin:4px 14px 8px;padding:9px 11px;border-radius:8px;border:1px solid var(--rule);background:rgba(255,255,255,.05);color:var(--ink);font-size:16px}
+  #findQ:focus{outline:none;border-color:rgba(102,224,255,.55)}
+  #findList{overflow:auto;padding:0 6px 6px;flex:1}
+  .fd-sec{font-size:10px;letter-spacing:.12em;color:var(--cyan);padding:10px 8px 4px}
+  .fd-row{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);color:var(--ink);padding:10px 8px;font-size:13px;cursor:pointer}
+  .fd-row:hover,.fd-row:focus-visible{background:rgba(102,224,255,.08);outline:none}
+  .fd-row .n{margin-left:auto;color:var(--sub);font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .fd-row .s{color:var(--sub);font-size:11px}
+  .fd-row.listed::before{content:'';flex:0 0 9px;height:9px;border-radius:50%;background:#ffd6e0;align-self:center}
+  .fd-back{color:var(--cyan);font-size:12px}
+  .fd-note{font-size:10.5px;color:var(--dim);line-height:1.55;padding:8px 14px 12px;border-top:1px solid var(--rule)}
+  #findBtn.on{color:var(--cyan);border-color:rgba(102,224,255,.5)}
+  @media (max-width:640px){ #findPanel{top:8px;left:8px;right:8px;width:auto;max-height:calc(100dvh - 16px)} }
   .chap-item:hover{background:rgba(102,224,255,.07)} .chap-item.on{background:rgba(102,224,255,.13);border-left:2px solid var(--cyan)}
   .chap-item .en{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink)}
   .chap-item .ja{font-size:11px;color:var(--sub)}
@@ -579,6 +599,7 @@
 <div id="spaceControls">
   <div class="viewsw"><button class="tgl on" id="viewWorld" type="button" aria-pressed="true">WORLD 地球</button><button class="tgl" id="viewJapan" type="button" aria-pressed="false">JAPAN 日本詳細</button></div>
   <button class="tgl" id="dojoBtn" type="button" aria-pressed="false" title="合気会の道場の場所を印で出す（印だけ。掲載の希望をいただいた道場は、押すと内容が出ます）">道場</button>
+  <button class="tgl" id="findBtn" type="button" aria-expanded="false">探す</button>
   <div class="sc-break"></div>
   <div class="chap-wrap">
     <button class="tgl" id="chapBtn" type="button">CHAPTER : 全体 ▾</button>
@@ -587,6 +608,14 @@
   <button class="tgl" id="infoBtn" type="button">出典</button>
   <a class="tgl" id="langBtn" hreflang="en" title="English">EN</a>
   <a class="tgl" id="calLink" hidden style="display:none" target="_blank" rel="noopener" title="いまの行事は、行事カレンダーへ"><span class="cal-long">行事カレンダー ↗</span><span class="cal-short">行事 ↗</span></a>
+</div>
+
+<!-- 道場を探す（2026-12-20） -->
+<div id="findPanel" role="dialog" aria-labelledby="findTitle" hidden>
+  <div class="fd-head"><b id="findTitle">道場を探す</b><button class="fd-x" id="findClose" type="button" aria-label="閉じる">✕</button></div>
+  <input id="findQ" type="search" autocomplete="off" enterkeyhint="search">
+  <div id="findList"></div>
+  <div class="fd-note" id="findNote"></div>
 </div>
 
 <!-- 出典（万次郎版の「航路について」の位置） -->
@@ -656,8 +685,8 @@ import { aikidoPersonFocus as PERSON0, aikidoChronology as CHRONO0, aikidoGlossa
 import { ueshibaPlaces as PLACES0, ueshibaStays as STAYS } from '../data/ueshiba_places.js?v=20261211d';
 import { ueshibaWorld as WORLD0 } from '../data/ueshiba_world.js?v=20261115g';
 import { aikidoDojos as NETWORK0, aikidoDojoFoundings as FOUND0, aikidoFirstContacts as FIRST0 } from '../data/ueshiba_spread.js?v=20261115g';
-import { UI } from '../data/ueshiba_i18n.js?v=20261218b';
-import { dojoMarksJP, dojoMarksWorld, dojoDetails } from '../data/ueshiba_dojo_marks.js?v=20261218c'; // 道場の印（scripts/build_ueshiba_dojo_marks.py で生成）
+import { UI } from '../data/ueshiba_i18n.js?v=20261220a';
+import { dojoMarksJP, dojoMarksWorld, dojoDetails, dojoPlaces } from '../data/ueshiba_dojo_marks.js?v=20261220a'; // 道場の印（scripts/build_ueshiba_dojo_marks.py で生成）
 import { EN } from '../data/ueshiba_en.js?v=20261211d';
 
 // ---------- 言語（?lang=en で英語。無ければ日本語）----------
@@ -842,7 +871,8 @@ function keyObj(key) {
 function renderWorld() { // 描画だけ。カメラは触らない
   if (State.now) return nowWorld();
   const y = State.y, out = [];
-  if (y >= NOW_YEAR) NETWORK.forEach(d => out.push({ key: 'net:' + d.id, lat: d.lat, lng: d.lng, label: d.country, color: OS_COLORS.net, r: 0.15, alt: 0.006 }));
+  // 道場の点を出している時は、国の灰色の丸は出さない（寄ると丸が大きくなり、道場の点を隠すため。2026-12-20）
+  if (y >= NOW_YEAR && !Dojo.show) NETWORK.forEach(d => out.push({ key: 'net:' + d.id, lat: d.lat, lng: d.lng, label: d.country, color: OS_COLORS.net, r: 0.15, alt: 0.006 }));
   WORLDS.filter(w => w.year <= y && y <= (w.endYear || w.year) && Number.isFinite(w.lat)).forEach( // 場所を持たない出来事（世界的な流行）は地球に出さない
 w => out.push({ key: 'world:' + w.id, lat: w.lat, lng: w.lng, label: w.year + ' ' + w.title, color: 'rgba(230,148,69,.9)', r: 0.3, alt: 0.01 }));
   SPREAD.filter(d => d.year <= y).forEach(d => out.push({ key: d.key, lat: d.lat, lng: d.lng, label: d.year + ' ' + d.name, color: d.kind === 'found' ? OS_COLORS.spread : 'rgba(87,201,192,.55)', r: d.kind === 'found' ? 0.28 : 0.22, alt: 0.009 }));
@@ -1301,7 +1331,7 @@ function fillEvents(box, list) {
 }
 function nowWorld() { // NOW の地球：いまの行事（金）を前に。合気会の海外組織の国・海外への広がり・生涯の拠点は淡く残す
   const out = [];
-  NETWORK.forEach(d => out.push({ key: 'net:' + d.id, lat: d.lat, lng: d.lng, label: d.country, color: 'rgba(238,243,248,.3)', r: 0.14, alt: 0.006 }));
+  if (!Dojo.show) NETWORK.forEach(d => out.push({ key: 'net:' + d.id, lat: d.lat, lng: d.lng, label: d.country, color: 'rgba(238,243,248,.3)', r: 0.14, alt: 0.006 }));
   SPREAD.forEach(d => out.push({ key: d.key, lat: d.lat, lng: d.lng, label: d.year + ' ' + d.name, color: 'rgba(87,201,192,.35)', r: 0.2, alt: 0.008 }));
   setLifeHtml(lifeHtml(State.y, true).concat([museumHtml()], dojoHtml())); world.arcsData([]);
   nowEvents().filter(hasLL).forEach(e => out.push({ key: 'evt:' + e.id, lat: e.place.lat, lng: e.place.lng, label: whenJa(e) + ' ' + evTitle(e), color: evPast(e) || e.event_state === 'cancelled' ? 'rgba(224,194,122,.45)' : '#e0c27a', r: 0.17, alt: 0.008 })); // 2026-12-11 清水さん「点が大きすぎる」：0.36→0.17（同じ会場に重なっても塊にならない大きさ）
@@ -1540,12 +1570,90 @@ document.getElementById('lgDojo').lastChild.textContent = T('lgDojo');
 document.getElementById('lgListed').lastChild.textContent = T('lgListed');
 document.getElementById('lgMuseum').lastChild.textContent = T('lgMuseum');
 
+// ---------- 道場を探す（2026-12-20 清水さん） ----------
+// ストックホルムの道場から「スマホだと道場が見つけにくい。国・町・道場名で簡単に探せないか」。
+// 国 → 都市（日本は都道府県）と選ぶと、道場の点を出して地球がそこへ寄る。名前で出すのは掲載の道場だけ（了承の無い道場の名前は出さない）。
+const PREF_EN = { '北海道': 'Hokkaido', '青森県': 'Aomori', '岩手県': 'Iwate', '宮城県': 'Miyagi', '秋田県': 'Akita', '山形県': 'Yamagata', '福島県': 'Fukushima', '茨城県': 'Ibaraki', '栃木県': 'Tochigi', '群馬県': 'Gunma', '埼玉県': 'Saitama', '千葉県': 'Chiba', '東京都': 'Tokyo', '神奈川県': 'Kanagawa', '新潟県': 'Niigata', '富山県': 'Toyama', '石川県': 'Ishikawa', '福井県': 'Fukui', '山梨県': 'Yamanashi', '長野県': 'Nagano', '岐阜県': 'Gifu', '静岡県': 'Shizuoka', '愛知県': 'Aichi', '三重県': 'Mie', '滋賀県': 'Shiga', '京都府': 'Kyoto', '大阪府': 'Osaka', '兵庫県': 'Hyogo', '奈良県': 'Nara', '和歌山県': 'Wakayama', '鳥取県': 'Tottori', '島根県': 'Shimane', '岡山県': 'Okayama', '広島県': 'Hiroshima', '山口県': 'Yamaguchi', '徳島県': 'Tokushima', '香川県': 'Kagawa', '愛媛県': 'Ehime', '高知県': 'Kochi', '福岡県': 'Fukuoka', '佐賀県': 'Saga', '長崎県': 'Nagasaki', '熊本県': 'Kumamoto', '大分県': 'Oita', '宮崎県': 'Miyazaki', '鹿児島県': 'Kagoshima', '沖縄県': 'Okinawa' };
+const PREF_ORDER = Object.keys(PREF_EN);
+const countryLabel = c => c === 'Japan' ? (isEn ? 'Japan' : '日本') : c;
+const cityLabel = p => p[0] === 'Japan' ? (isEn ? (PREF_EN[p[1]] || p[1]) : p[1]) : (p[1] || T('findUnknownCity'));
+const FIND = (() => { // 国ごとにまとめる（中心は道場の数で重みづけ、広がりは都市の中心までの最大の距離）
+  const by = new Map();
+  dojoPlaces.forEach(p => { if (!by.has(p[0])) by.set(p[0], []); by.get(p[0]).push(p); });
+  return [...by].map(([c, ps]) => { const n = ps.reduce((a, p) => a + p[4], 0);
+    const lat = ps.reduce((a, p) => a + p[2] * p[4], 0) / n, lng = ps.reduce((a, p) => a + p[3] * p[4], 0) / n;
+    const span = Math.max(...ps.map(p => Math.max(Math.abs(p[2] - lat), Math.abs(p[3] - lng)) + p[5]));
+    if (c === 'Japan') ps.sort((a, b) => PREF_ORDER.indexOf(a[1]) - PREF_ORDER.indexOf(b[1])); else ps.sort((a, b) => b[4] - a[4] || a[1].localeCompare(b[1]));
+    return { c, ps, n, lat, lng, span }; }).sort((a, b) => a.c === 'Japan' ? -1 : b.c === 'Japan' ? 1 : a.c.localeCompare(b.c));
+})();
+const LISTED = Object.entries(DOJO_DETAILS).filter(([id]) => DOJO_BY_ID.has(id) && !id.startsWith('TEST'))
+  .map(([id, d]) => ({ id, d, name: (isEn && d.nameEn) || d.name, place: (isEn && d.placeEn) || d.place || '', c: d.country || '' }))
+  .sort((a, b) => (a.c === 'Japan' ? -1 : b.c === 'Japan' ? 1 : a.c.localeCompare(b.c)) || a.name.localeCompare(b.name));
+const findPanel = document.getElementById('findPanel'), findQ = document.getElementById('findQ'), findList = document.getElementById('findList'), findBtn = document.getElementById('findBtn');
+const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const cnt = n => isEn ? n + (n === 1 ? ' dojo' : ' dojos') : n + ' 道場';
+let findCountry = null;
+function findRow(html, cls, onPick) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fd-row' + (cls ? ' ' + cls : ''); b.innerHTML = html; b.onclick = onPick; findList.appendChild(b); }
+function findSec(t) { const d = document.createElement('div'); d.className = 'fd-sec'; d.textContent = t; findList.appendChild(d); }
+function listedRow(x) { const cl = countryLabel(x.c), pl = x.place && (!isEn || x.place.includes(cl)) ? x.place : [x.place, cl].filter(Boolean).join(' · '); // 日本語の場所には国が入っているので重ねない
+  findRow(esc(x.name) + ' <span class="s">' + esc(pl) + '</span>', 'listed', () => pickListed(x.id)); }
+function renderFind() {
+  findList.innerHTML = ''; const q = fold(findQ.value.trim());
+  if (q) { // 名前・国・都市で絞る（アクセント記号は無視：Goteborg で Göteborg）
+    const L = LISTED.filter(x => fold(x.name + ' ' + x.place + ' ' + x.c).includes(q));
+    const C = FIND.filter(f => fold(f.c + ' ' + countryLabel(f.c)).includes(q));
+    const P = []; FIND.forEach(f => f.ps.forEach(p => { if (p[1] && fold(p[1] + ' ' + cityLabel(p)).includes(q)) P.push(p); }));
+    if (L.length) { findSec(T('findListed')); L.forEach(listedRow); }
+    if (C.length) { findSec(T('findCountries')); C.forEach(f => findRow(esc(countryLabel(f.c)) + '<span class="n">' + cnt(f.n) + '</span>', '', () => { findQ.value = ''; findCountry = f.c; renderFind(); })); }
+    if (P.length) { findSec(T('findCities')); P.slice(0, 80).forEach(p => findRow(esc(cityLabel(p)) + ' <span class="s">' + esc(countryLabel(p[0])) + '</span><span class="n">' + cnt(p[4]) + '</span>', '', () => pickPlace(p))); }
+    if (!L.length && !C.length && !P.length) { const d = document.createElement('div'); d.className = 'fd-note'; d.style.border = '0'; d.textContent = T('findNone'); findList.appendChild(d); }
+    return;
+  }
+  const f = findCountry && FIND.find(x => x.c === findCountry);
+  if (f) {
+    findRow('<span class="fd-back">' + T('findBack') + '</span>', '', () => { findCountry = null; renderFind(); });
+    const L = LISTED.filter(x => x.c === f.c); if (L.length) { findSec(T('findListed')); L.forEach(listedRow); }
+    findSec(countryLabel(f.c) + ' — ' + (f.c === 'Japan' ? T('findPrefs') : T('findCities')));
+    findRow('<b>' + T('findWhole') + '</b><span class="n">' + cnt(f.n) + '</span>', '', () => pickCountry(f));
+    f.ps.forEach(p => findRow(esc(cityLabel(p)) + '<span class="n">' + cnt(p[4]) + '</span>', '', () => pickPlace(p)));
+    return;
+  }
+  if (LISTED.length) { findSec(T('findListed')); LISTED.forEach(listedRow); }
+  findSec(T('findCountries'));
+  FIND.forEach(f => findRow(esc(countryLabel(f.c)) + '<span class="n">' + cnt(f.n) + '</span>', '', () => { findCountry = f.c; renderFind(); findList.scrollTop = 0; }));
+}
+function openFind(v) {
+  findPanel.hidden = !v; findBtn.classList.toggle('on', v); findBtn.setAttribute('aria-expanded', String(v));
+  if (v) { renderFind(); if (innerWidth > 640) findQ.focus(); }
+}
+function showDojosNow() { // 道場の点を出し、地球にして今年へ（行事の NOW は閉じる）
+  if (State.now) setNow(false);
+  if (Dojo.view !== 'WORLD') setView('WORLD');
+  if (!dojoNowish()) setY(NOW_YEAR);
+  Dojo.show = true; applyDojo();
+}
+const altFor = span => clamp(span / 38, 0.035, 2.2); // 広がり（度）→ カメラの高さ（地球の半径が1）
+// 選んだら検索の文字は消す（次に開いた時は、選んだ国の都市の一覧から）
+function flyTo(lat, lng, alt) { findQ.value = ''; openFind(false); closeCard(); showDojosNow(); world.pointOfView({ lat, lng, altitude: alt }, 1300); }
+function pickCountry(f) { flyTo(f.lat, f.lng, altFor(f.span * 1.6)); }
+function pickPlace(p) { flyTo(p[2], p[3], altFor(p[5] * 2.2 + 0.25)); }
+function pickListed(id) { const m = DOJO_BY_ID.get(id); flyTo(m[0], m[1], 0.06); setSel('dojo:' + id); setTimeout(() => openDojo(id, null), 700); }
+findBtn.onclick = () => openFind(findPanel.hidden);
+document.getElementById('findClose').onclick = () => openFind(false);
+findQ.addEventListener('input', renderFind);
+findQ.addEventListener('keydown', e => { if (e.key === 'Escape') openFind(false); });
+findBtn.textContent = T('findBtn'); findBtn.title = T('findTitleBtn');
+document.getElementById('findTitle').textContent = T('findTitle'); findQ.placeholder = T('findPh');
+document.getElementById('findClose').setAttribute('aria-label', T('close'));
+document.getElementById('findNote').textContent = T('findNote');
+
 emit();
 applyDojo();
 if (DQS.get('view') === 'japan') setView('JAPAN');
 if (Dojo.show && DQS.get('now') !== '1' && !dojoNowish()) setY(NOW_YEAR); // ?dojo=1：ボタンを押した時と同じく今年で開く
 if (EVENTS_OFF) { nowBtn.hidden = true; nowBtn.style.display = 'none'; }
 if (!EVENTS_OFF && new URLSearchParams(location.search).get('now') === '1') setNow(true); // 表紙の「いまの行事」から開いたとき
-window.__ueshiba = { State, world, Dojo, get jmap() { return jmap; } }; // 確かめ用
+if (DQS.get('find') === '1') openFind(true); // 表紙の「道場を探す」から開いたとき
+window.__ueshiba = { State, world, Dojo, FIND, LISTED, get jmap() { return jmap; } }; // 確かめ用
 </script>
 </body></html>

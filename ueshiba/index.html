@@ -73,6 +73,8 @@ html[lang="en"] .title-text{letter-spacing:.06em;margin-right:-.06em}
 .enter.japan .arw{color:#fbd0da}
 .enter.japan{border-color:rgba(251,208,218,.36)}
 /* 2026-12-11 道場の掲載についての注記（合気会のお願い）：小さすぎない大きさで入口の下に */
+.find-enter{display:inline-block;margin:14px auto 0;padding:7px 14px;border:1px solid rgba(251,208,218,.4);border-radius:999px;background:rgba(251,208,218,.06);color:#fbd0da;font-size:12px;letter-spacing:.08em;cursor:pointer}
+.find-enter:hover,.find-enter:focus-visible{background:rgba(251,208,218,.14);outline:none}
 .dojo-note{margin:12px auto 0;max-width:640px;font-size:9.5px;line-height:1.7;letter-spacing:.08em;color:rgba(237,243,246,.5)}
 .dojo-note a{color:rgba(237,243,246,.78);text-decoration:underline;text-underline-offset:2px}
 .dojo-note i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#fbd0da;margin-right:6px;vertical-align:1px}
@@ -177,6 +179,7 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
       <button class="enter now" id="nowEnter" type="button"><span data-k="now">いまの行事</span><span class="arw">●</span><small data-k="nowSub">NOW：合気会の行事予定から</small></button>
       <button class="enter japan" id="japanEnter" type="button"><span data-k="japan">道場と足取り</span><span class="arw">●</span><small data-k="japanSub">日本地図で：合気会の道場と開祖の歩み</small></button>
     </div>
+    <button class="find-enter" id="findEnter" type="button" data-k="findEnter">道場を探す（国・都市・名前）→</button>
     <p class="dojo-note"><i></i><span data-k="dojoNote">道場の印は合気会の公開情報から作成した場所です。道場の内容は、掲載のご希望をいただいた道場のみ掲載しています。</span><br><span data-k="dojoContact">道場の掲載のご希望・訂正・削除のお問い合わせ：</span><a href="mailto:aikido.focus@gmail.com">aikido.focus@gmail.com</a></p>
 
     <div class="guide" aria-label="入口ガイド">
@@ -251,6 +254,7 @@ const EN = {
   dokaNote: '— a poem (dōka) by the Founder (Aiki Shinzui, p. 189)',
   lead: 'Born in Tanabe, Kii, he lived on the plains of Hokkaido, in Ayabe, Tokyo and Iwama. From his path Aikido was born, and it crossed the seas to spread around the world. Today, practice continues in dojos everywhere.',
   enter: 'Follow the history', enterSub: 'his life and Aikido spreading abroad, on a timeline', now: 'Current events', nowSub: 'NOW: from the Aikikai event schedule', japan: 'Dojos and his path', japanSub: 'on a map of Japan: Aikikai dojos and the Founder\'s journey',
+  findEnter: 'Find a dojo (country, city, name) →',
   dojoNote: 'Dojo marks show locations compiled from Aikikai public information. Dojo details are listed only for dojos that asked to be listed.',
   dojoContact: 'To request a listing, a correction or removal for your dojo: ',
   g1t: 'About', g1c: 'The Founder\'s life and the spread of Aikido.', g2t: 'How to view', g2c: 'Timeline, NOW and the marks on the globe.',
@@ -333,10 +337,10 @@ if (LANG === 'en') {
   fit(); addEventListener('resize', fit);
 })();
 const app = document.getElementById('app'), osFrame = document.getElementById('osFrame');
-function enter(now, japan) {
+function enter(now, japan, find) {
   app.classList.add('entered', 'loading');
   osFrame.addEventListener('load', () => setTimeout(() => app.classList.remove('loading'), 900), { once: true });
-  const q = new URLSearchParams(); if (LANG === 'en') q.set('lang', 'en'); if (now) q.set('now', '1'); if (japan) { q.set('view', 'japan'); q.set('dojo', '1'); }
+  const q = new URLSearchParams(); if (LANG === 'en') q.set('lang', 'en'); if (now) q.set('now', '1'); if (japan) { q.set('view', 'japan'); q.set('dojo', '1'); } if (find) q.set('find', '1');
   const here = new URLSearchParams(location.search); // 見本の行事（?samples=1）と試しの日付（?today=）は本体へ渡す（確認用のリンク）
   if (here.get('samples') === '1') q.set('samples', '1'); if (here.get('today')) q.set('today', here.get('today'));
   osFrame.src = 'focusShell.html' + (q.toString() ? '?' + q : ''); // ここで初めて本体を読み込む
@@ -344,6 +348,7 @@ function enter(now, japan) {
 document.getElementById('enterBtn').addEventListener('click', () => enter(false));
 document.getElementById('nowEnter').addEventListener('click', () => enter(true));
 document.getElementById('japanEnter').addEventListener('click', () => enter(false, true)); // 日本詳細＋道場の印（2026-12-11）
+document.getElementById('findEnter').addEventListener('click', () => enter(false, false, true)); // 道場を探す（2026-12-20）
 document.getElementById('backBtn').addEventListener('click', () => { app.classList.remove('entered', 'loading'); osFrame.removeAttribute('src'); });
 document.querySelectorAll('[data-dialog]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.dialog).showModal()));
 document.addEventListener('click', e => { if (e.target.classList.contains('close')) e.target.closest('dialog').close(); });

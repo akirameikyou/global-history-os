@@ -20,8 +20,14 @@
   列：id,replaces_id,scope,name,name_en,place,place_en,place_url,address,schedule,schedule_en,url,lat,lng,
       founded_year,founded_month,founded_year_source,source
 
+「道場を探す」の場所（2026-12-20 清水さん）：dojoPlaces＝[国, 都市, lat, lng, 道場の数, 広がり（度）]。
+  印のある道場を国・都市でまとめたもの。道場名は入れない（掲載の了承が無い道場の名前は出さない約束）。
+  都市は --places（maru さんのリスト dojo_list_*.csv：country, city, dojo_name, …, aikikai_roster_number）を id で引き、
+  無ければ名簿の city。日本は都道府県でまとめる。都市が分からない道場は都市を空にして国にまとめる。
+  詳細（dojoDetails）には国（country）も入れる（一覧で国ごとに並べるため）。
+
 使い方:
-  python scripts/build_ueshiba_dojo_marks.py <dojos_japan.csv> <dojos_world.csv> [--requests data/ueshiba_dojo_requests.csv] [--out data/ueshiba_dojo_marks.js]
+  python scripts/build_ueshiba_dojo_marks.py <dojos_japan.csv> <dojos_world.csv> [--requests data/ueshiba_dojo_requests.csv] [--places dojo_list.csv] [--out data/ueshiba_dojo_marks.js]
 """
 import argparse
 import csv
@@ -87,12 +93,17 @@ def merge_requests(jp_rows, w_rows, reqs):
     found = {r['id'].strip() for r in jp_rows + w_rows} & gone
     if gone - found:
         sys.exit(f'止めました：replaces_id が名簿に見つかりません {sorted(gone - found)}')
+    country_of = {r['id'].strip(): r.get('country', '').strip() for r in w_rows}
     jp = [r for r in jp_rows if r['id'].strip() not in gone]
     w = [r for r in w_rows if r['id'].strip() not in gone]
     for q in reqs:
+        world = q.get('scope', '').strip() == 'world'
         r = dict(q, detail_level='detail', link_permission_status='許可', website_url=q.get('url', ''),
                  address_source_url=q.get('source', ''), source_url=q.get('source', ''),
-                 organization_or_dojo_name=q.get('name', ''), country='' if q.get('scope') == 'world' else 'Japan')
+                 organization_or_dojo_name=q.get('name', ''),
+                 country=country_of.get(q.get('replaces_id', '').strip(), '') if world else 'Japan')
+        if world and r['country'] == 'Japan':
+            sys.exit(f"止めました：海外のお申し出 {q.get('id')} の国が Japan になっています")
         (w if q.get('scope', '').strip() == 'world' else jp).append(r)
     return jp, w
 
@@ -110,7 +121,8 @@ def build(jp_rows, w_rows):
         d = marks[scope].setdefault(c, {'plain': 0, 'ids': []})
         rid = r['id'].strip()
         if is_detail(r):
-            item = {'name': name.strip(), 'address': address.strip(), 'url': url.strip(), 'source': src.strip()}
+            item = {'name': name.strip(), 'address': address.strip(), 'url': url.strip(), 'source': src.strip(),
+                    'country': 'Japan' if scope == 'jp' else r.get('country', '').strip()}
             y = founded(r, warn)
             if y is not None:
                 item['founded'] = y
@@ -153,19 +165,46 @@ def build(jp_rows, w_rows):
     return out, details, stats
 
 
+def places(jp_rows, w_rows, city_by_id):
+    """国・都市ごとの道場の数と中心（「道場を探す」用）。名簿の行（お申し出で置き換える前）から作る。"""
+    JP_BBOX = (20.0, 46.0, 122.0, 154.0)
+    g = {}
+    for r in jp_rows:
+        c = coord(r, JP_BBOX)
+        if c:
+            g.setdefault(('Japan', r.get('prefecture', '').strip()), []).append(c)
+    for r in w_rows:
+        country = r.get('country', '').strip()
+        c = coord(r)
+        if not c or not country or country == 'Japan':
+            continue
+        city = (city_by_id.get(r['id'].strip()) or r.get('city', '') or '').strip()
+        g.setdefault((country, city), []).append(c)
+    out = []
+    for (country, city), cs in sorted(g.items()):
+        lat = sum(c[0] for c in cs) / len(cs)
+        lng = sum(c[1] for c in cs) / len(cs)
+        span = max(max(abs(c[0] - lat), abs(c[1] - lng)) for c in cs)
+        out.append([country, city, round(lat, 4), round(lng, 4), len(cs), round(span, 3)])
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('japan_csv')
     ap.add_argument('world_csv')
     ap.add_argument('--requests', default='data/ueshiba_dojo_requests.csv')
+    ap.add_argument('--places', default='')
     ap.add_argument('--out', default='data/ueshiba_dojo_marks.js')
     a = ap.parse_args()
     jp_rows, w_rows = read(a.japan_csv), read(a.world_csv)
+    city_by_id = {r.get('aikikai_roster_number', '').strip(): r.get('city', '').strip() for r in read(a.places)} if a.places else {}
+    place_list = places(jp_rows, w_rows, city_by_id)
     if a.requests:
         jp_rows, w_rows = merge_requests(jp_rows, w_rows, read(a.requests))
     marks, details, stats = build(jp_rows, w_rows)
     # 公開してよい形だけか、最後にもう一度確かめる（メールらしい文字が入っていたら止める）
-    blob = json.dumps({'m': marks, 'd': details}, ensure_ascii=False)
+    blob = json.dumps({'m': marks, 'd': details, 'p': place_list}, ensure_ascii=False)
     if '@' in blob:
         sys.exit('止めました：出力に @ が入っています（メールが混ざった恐れ）')
     js = (
@@ -178,9 +217,13 @@ def main():
         f'export const dojoMarksJP = {json.dumps(marks["jp"], separators=(",", ":"))};\n'
         f'export const dojoMarksWorld = {json.dumps(marks["world"], separators=(",", ":"))};\n'
         f'export const dojoDetails = {json.dumps(details, ensure_ascii=False, indent=1)};\n'
+        '// 「道場を探す」：[国, 都市（日本は都道府県）, lat, lng, 道場の数, 広がり（度）]。道場名は入れない。\n'
+        f'export const dojoPlaces = {json.dumps(place_list, ensure_ascii=False, separators=(",", ":"))};\n'
     )
     with open(a.out, 'w', encoding='utf-8', newline='\n') as f:
         f.write(js)
+    stats['places'] = len(place_list)
+    stats['countries'] = len({p[0] for p in place_list})
     print(json.dumps(stats, ensure_ascii=False))
 
 
