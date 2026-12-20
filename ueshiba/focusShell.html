@@ -37,7 +37,8 @@
   #globeViz{position:fixed;inset:0;z-index:1}
   /* JAPAN 日本詳細（2026-12-11 道場の印）：北斎版と同じく、地球と同じ全面に MapLibre＋地理院タイル */
   #japanMap{position:fixed;inset:0;z-index:1;background:var(--bg)}
-  .viewsw{display:flex} .viewsw .tgl:first-child{border-radius:8px 0 0 8px} .viewsw .tgl:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
+  .viewsw,.pairsw{display:flex} .viewsw .tgl:first-child,.pairsw .tgl:first-child{border-radius:8px 0 0 8px} .viewsw .tgl:last-child,.pairsw .tgl:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
+  .pairsw .tgl.on{position:relative;z-index:1} /* 道場｜探す を1組に（2026-12-20 清水さん「何を探すボタンか分かるように」） */
   .lg-dot.dojo{background:#fbd0da}
   .lg-dot.dojo-listed{background:#fbd0da;opacity:1;box-shadow:0 0 0 1.5px #fff}
   .lg-dot.museum{background:#8fd19e;border-radius:1px;transform:rotate(45deg) scale(.85)}
@@ -619,8 +620,7 @@
 <!-- 右上：章・出典・行事 -->
 <div id="spaceControls">
   <div class="viewsw"><button class="tgl on" id="viewWorld" type="button" aria-pressed="true">WORLD 地球</button><button class="tgl" id="viewJapan" type="button" aria-pressed="false">JAPAN 日本詳細</button></div>
-  <button class="tgl" id="dojoBtn" type="button" aria-pressed="false" title="合気会の道場の場所を印で出す（印だけ。掲載の希望をいただいた道場は、押すと内容が出ます）">道場</button>
-  <button class="tgl" id="findBtn" type="button" aria-expanded="false">探す</button>
+  <div class="pairsw"><button class="tgl" id="dojoBtn" type="button" aria-pressed="false" title="合気会の道場の場所を印で出す（印だけ。掲載の希望をいただいた道場は、押すと内容が出ます）">道場</button><button class="tgl" id="findBtn" type="button" aria-expanded="false">探す</button></div>
   <button class="tgl" id="cleanBtn" type="button" aria-pressed="false">隠す</button>
   <div class="sc-break"></div>
   <div class="chap-wrap">
