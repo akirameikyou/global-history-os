@@ -101,7 +101,7 @@ def merge_requests(jp_rows, w_rows, reqs):
         r = dict(q, detail_level='detail', link_permission_status='許可', website_url=q.get('url', ''),
                  address_source_url=q.get('source', ''), source_url=q.get('source', ''),
                  organization_or_dojo_name=q.get('name', ''),
-                 country=country_of.get(q.get('replaces_id', '').strip(), '') if world else 'Japan')
+                 country=((q.get('country') or '').strip() or country_of.get(q.get('replaces_id', '').strip(), '')) if world else 'Japan')  # 名簿に無い道場は REQ の country 列（任意の列）で国を決める
         if world and r['country'] == 'Japan':
             sys.exit(f"止めました：海外のお申し出 {q.get('id')} の国が Japan になっています")
         (w if q.get('scope', '').strip() == 'world' else jp).append(r)
