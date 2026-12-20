@@ -122,11 +122,15 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
 @media (max-width:640px){
   .header{top:max(17px,env(safe-area-inset-top));left:18px;right:18px}
   .brand{font-size:8px}.brand strong{font-size:9px}
-  .hero{top:48%;width:100%;padding:18px}
+  /* スマホ：表紙は上から順に並べてスクロールできるようにする（中央に重ねると、上の題字や下の注記と重なるため。2026-12-20） */
+  .app:not(.entered){overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .hero{position:relative;top:auto;left:auto;transform:none;width:100%;box-sizing:border-box;margin:0 auto;padding:calc(max(17px,env(safe-area-inset-top)) + 46px) 18px 14px}
+  .sea{position:fixed}
   .kicker{font-size:8px;margin-bottom:15px}
   h1{font-size:40px}
   .life{font-size:9px;margin-bottom:22px}
   .thesis{font-size:18px}
+  html[lang="en"] .thesis{font-size:14px;letter-spacing:.03em} /* ローマ字の道歌が1語ずつ折り返さないように */
   .lead{font-size:11px;line-height:1.85;max-width:330px}
   .lead br{display:none}
   .enter-wrap{margin-top:22px;gap:8px}
@@ -137,12 +141,12 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
   .guide button:nth-child(2){border-right:0}
   .guide button:nth-child(-n+2){border-bottom:1px solid rgba(237,243,246,.09)}
   .g-num{font-size:7px}.g-title{font-size:8px;letter-spacing:.10em}.g-copy{font-size:7.5px;line-height:1.4}
-  .foot{left:18px;right:18px;font-size:7px;flex-direction:column;align-items:flex-start;gap:4px}
+  .foot{position:relative;left:auto;right:auto;bottom:auto;padding:4px 18px max(18px,env(safe-area-inset-bottom));font-size:7px;flex-direction:column;align-items:flex-start;gap:4px}
   .step{grid-template-columns:66px 1fr}
   .dlg{padding:24px 20px 24px}
   .os-back{left:10px;top:calc(max(14px,env(safe-area-inset-top)) + 44px);padding:5px 10px}
 }
-@media (max-height:720px){ .hero{top:48%} .lead{display:none} .guide{margin-top:16px} .guide button{min-height:60px} }
+@media (max-height:720px) and (min-width:641px){ .hero{top:48%} .lead{display:none} .guide{margin-top:16px} .guide button{min-height:60px} }
 @media (prefers-reduced-motion:reduce){ *{transition:none!important} .sea{animation:none;opacity:1} }
 </style>
 <!-- アクセス数（GoatCounter: Cookie なし・個人を特定しない。万次郎版・北斎版と同じ） -->
@@ -338,7 +342,7 @@ if (LANG === 'en') {
 })();
 const app = document.getElementById('app'), osFrame = document.getElementById('osFrame');
 function enter(now, japan, find) {
-  app.classList.add('entered', 'loading');
+  app.scrollTop = 0; app.classList.add('entered', 'loading');
   osFrame.addEventListener('load', () => setTimeout(() => app.classList.remove('loading'), 900), { once: true });
   const q = new URLSearchParams(); if (LANG === 'en') q.set('lang', 'en'); if (now) q.set('now', '1'); if (japan) { q.set('view', 'japan'); q.set('dojo', '1'); } if (find) q.set('find', '1');
   const here = new URLSearchParams(location.search); // 見本の行事（?samples=1）と試しの日付（?today=）は本体へ渡す（確認用のリンク）

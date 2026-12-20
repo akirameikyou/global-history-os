@@ -221,6 +221,7 @@
     body.m-clean .right-panel,body.m-clean #attrib,body.m-clean #plinkPanel,body.m-clean .legend,body.m-clean #mBar{display:none!important}
   }
   @media (max-width:640px){ #findPanel{top:8px;left:8px;right:8px;width:auto;max-height:calc(100dvh - 16px)} }
+  @media (max-width:640px){ body.in-cover #findPanel{top:94px;max-height:calc(100dvh - 102px)} } /* 表紙の中で開いた時は、左上の「← 表紙」の下から（重ならないように） */
   .chap-item:hover{background:rgba(102,224,255,.07)} .chap-item.on{background:rgba(102,224,255,.13);border-left:2px solid var(--cyan)}
   .chap-item .en{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink)}
   .chap-item .ja{font-size:11px;color:var(--sub)}
@@ -1691,6 +1692,7 @@ const cleanBtn = document.getElementById('cleanBtn');
 function setClean(v) { document.body.classList.toggle('m-clean', v); cleanBtn.textContent = T(v ? 'cleanBtnOn' : 'cleanBtn'); cleanBtn.classList.toggle('on', v); cleanBtn.setAttribute('aria-pressed', String(v)); placeTimeline(); }
 cleanBtn.onclick = () => setClean(!document.body.classList.contains('m-clean'));
 cleanBtn.title = T('cleanTitle'); setClean(false);
+if (window.self !== window.top) document.body.classList.add('in-cover'); // 表紙（index.html）の中で開かれている
 // スマホ：凡例と P-LINK の小さなボタン
 function mToggle(cls, btn) { const v = !document.body.classList.contains(cls); document.body.classList.toggle(cls, v); btn.classList.toggle('on', v); btn.setAttribute('aria-pressed', String(v)); placeTimeline(); }
 const mLegendBtn = document.getElementById('mLegendBtn'), mPlinkBtn = document.getElementById('mPlinkBtn');
