@@ -204,6 +204,11 @@
   .fd-note{font-size:10.5px;color:var(--dim);line-height:1.55;padding:8px 14px 12px;border-top:1px solid var(--rule)}
   #findBtn.on{color:var(--cyan);border-color:rgba(102,224,255,.5)}
   #cleanBtn{display:none}
+  @media (max-width:640px){ /* 注記を1行に畳んだ時（空きが足りない小さな画面）。押すと開いて枠の上に重ねて読む */
+    #attrib.fold{max-height:1.75em;overflow:hidden;cursor:pointer;padding-right:22px}
+    #attrib.fold::before{content:'▾';position:absolute;right:7px;top:1px;color:var(--cyan)}
+    #attrib.fold.open{max-height:none;z-index:45;background:rgba(6,10,16,.95)} #attrib.fold.open::before{content:'▴'}
+  }
   @media (max-width:640px){
     #cleanBtn{display:inline-block}
     body.m-clean .right-panel,body.m-clean #attrib,body.m-clean #plinkPanel,body.m-clean .legend{display:none!important}
@@ -998,7 +1003,7 @@ on(() => {
 });
 function scrollInto(box, row) { if (!box || !row) return; const c = box.getBoundingClientRect(), b = row.getBoundingClientRect(); if (b.top < c.top + 40 || b.bottom > c.bottom) box.scrollTo({ top: box.scrollTop + (b.top - c.top) - c.height / 2 + b.height / 2, behavior: State.playing ? 'auto' : 'smooth' }); }
 const fpFold = document.getElementById('fpFold');
-const setFold = v => { document.body.classList.toggle('fp-folded', v); fpFold.textContent = v ? T('unfold') : T('fold'); };
+const setFold = v => { document.body.classList.toggle('fp-folded', v); fpFold.textContent = v ? T('unfold') : T('fold'); if (typeof placeTimeline === 'function') placeTimeline(); }; // スマホは畳むと P-LINK が消えるので並べ直す
 fpFold.onclick = () => setFold(!document.body.classList.contains('fp-folded'));
 if (innerWidth <= 640) setFold(true);
 
@@ -1408,12 +1413,20 @@ if (isEn) {
 
 // スマホ：凡例の行数（言語で変わる）に合わせて、年代バーを凡例の上に置く
 function placeTimeline() { const tb = document.getElementById('timelineBar'), m = innerWidth <= 640; tb.style.bottom = m ? (document.getElementById('legend').offsetHeight + 10) + 'px' : '';
-  // スマホ：注記（出典・ファンサイト・道場の掲載方針）は、上だと右上のボタンと人物の枠に隠れるので、年代バーのすぐ上に置く（2026-12-11）
-  const at = document.getElementById('attrib'); if (m) { at.style.top = 'auto'; at.style.bottom = (parseFloat(tb.style.bottom) + tb.offsetHeight + 6) + 'px'; } else { at.style.top = ''; at.style.bottom = ''; }
-  document.getElementById('plinkPanel').style.bottom = m ? (parseFloat(tb.style.bottom) + tb.offsetHeight + 8) + 'px' : ''; // スマホ：P-LINK の枠も年代バーのすぐ上に
-  // スマホ：右上のボタンが2〜3段に折り返すと人物の枠（と「畳む」）に重なるので、枠はボタンの下から始める（2026-12-20）
-  const sc = document.getElementById('spaceControls').getBoundingClientRect(), top = m ? Math.ceil(sc.bottom + 6) + 'px' : '';
-  document.querySelectorAll('.right-panel, #infoPanel').forEach(el => { el.style.top = top; if (m) el.style.maxHeight = 'calc(100dvh - ' + top + ' - 330px)'; else el.style.maxHeight = ''; }); }
+  const at = document.getElementById('attrib'), pl = document.getElementById('plinkPanel'), sc = document.getElementById('spaceControls').getBoundingClientRect();
+  if (!m) { at.style.top = ''; at.style.bottom = ''; at.classList.remove('fold', 'open'); pl.style.bottom = '';
+    document.querySelectorAll('.right-panel, #infoPanel').forEach(el => { el.style.top = ''; el.style.maxHeight = ''; }); return; }
+  // スマホ（2026-12-20 清水さん「生涯の枠に注記が被る」）：下から 年代バー → 注記 → P-LINK と積み、人物の枠はその上の空きに収める。
+  // 枠は右上のボタンの下から始める（ボタンが2〜3段に折り返しても「畳む」が隠れない）。空きが足りない時は、注記を1行に畳む（押すと開く）。
+  const top = Math.ceil(sc.bottom + 6), y0 = parseFloat(tb.style.bottom) + tb.offsetHeight + 6, shown = el => getComputedStyle(el).display !== 'none';
+  const lay = () => { const ah = shown(at) ? at.offsetHeight + 6 : 0; at.style.top = 'auto'; at.style.bottom = y0 + 'px';
+    pl.style.bottom = (y0 + ah) + 'px'; const ph = shown(pl) ? pl.offsetHeight + 6 : 0;
+    return innerHeight - (y0 + ah + ph) - top - 6; };
+  if (!at.classList.contains('open')) at.classList.remove('fold');
+  let room = lay(); if (room < 160 && !at.classList.contains('fold')) { at.classList.add('fold'); room = lay(); }
+  document.querySelectorAll('.right-panel, #infoPanel').forEach(el => { el.style.top = top + 'px'; el.style.maxHeight = Math.max(room, 64) + 'px'; }); }
+document.getElementById('attrib').addEventListener('click', e => { const at = e.currentTarget; if (!at.classList.contains('fold') || (e.target.closest('a') && at.classList.contains('open'))) return;
+  at.classList.toggle('open'); if (!at.classList.contains('open')) placeTimeline(); });
 addEventListener('resize', placeTimeline); placeTimeline();
 
 // ---------- 道場の印（2026-12-11）：地球の印・JAPAN 日本詳細・カード ----------
