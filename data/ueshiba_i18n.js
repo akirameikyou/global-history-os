@@ -43,6 +43,9 @@ export const UI = {
   tagDojo: { ja: '道場', en: 'Dojo' },
   // 道場を探す（2026-12-20 清水さん。ストックホルムの道場から「国・町・道場名でもっと簡単に探せないか」）
   findBtn: { ja: '探す', en: 'Find' },
+  // スマホ：枠を隠す（2026-12-20 清水さん「道場を出した時、生涯の枠を畳んでも見えない。注記も含めて消せるように」）
+  cleanBtn: { ja: '隠す', en: 'Hide' }, cleanBtnOn: { ja: '表示', en: 'Show' },
+  cleanTitle: { ja: '人物の枠・注記・凡例・P-LINK を隠して、地図を広く見る（もう一度押すと戻る）', en: 'Hide the person panel, notes, legend and P-LINK to see more of the map (tap again to bring them back)' },
   findTitleBtn: { ja: '道場を国・都市・名前で探す', en: 'Find a dojo by country, city or name' },
   findTitle: { ja: '道場を探す', en: 'Find a dojo' },
   findPh: { ja: '国・都市・道場名（例 Stockholm）', en: 'Country, city or dojo name (e.g. Stockholm)' },

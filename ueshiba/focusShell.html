@@ -203,6 +203,11 @@
   .fd-back{color:var(--cyan);font-size:12px}
   .fd-note{font-size:10.5px;color:var(--dim);line-height:1.55;padding:8px 14px 12px;border-top:1px solid var(--rule)}
   #findBtn.on{color:var(--cyan);border-color:rgba(102,224,255,.5)}
+  #cleanBtn{display:none}
+  @media (max-width:640px){
+    #cleanBtn{display:inline-block}
+    body.m-clean .right-panel,body.m-clean #attrib,body.m-clean #plinkPanel,body.m-clean .legend{display:none!important}
+  }
   @media (max-width:640px){ #findPanel{top:8px;left:8px;right:8px;width:auto;max-height:calc(100dvh - 16px)} }
   .chap-item:hover{background:rgba(102,224,255,.07)} .chap-item.on{background:rgba(102,224,255,.13);border-left:2px solid var(--cyan)}
   .chap-item .en{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink)}
@@ -600,6 +605,7 @@
   <div class="viewsw"><button class="tgl on" id="viewWorld" type="button" aria-pressed="true">WORLD 地球</button><button class="tgl" id="viewJapan" type="button" aria-pressed="false">JAPAN 日本詳細</button></div>
   <button class="tgl" id="dojoBtn" type="button" aria-pressed="false" title="合気会の道場の場所を印で出す（印だけ。掲載の希望をいただいた道場は、押すと内容が出ます）">道場</button>
   <button class="tgl" id="findBtn" type="button" aria-expanded="false">探す</button>
+  <button class="tgl" id="cleanBtn" type="button" aria-pressed="false">隠す</button>
   <div class="sc-break"></div>
   <div class="chap-wrap">
     <button class="tgl" id="chapBtn" type="button">CHAPTER : 全体 ▾</button>
@@ -1404,7 +1410,10 @@ if (isEn) {
 function placeTimeline() { const tb = document.getElementById('timelineBar'), m = innerWidth <= 640; tb.style.bottom = m ? (document.getElementById('legend').offsetHeight + 10) + 'px' : '';
   // スマホ：注記（出典・ファンサイト・道場の掲載方針）は、上だと右上のボタンと人物の枠に隠れるので、年代バーのすぐ上に置く（2026-12-11）
   const at = document.getElementById('attrib'); if (m) { at.style.top = 'auto'; at.style.bottom = (parseFloat(tb.style.bottom) + tb.offsetHeight + 6) + 'px'; } else { at.style.top = ''; at.style.bottom = ''; }
-  document.getElementById('plinkPanel').style.bottom = m ? (parseFloat(tb.style.bottom) + tb.offsetHeight + 8) + 'px' : ''; } // スマホ：P-LINK の枠も年代バーのすぐ上に
+  document.getElementById('plinkPanel').style.bottom = m ? (parseFloat(tb.style.bottom) + tb.offsetHeight + 8) + 'px' : ''; // スマホ：P-LINK の枠も年代バーのすぐ上に
+  // スマホ：右上のボタンが2〜3段に折り返すと人物の枠（と「畳む」）に重なるので、枠はボタンの下から始める（2026-12-20）
+  const sc = document.getElementById('spaceControls').getBoundingClientRect(), top = m ? Math.ceil(sc.bottom + 6) + 'px' : '';
+  document.querySelectorAll('.right-panel, #infoPanel').forEach(el => { el.style.top = top; if (m) el.style.maxHeight = 'calc(100dvh - ' + top + ' - 330px)'; else el.style.maxHeight = ''; }); }
 addEventListener('resize', placeTimeline); placeTimeline();
 
 // ---------- 道場の印（2026-12-11）：地球の印・JAPAN 日本詳細・カード ----------
@@ -1634,7 +1643,8 @@ function showDojosNow() { // 道場の点を出し、地球にして今年へ（
 }
 const altFor = span => clamp(span / 38, 0.035, 2.2); // 広がり（度）→ カメラの高さ（地球の半径が1）
 // 選んだら検索の文字は消す（次に開いた時は、選んだ国の都市の一覧から）
-function flyTo(lat, lng, alt) { findQ.value = ''; openFind(false); closeCard(); showDojosNow(); world.pointOfView({ lat, lng, altitude: alt }, 1300); }
+function flyTo(lat, lng, alt) { findQ.value = ''; openFind(false); if (innerWidth <= 640) setClean(true); // スマホでは枠を隠して地図を広く
+  closeCard(); showDojosNow(); world.pointOfView({ lat, lng, altitude: alt }, 1300); }
 function pickCountry(f) { flyTo(f.lat, f.lng, altFor(f.span * 1.6)); }
 function pickPlace(p) { flyTo(p[2], p[3], altFor(p[5] * 2.2 + 0.25)); }
 function pickListed(id) { const m = DOJO_BY_ID.get(id); flyTo(m[0], m[1], 0.06); setSel('dojo:' + id); setTimeout(() => openDojo(id, null), 700); }
@@ -1643,6 +1653,11 @@ document.getElementById('findClose').onclick = () => openFind(false);
 findQ.addEventListener('input', renderFind);
 findQ.addEventListener('keydown', e => { if (e.key === 'Escape') openFind(false); });
 findBtn.textContent = T('findBtn'); findBtn.title = T('findTitleBtn');
+// スマホ：枠を隠す・戻す
+const cleanBtn = document.getElementById('cleanBtn');
+function setClean(v) { document.body.classList.toggle('m-clean', v); cleanBtn.textContent = T(v ? 'cleanBtnOn' : 'cleanBtn'); cleanBtn.classList.toggle('on', v); cleanBtn.setAttribute('aria-pressed', String(v)); placeTimeline(); }
+cleanBtn.onclick = () => setClean(!document.body.classList.contains('m-clean'));
+cleanBtn.title = T('cleanTitle'); setClean(false);
 document.getElementById('findTitle').textContent = T('findTitle'); findQ.placeholder = T('findPh');
 document.getElementById('findClose').setAttribute('aria-label', T('close'));
 document.getElementById('findNote').textContent = T('findNote');
