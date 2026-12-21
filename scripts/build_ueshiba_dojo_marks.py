@@ -165,6 +165,11 @@ def build(jp_rows, w_rows):
     return out, details, stats
 
 
+# 都市の欄に、都市名ではなく道場の名前が入っている行の直し（id → 都市名）。
+# AR-0045：名簿・maru さんのリストとも city が「Aikikai Coronel Suárez」。都市は Coronel Suárez（2026-12-21 に見つけて直した）
+CITY_FIX = {'AR-0045': 'Coronel Suárez'}
+
+
 def places(jp_rows, w_rows, city_by_id):
     """国・都市ごとの道場の数と中心（「道場を探す」用）。名簿の行（お申し出で置き換える前）から作る。"""
     JP_BBOX = (20.0, 46.0, 122.0, 154.0)
@@ -178,7 +183,7 @@ def places(jp_rows, w_rows, city_by_id):
         c = coord(r)
         if not c or not country or country == 'Japan':
             continue
-        city = (city_by_id.get(r['id'].strip()) or r.get('city', '') or '').strip()
+        city = (CITY_FIX.get(r['id'].strip()) or city_by_id.get(r['id'].strip()) or r.get('city', '') or '').strip()
         g.setdefault((country, city), []).append(c)
     out = []
     for (country, city), cs in sorted(g.items()):
