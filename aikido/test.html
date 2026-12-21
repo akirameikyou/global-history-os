@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>植芝盛平Focus の試験</title>
+<style>body{background:#050c16;color:#eef3f8;font-family:system-ui,sans-serif;padding:16px}.ok{color:#8fd6a8}.ng{color:#ff8a8a}</style>
+</head>
+<body>
+<h1>植芝盛平Focus の試験（データ）</h1>
+<pre id="out"></pre>
+<script type="module">
+import { aikidoPersonFocus as PERSON, aikidoChronology as CHRONO, aikidoGlossary as GLOSSARY } from '../data/ueshiba_person.js';
+import { ueshibaPlaces as PLACES } from '../data/ueshiba_places.js';
+import { ueshibaWorld as WORLD } from '../data/ueshiba_world.js';
+import { aikidoDojos as NETWORK, aikidoDojoFoundings as FOUND, aikidoFirstContacts as FIRST } from '../data/ueshiba_spread.js';
+import { AIKIKAI_EVENTS_API, AIKIKAI_EVENT_PAGE, AIKIKAI_VENUES } from '../data/ueshiba_config.js';
+import { dojoMarksJP, dojoMarksWorld, dojoDetails, dojoPlaces } from '../data/ueshiba_dojo_marks.js';
+import { UI } from '../data/ueshiba_i18n.js';
+const out = document.getElementById('out'); let pass = 0, fail = 0;
+const eq = (name, a, b) => { const ok = JSON.stringify(a) === JSON.stringify(b); ok ? pass++ : fail++;
+  out.innerHTML += `<span class="${ok ? 'ok' : 'ng'}">${ok ? 'OK' : 'NG'}</span> ${name}${ok ? '' : ` → ${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`}\n`; };
+
+eq('年表は年の順', CHRONO.every((c, i) => i === 0 || CHRONO[i - 1].year <= c.year), true);
+eq('年表の場所はすべて地点にある', CHRONO.filter(c => c.eventId && !PLACES.some(p => p.id === c.eventId)).map(c => c.year), []);
+eq('地点に緯度経度がある', PLACES.every(p => Number.isFinite(p.lat) && Number.isFinite(p.lng)), true);
+eq('海外の点に年と緯度経度がある', [...FOUND, ...FIRST].every(d => Number.isInteger(d.year) && Number.isFinite(d.lat)), true);
+eq('海外組織の国に緯度経度がある', NETWORK.every(d => Number.isFinite(d.lat) && Number.isFinite(d.lng)), true);
+eq('id が重ならない', new Set([...PLACES, ...FOUND, ...FIRST, ...NETWORK].map(d => d.id)).size, PLACES.length + FOUND.length + FIRST.length + NETWORK.length);
+eq('1967年の理事長は吉祥丸', /吉祥丸/.test(CHRONO.find(c => c.year === 1967).text), true);
+const blob = JSON.stringify([PERSON, CHRONO, GLOSSARY, PLACES, WORLD, NETWORK, FOUND, FIRST]);
+eq('他の団体・流派とその創始者の名が無い', ['養神館', '心身統一', '昭道館', '日本合気道協会', '富木', '岩間神信', '藤平', '塩田'].filter(w => blob.includes(w)), []);
+eq('メールアドレス・電話が無い', [/[\w.+-]+@[\w-]+\.[\w.]+/.test(blob), /\d{2,4}-\d{3,4}-\d{4}/.test(blob)], [false, false]);
+eq('行事は合気会の行事予定だけを読む', [AIKIKAI_EVENTS_API.startsWith('https://aikikai.or.jp/'), AIKIKAI_EVENT_PAGE.ja, AIKIKAI_EVENT_PAGE.en], [true, 'https://www.aikikai.or.jp/event/', 'https://www.aikikai.or.jp/eng/event/']);
+eq('会場の点に緯度経度がある', Object.values(AIKIKAI_VENUES).every(v => Number.isFinite(v[0]) && Number.isFinite(v[1])), true);
+eq('件数（年表・地点・世界・設立・初到達・国）', [CHRONO.length, PLACES.length, WORLD.length, FOUND.length, FIRST.length, NETWORK.length], [26, 8, 8, 11, 10, 85]);
+
+// 道場の印（2026-12-11）：公開してよい形だけか
+const DM = [...dojoMarksJP, ...dojoMarksWorld], DD = Object.entries(dojoDetails), Y = new Date().getFullYear();
+eq('道場の印に緯度経度がある', DM.every(m => Number.isFinite(m[0]) && Number.isFinite(m[1]) && Math.abs(m[0]) <= 90 && Math.abs(m[1]) <= 180), true);
+eq('道場の印の id はすべて詳細にある', DM.flatMap(m => m[2] || []).filter(id => !dojoDetails[id]), []);
+eq('道場の詳細は決めた項目だけ', DD.filter(([, d]) => Object.keys(d).some(k => !['name', 'address', 'url', 'source', 'founded', 'foundedSource', 'foundedMonth', 'nameEn', 'place', 'placeEn', 'placeUrl', 'schedule', 'scheduleEn', 'country'].includes(k))).map(([id]) => id), []);
+eq('土佐清水道場は掲載のお申し出から、名簿の古い場所（清水高校）は残さない', [!!dojoDetails['REQ-0001'], DM.some(m => m[0] === 32.78538 && m[1] === 132.94255)], [true, false]);
+eq('Caulfield 道場は了承の範囲だけ（名前・Glen Huntly・公式サイト。番地と稽古日は載せない）', (d => d && [d.nameEn, d.placeEn, d.url, d.address, d.schedule || ''])(dojoDetails['REQ-0002']), ['Caulfield Dojo', 'Glen Huntly, Melbourne', 'https://aikidomelbourne.org.au', '', '']);
+eq('Auckland Seishinkan は了承の範囲だけ（名前・公式サイト・番地・稽古日・創立1994。場所のリンクと創立月は無し）', (d => d && [d.nameEn, d.placeEn, d.url, d.address, d.scheduleEn, d.founded, d.foundedMonth ?? '', d.placeUrl ?? ''])(dojoDetails['REQ-0003']), ['Aikido Auckland Seishinkan', 'Auckland, New Zealand', 'https://aikidonz.com', '110d Saint Lukes Road, Auckland, Auckland, 1025, New Zealand', 'Mondays 18:00–19:00\nTuesdays and Thursdays 16:45–20:00\nWednesdays 18:00–20:00\nSaturdays 8:30–11:30', 1994, '', '']);
+eq('Paris Aïkido Club は了承の範囲だけ（名前・Paris・公式サイト・体育館2か所の番地・大人の稽古の時間・創立1968）', (d => d && [d.nameEn, d.placeEn, d.url, d.address, d.scheduleEn, d.founded, d.foundedMonth ?? '', d.placeUrl ?? ''])(dojoDetails['REQ-0004']), ['Paris Aïkido Club', 'Paris, France', 'http://www.parisaikidoclub.com/spip/', 'Gymnase Ortolan, 18 rue Ortolan, Paris 5e / Gymnase Amyot, 3 rue Amyot, Paris 5e', 'Adults\nMondays and Wednesdays 18:30–20:00 and 20:00–21:30\nTuesdays 20:00–21:30\nFridays 18:30–20:00 and 20:00–21:30', 1968, '', '']);
+eq('Union Belge d\'Aïkido は了承の範囲だけ（名前・Brussels・公式サイト・本部の住所・創立1978年10月・国 Belgium。稽古の時間と場所のリンクは無し）', (d => d && [d.nameEn, d.placeEn, d.url, d.address, d.founded, d.foundedMonth ?? '', d.country, d.schedule ?? '', d.placeUrl ?? ''])(dojoDetails['REQ-0005']), ['Union Belge d\'Aïkido', 'Brussels, Belgium', 'https://www.aikido-belgique.be/', 'Av. Orban 225, 1150 Bruxelles', 1978, 10, 'Belgium', '', '']);
+eq('Stockholm Aikikai は了承の範囲だけ（名前・Stockholm・公式サイト・仮の稽古場所 Tellusborgshallen・創立1964年4月。稽古の時間は道場の希望で載せない）。古い場所（Brännkyrkahallen）の点は残さない', (d => d && [d.nameEn, d.placeEn, d.url, d.address, d.country, d.schedule ?? '', d.founded ?? '', d.foundedMonth ?? '', DM.some(m => m[0] === 59.30373 && m[1] === 18.0148)])(dojoDetails['REQ-0006']), ['Stockholm Aikikai', 'Stockholm, Sweden', 'http://www.stockholmaikikai.se/', 'Tellusborgshallen, Herbariegränd 15, Stockholm (temporary, while Brännkyrkahallen is being renovated)', 'Sweden', '', 1964, 4, false]);
+eq('Shizen Dojo Bariloche は了承の範囲だけ（名前・Bariloche・道場ページ・国 Argentina。番地の文字・稽古の時間・創立年は無し。印は稽古場所 Quaglia 540）', (d => d && [d.nameEn, d.placeEn, d.url, d.address, d.country, d.schedule ?? '', d.founded ?? '', DM.some(m => m[0] === -41.13735 && m[1] === -71.30886 && (m[2] || []).includes('REQ-0007'))])(dojoDetails['REQ-0007']), ['Shizen Dojo Bariloche', 'Bariloche, Argentina', 'https://asaikido.com.ar/dojos/shizen-dojo-bariloche.html', '', 'Argentina', '', '', true]);
+eq('Makati Aikido Club は了承の範囲だけ（名前・公式サイト・仮の会場と明記した住所・稽古の時間。創立1983年は出さない）', (d => d && [d.nameEn, d.url, /^Temporary venue \(until further notice\): /.test(d.address), /仮の会場/.test(d.place), d.placeEn, d.scheduleEn, d.country, d.founded ?? '', d.foundedMonth ?? ''])(dojoDetails['REQ-0008']), ['Makati Aikido Club', 'https://www.makatiaikidoclub.com', true, true, 'Makati City, Philippines', 'Mondays, Wednesdays, Fridays and Saturdays 18:30–20:00', 'Philippines', '', '']);
+eq('Copenhagen Aiki Shuren Dojo は了承の範囲だけ（名前・公式サイト・住所・創立2003・いまの時間割。日曜は無し）', (d => d && [d.nameEn, d.placeEn, d.url, d.address, d.founded, d.scheduleEn, d.country, /日曜|Sunday/.test(d.schedule + d.scheduleEn)])(dojoDetails['REQ-0009']), ['Copenhagen Aiki Shuren Dojo', 'Copenhagen, Denmark', 'https://www.aiki-shuren-dojo.com/', 'Seidokan Japan Center, Valbygårdsvej 36 A, 2500 Valby', 2003, 'Mondays, Wednesdays and Fridays 9:30–10:30\nTuesdays and Thursdays 17:30–19:00 and 19:00–20:00', 'Denmark', false]);
+eq('合気会の校閲（2026-12-11）で外した記述が年譜に戻っていない', ['戸張', '大商人', '遍歴が始まる', '武道に関心を抱く', '惣角に譲り', '教授代理', '119枚', '本部道場の前身）を開く', '葬儀には参列'].filter(w => JSON.stringify([CHRONO, GLOSSARY]).includes(w)), []);
+eq('道場の創立年は1920年〜今年の整数', DD.filter(([, d]) => d.founded != null && !(Number.isInteger(d.founded) && d.founded >= 1920 && d.founded <= Y)).map(([id]) => id), []);
+eq('道場のデータにメールアドレスが無い', /@/.test(JSON.stringify([DM, dojoDetails])), false);
+
+eq('記念館：開館は2020年、出典に田辺市の確認（人名は出さない）', [UI.museumOpened.ja, UI.museumOpened.en, UI.museumSrc.ja.includes('スポーツ振興課'), /中島/.test(UI.museumSrc.ja + UI.museumSrc.en)], ['2020年', '2020', true, false]);
+eq('道場を探す：場所は [国, 都市, lat, lng, 数, 広がり] の形だけ（道場名やメールは入れない）', dojoPlaces.every(p => p.length === 6 && typeof p[0] === 'string' && p[0] && typeof p[1] === 'string' && Number.isFinite(p[2]) && Number.isFinite(p[3]) && Number.isInteger(p[4]) && p[4] > 0 && p[5] >= 0) && !/@/.test(JSON.stringify(dojoPlaces)), true);
+eq('道場を探す：掲載の道場の名前は場所の一覧に出てこない', dojoPlaces.filter(p => Object.values(dojoDetails).some(d => d.name && p[1] === d.name)).length, 0);
+eq('道場を探す：スウェーデンに Stockholm がある（ストックホルムの道場からの声）', dojoPlaces.some(p => p[0] === 'Sweden' && p[1] === 'Stockholm'), true);
+eq('道場を探す：掲載の道場には国がある', Object.entries(dojoDetails).filter(([, d]) => !d.country).map(([k]) => k), []);
+// 検索の受け皿の静的ページ（2026-12-21、scripts/build_ueshiba_dojo_pages.py）：掲載の道場がすべて一覧にあり、データと揃っている
+const listHtml = await fetch('dojos/index.html', { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+eq('道場の一覧ページに、掲載の道場がすべて載っている（印のデータを作り直したら、ページも作り直す）', Object.values(dojoDetails).map(d => d.nameEn || d.name).filter(n => !listHtml.includes(esc(n))), []);
+eq('道場の一覧ページにメールアドレスは、サイトの連絡先しかない', (listHtml.replace('aikido.focus&#64;gmail.com', '').match(/[\w.+-]+(@|&#64;)[\w-]+\.[\w.]+/g) || []), []);
+out.innerHTML += `\n${pass} 件合格、${fail} 件不合格\n`;
+document.title = fail ? `NG ${fail}` : `OK ${pass}`;
+</script>
+</body>
+</html>

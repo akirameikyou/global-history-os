@@ -4,9 +4,9 @@
 地球儀の印はページ（URL）を持たないので、「Aikido in Stockholm」の受け皿になるページを作る。
 
 作るもの（すべて data/ueshiba_dojo_marks.js の dojoDetails と dojoPlaces から。印のデータを作り直したら、続けてこれも回す）：
-  ueshiba/dojos/index.html                 掲載の道場の一覧（国・都市ごと）と、国ごとの道場の場所の数
-  ueshiba/dojos/<国>/<都市>/index.html      掲載の道場がある都市だけ（例 /dojos/sweden/stockholm/）
-  ueshiba/sitemap.xml                       表紙（日本語・英語）と上のページ
+  aikido/dojos/index.html                 掲載の道場の一覧（国・都市ごと）と、国ごとの道場の場所の数
+  aikido/dojos/<国>/<都市>/index.html      掲載の道場がある都市だけ（例 /dojos/sweden/stockholm/）
+  aikido/sitemap.xml                       表紙（日本語・英語）と上のページ
 
 守ること（掲載の方針）：
   - 道場の名前と内容は、掲載の了承をいただいた道場（dojoDetails）だけ。カードに出ている項目しか使わない。
@@ -25,9 +25,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MARKS = ROOT / 'data' / 'ueshiba_dojo_marks.js'
-OUT = ROOT / 'ueshiba' / 'dojos'
-SITEMAP = ROOT / 'ueshiba' / 'sitemap.xml'
-BASE = 'https://akirameikyou.github.io/global-history-os/ueshiba/'
+OUT = ROOT / 'aikido' / 'dojos'
+SITEMAP = ROOT / 'aikido' / 'sitemap.xml'
+BASE = 'https://historyos.org/aikido/'
 
 # 検索で使われる都市名が placeEn の先頭と違うものだけ（placeEn は「都市, 国」の形が基本）
 CITY_OVERRIDE = {
