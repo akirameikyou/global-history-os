@@ -6,8 +6,9 @@
 <title>History OS｜合氣道 Focus（植芝盛平）</title>
 <meta name="description" content="植芝盛平の生涯と、合氣道が世界へ広がる歩みを、地球と年代バーでたどる History OS の合氣道 Focus（個人製作のファンサイト・公益財団法人合気会の公式サイトではありません）。" />
 <link rel="canonical" href="https://akirameikyou.github.io/global-history-os/ueshiba/" />
-<link rel="alternate" hreflang="ja" href="index.html" />
-<link rel="alternate" hreflang="en" href="index.html?lang=en" />
+<link rel="alternate" hreflang="ja" href="https://akirameikyou.github.io/global-history-os/ueshiba/" />
+<link rel="alternate" hreflang="en" href="https://akirameikyou.github.io/global-history-os/ueshiba/?lang=en" />
+<link rel="alternate" hreflang="x-default" href="https://akirameikyou.github.io/global-history-os/ueshiba/" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="History OS｜合氣道 Focus（植芝盛平）" />
 <meta property="og:site_name" content="History OS" />
@@ -75,6 +76,7 @@ html[lang="en"] .title-text{letter-spacing:.06em;margin-right:-.06em}
 /* 2026-12-11 道場の掲載についての注記（合気会のお願い）：小さすぎない大きさで入口の下に */
 .find-enter{display:inline-block;margin:14px auto 0;padding:7px 14px;border:1px solid rgba(251,208,218,.4);border-radius:999px;background:rgba(251,208,218,.06);color:#fbd0da;font-size:12px;letter-spacing:.08em;cursor:pointer}
 .find-enter:hover,.find-enter:focus-visible{background:rgba(251,208,218,.14);outline:none}
+.list-link{display:block;margin:8px auto 0;font-size:11px;letter-spacing:.06em;color:rgba(251,208,218,.8);text-underline-offset:2px} /* 道場の一覧（静的ページ、検索の受け皿。2026-12-21） */
 .dojo-note{margin:12px auto 0;max-width:640px;font-size:9.5px;line-height:1.7;letter-spacing:.08em;color:rgba(237,243,246,.5)}
 .dojo-note a{color:rgba(237,243,246,.78);text-decoration:underline;text-underline-offset:2px}
 .dojo-note i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#fbd0da;margin-right:6px;vertical-align:1px}
@@ -184,6 +186,7 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
       <button class="enter japan" id="japanEnter" type="button"><span data-k="japan">道場と足取り</span><span class="arw">●</span><small data-k="japanSub">日本地図で：合気会の道場と開祖の歩み</small></button>
     </div>
     <button class="find-enter" id="findEnter" type="button" data-k="findEnter">道場を探す（国・都市・名前）→</button>
+    <a class="list-link" href="dojos/" hreflang="en" data-k="dojoList">掲載の道場の一覧（英語）</a>
     <p class="dojo-note"><i></i><span data-k="dojoNote">道場の印は合気会の公開情報から作成した場所です。道場の内容は、掲載のご希望をいただいた道場のみ掲載しています。</span><br><span data-k="dojoContact">道場の掲載のご希望・訂正・削除のお問い合わせ：</span><a href="mailto:aikido.focus@gmail.com">aikido.focus@gmail.com</a></p>
 
     <div class="guide" aria-label="入口ガイド">
@@ -259,6 +262,7 @@ const EN = {
   lead: 'Born in Tanabe, Kii, he lived on the plains of Hokkaido, in Ayabe, Tokyo and Iwama. From his path Aikido was born, and it crossed the seas to spread around the world. Today, practice continues in dojos everywhere.',
   enter: 'Follow the history', enterSub: 'his life and Aikido spreading abroad, on a timeline', now: 'Current events', nowSub: 'NOW: from the Aikikai event schedule', japan: 'Dojos and his path', japanSub: 'on a map of Japan: Aikikai dojos and the Founder\'s journey',
   findEnter: 'Find a dojo (country, city, name) →',
+  dojoList: 'List of dojos by country and city',
   dojoNote: 'Dojo marks show locations compiled from Aikikai public information. Dojo details are listed only for dojos that asked to be listed.',
   dojoContact: 'To request a listing, a correction or removal for your dojo: ',
   g1t: 'About', g1c: 'The Founder\'s life and the spread of Aikido.', g2t: 'How to view', g2c: 'Timeline, NOW and the marks on the globe.',
@@ -295,6 +299,7 @@ const EN = {
 if (LANG === 'en') {
   document.documentElement.lang = 'en';
   document.title = 'History OS | Aikido Focus (Morihei Ueshiba)';
+  document.querySelector('link[rel="canonical"]').href = 'https://akirameikyou.github.io/global-history-os/ueshiba/?lang=en'; // 英語版を日本語版に畳まれないように（2026-12-21）
   document.querySelector('meta[name="description"]').content = 'Aikido Focus in History OS: follow the life of Morihei Ueshiba, the spread of Aikido around the world on a globe and timeline. A personal fan site — not the official website of the Aikikai Foundation.';
   document.querySelectorAll('[data-k]').forEach(el => { const v = EN[el.dataset.k]; if (v == null) return; if (/Html$/.test(el.dataset.k)) el.innerHTML = v; else el.textContent = v; el.hidden = false; });
   const l = document.getElementById('langLink'); l.href = location.pathname; l.textContent = '日本語'; l.hreflang = 'ja';

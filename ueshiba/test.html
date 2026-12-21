@@ -57,6 +57,11 @@ eq('道場を探す：場所は [国, 都市, lat, lng, 数, 広がり] の形�
 eq('道場を探す：掲載の道場の名前は場所の一覧に出てこない', dojoPlaces.filter(p => Object.values(dojoDetails).some(d => d.name && p[1] === d.name)).length, 0);
 eq('道場を探す：スウェーデンに Stockholm がある（ストックホルムの道場からの声）', dojoPlaces.some(p => p[0] === 'Sweden' && p[1] === 'Stockholm'), true);
 eq('道場を探す：掲載の道場には国がある', Object.entries(dojoDetails).filter(([, d]) => !d.country).map(([k]) => k), []);
+// 検索の受け皿の静的ページ（2026-12-21、scripts/build_ueshiba_dojo_pages.py）：掲載の道場がすべて一覧にあり、データと揃っている
+const listHtml = await fetch('dojos/index.html', { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+eq('道場の一覧ページに、掲載の道場がすべて載っている（印のデータを作り直したら、ページも作り直す）', Object.values(dojoDetails).map(d => d.nameEn || d.name).filter(n => !listHtml.includes(esc(n))), []);
+eq('道場の一覧ページにメールアドレスは、サイトの連絡先しかない', (listHtml.replace('aikido.focus&#64;gmail.com', '').match(/[\w.+-]+(@|&#64;)[\w-]+\.[\w.]+/g) || []), []);
 out.innerHTML += `\n${pass} 件合格、${fail} 件不合格\n`;
 document.title = fail ? `NG ${fail}` : `OK ${pass}`;
 </script>
