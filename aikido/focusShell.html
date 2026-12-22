@@ -1637,11 +1637,12 @@ function listedRow(x) { const cl = countryLabel(x.c), pl = x.place && (!isEn || 
 function renderFind() {
   findList.innerHTML = ''; const q = fold(findQ.value.trim());
   if (q) { // 名前・国・都市で絞る（アクセント記号は無視：Goteborg で Göteborg）
+    // 画面の言葉に関係なく、日本語と英語の両方の名前・地名で探せる（2026-12-22：依頼文で「telford と入れて」と案内した道場が日本語の画面で出なかった）
     // 並べ方（2026-12-20 清水さん「S を入れた時点で頭文字 S を上に」）：名前の頭が一致 → 語の頭が一致 → 途中に含む。同じ順位は道場の多い順
     const rank = (...names) => Math.min(...names.map(n => { const f = fold(n); return f.startsWith(q) ? 0 : f.split(/[\s\-'’(（・,]+/).some(w => w.startsWith(q)) ? 1 : (q.length >= 3 && f.includes(q)) ? 2 : 9; })); // 1〜2文字では頭の一致だけ（途中の一致は多すぎるため）
-    const Lr = LISTED.map(x => [x, rank(x.name, x.place, x.c)]).filter(a => a[1] < 9).sort((a, b) => a[1] - b[1]);
-    const Cr = FIND.map(f => [f, rank(f.c, countryLabel(f.c))]).filter(a => a[1] < 9).sort((a, b) => a[1] - b[1] || b[0].n - a[0].n);
-    const Pr = []; FIND.forEach(f => f.ps.forEach(p => { if (!p[1]) return; const k = rank(p[1], cityLabel(p)); if (k < 9) Pr.push([p, k]); }));
+    const Lr = LISTED.map(x => [x, rank(x.name, x.place, x.c, x.d.name, x.d.nameEn, x.d.place, x.d.placeEn, x.c === 'Japan' ? '日本' : '')]).filter(a => a[1] < 9).sort((a, b) => a[1] - b[1]);
+    const Cr = FIND.map(f => [f, rank(f.c, countryLabel(f.c), f.c === 'Japan' ? '日本' : '')]).filter(a => a[1] < 9).sort((a, b) => a[1] - b[1] || b[0].n - a[0].n);
+    const Pr = []; FIND.forEach(f => f.ps.forEach(p => { if (!p[1]) return; const k = rank(p[1], cityLabel(p), PREF_EN[p[1]]); if (k < 9) Pr.push([p, k]); }));
     Pr.sort((a, b) => a[1] - b[1] || b[0][4] - a[0][4] || a[0][1].localeCompare(b[0][1]));
     const L = Lr.map(a => a[0]), C = Cr.map(a => a[0]), P = Pr.map(a => a[0]);
     const secs = [ // 欄も、いちばん良く一致した欄から並べる（同じなら 掲載の道場 → 国 → 都市）

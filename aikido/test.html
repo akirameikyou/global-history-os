@@ -92,6 +92,19 @@ eq('状態URL：創立前の年の道場（Stockholm 1964 創立を 1950 で）�
 eq('状態URL：創立後の年と道場（1970 の Stockholm）', await shell('?d=REQ-0006&year=1970').then(r => [r.y, r.card]), [1970, 'Stockholm Aikikai']);
 eq('状態URL：年を動かすと URL の year が追いかける', await shell('?lang=en', async (w, U) => U.setY(1920)).then(r => r.q), '?lang=en&year=1920');
 eq('状態URL：カードを閉じると URL の d が消える（年は今年のまま残る）', await shell('?lang=en&d=REQ-0006', async w => w.document.getElementById('dcClose').click()).then(r => [r.q, r.card]), ['?lang=en&year=' + Y, '']);
+// 「探す」は、日本語の画面でも英語の画面でも、両方の言葉の地名・名前で引ける（2026-12-22：日本語の画面で telford が出なかった）。2つの画面は同時に開く
+const missIn = lang => { const miss = []; return shell(lang, async w => {
+  const q = w.document.getElementById('findQ'), list = w.document.getElementById('findList');
+  const look = v => { q.value = v; q.dispatchEvent(new w.Event('input')); return list.textContent; };
+  Object.values(dojoDetails).forEach(d => { [d.name, d.nameEn, (d.place || '').split('（')[0], (d.placeEn || '').split(',')[0]].filter(Boolean).forEach(v => {
+    const t = look(v); if (!t.includes(d.name) && !(d.nameEn && t.includes(d.nameEn))) miss.push(v); }); });
+  if (!/高知県|Kochi/.test(look('kochi'))) miss.push('kochi'); if (!/高知県|Kochi/.test(look('高知'))) miss.push('高知');
+  if (!/日本|Japan/.test(look('japan'))) miss.push('japan'); if (!/日本|Japan/.test(look('日本'))) miss.push('日本');
+  if (/Furinkazan/.test(look('zzzz'))) miss.push('zzzz で出てしまう');
+}).then(() => miss); };
+const [missJa, missEn] = await Promise.all([missIn(''), missIn('?lang=en')]);
+eq('道場を探す：日本語の画面で、掲載の道場が日本語でも英語でも見つかる', missJa, []);
+eq('道場を探す：英語の画面で、掲載の道場が英語でも日本語でも見つかる', missEn, []);
 const stockholmPage = await fetch('dojos/sweden/stockholm/index.html', { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
 eq('都市ページの地球儀へのリンクは、その道場を開いた状態の URL', stockholmPage.includes('href="../../../focusShell.html?lang=en&amp;d=REQ-0006"'), true);
 out.innerHTML += `\n${pass} 件合格、${fail} 件不合格\n`;
