@@ -74,9 +74,13 @@ html[lang="en"] .title-text{letter-spacing:.06em;margin-right:-.06em}
 .enter.japan .arw{color:#fbd0da}
 .enter.japan{border-color:rgba(251,208,218,.36)}
 /* 2026-12-11 道場の掲載についての注記（合気会のお願い）：小さすぎない大きさで入口の下に */
-.find-enter{display:inline-block;margin:14px auto 0;padding:7px 14px;border:1px solid rgba(251,208,218,.4);border-radius:999px;background:rgba(251,208,218,.06);color:#fbd0da;font-size:12px;letter-spacing:.08em;cursor:pointer}
-.find-enter:hover,.find-enter:focus-visible{background:rgba(251,208,218,.14);outline:none}
-.list-link{display:block;margin:8px auto 0;font-size:11px;letter-spacing:.06em;color:rgba(251,208,218,.8);text-underline-offset:2px} /* 道場の一覧（静的ページ、検索の受け皿。2026-12-21） */
+/* 道場を探す：「道場と足取り」の横に、薄いピンクで控えめに（清水さんの依頼、2026-12-22） */
+.japan-pair{display:flex;align-items:center;gap:8px}
+.find-enter{padding:8px 13px;border:1px solid rgba(251,208,218,.18);border-radius:999px;background:transparent;color:rgba(251,208,218,.62);font-size:10px;letter-spacing:.1em;line-height:1.2;cursor:pointer;white-space:nowrap;transition:background .25s ease,border-color .25s ease,color .25s ease}
+.find-enter small{display:block;margin-top:3px;font-size:8.5px;letter-spacing:.08em;color:rgba(251,208,218,.42)}
+.find-enter:hover,.find-enter:focus-visible{background:rgba(251,208,218,.06);border-color:rgba(251,208,218,.32);color:rgba(251,208,218,.85);outline:none}
+.list-link{display:block;margin:12px auto 0;font-size:11px;letter-spacing:.06em;color:rgba(251,208,218,.5);text-decoration-color:rgba(251,208,218,.25);text-underline-offset:3px}
+.list-link:hover,.list-link:focus-visible{color:rgba(251,208,218,.8);text-decoration-color:rgba(251,208,218,.5)} /* 道場の一覧（静的ページ、検索の受け皿。2026-12-21） */
 .dojo-note{margin:12px auto 0;max-width:640px;font-size:9.5px;line-height:1.7;letter-spacing:.08em;color:rgba(237,243,246,.5)}
 .dojo-note a{color:rgba(237,243,246,.78);text-decoration:underline;text-underline-offset:2px}
 .dojo-note i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#fbd0da;margin-right:6px;vertical-align:1px}
@@ -137,6 +141,10 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
   .lead br{display:none}
   .enter-wrap{margin-top:22px;gap:8px}
   .enter{font-size:9px;padding:11px 16px 11px 19px;width:min(280px,84vw)}
+  .japan-pair{width:min(280px,84vw);gap:6px}
+  .japan-pair .enter.japan{flex:1;width:auto;min-width:0;padding-left:10px;padding-right:8px}
+  .japan-pair .enter.japan small{letter-spacing:.02em}
+  .find-enter{padding:8px 10px;font-size:9px}.find-enter small{font-size:7.5px}
   .dojo-note{font-size:8.5px;max-width:330px;margin-top:10px}
   .guide{width:min(94vw,365px);margin-top:18px;grid-template-columns:repeat(2,1fr)}
   .guide button{min-height:62px;padding:9px 8px 10px}
@@ -183,9 +191,11 @@ dialog::backdrop{background:rgba(0,4,8,.72);backdrop-filter:blur(4px)}
     <div class="enter-wrap">
       <button class="enter primary" id="enterBtn" type="button"><span data-k="enter">歴史をたどる</span><span class="arw">→</span><small data-k="enterSub">年代バーで、生涯と海外への広がりを</small></button>
       <button class="enter now" id="nowEnter" type="button"><span data-k="now">いまの行事</span><span class="arw">●</span><small data-k="nowSub">NOW：合気会の行事予定から</small></button>
-      <button class="enter japan" id="japanEnter" type="button"><span data-k="japan">道場と足取り</span><span class="arw">●</span><small data-k="japanSub">日本地図で：合気会の道場と開祖の歩み</small></button>
+      <div class="japan-pair">
+        <button class="enter japan" id="japanEnter" type="button"><span data-k="japan">道場と足取り</span><span class="arw">●</span><small data-k="japanSub">日本地図で：合気会の道場と開祖の歩み</small></button>
+        <button class="find-enter" id="findEnter" type="button"><span data-k="findEnter">道場を探す →</span><small data-k="findSub">国・都市・名前</small></button>
+      </div>
     </div>
-    <button class="find-enter" id="findEnter" type="button" data-k="findEnter">道場を探す（国・都市・名前）→</button>
     <a class="list-link" href="dojos/" hreflang="en" data-k="dojoList">掲載の道場の一覧（英語）</a>
     <p class="dojo-note"><i></i><span data-k="dojoNote">道場の印は合気会の公開情報から作成した場所です。道場の内容は、掲載のご希望をいただいた道場のみ掲載しています。</span><br><span data-k="dojoContact">道場の掲載のご希望・訂正・削除のお問い合わせ：</span><a href="mailto:aikido.focus@gmail.com">aikido.focus@gmail.com</a></p>
 
@@ -261,7 +271,8 @@ const EN = {
   dokaNote: '— a poem (dōka) by the Founder (Aiki Shinzui, p. 189)',
   lead: 'Born in Tanabe, Kii, he lived on the plains of Hokkaido, in Ayabe, Tokyo and Iwama. From his path Aikido was born, and it crossed the seas to spread around the world. Today, practice continues in dojos everywhere.',
   enter: 'Follow the history', enterSub: 'his life and Aikido spreading abroad, on a timeline', now: 'Current events', nowSub: 'NOW: from the Aikikai event schedule', japan: 'Dojos and his path', japanSub: 'on a map of Japan: Aikikai dojos and the Founder\'s journey',
-  findEnter: 'Find a dojo (country, city, name) →',
+  findEnter: 'Find a dojo →',
+  findSub: 'country, city, name',
   dojoList: 'List of dojos by country and city',
   dojoNote: 'Dojo marks show locations compiled from Aikikai public information. Dojo details are listed only for dojos that asked to be listed.',
   dojoContact: 'To request a listing, a correction or removal for your dojo: ',
