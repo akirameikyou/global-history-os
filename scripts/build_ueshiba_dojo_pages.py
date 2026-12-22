@@ -166,10 +166,10 @@ def main():
         for f in sorted(OUT.rglob('*'), reverse=True):
             f.unlink() if f.is_file() else f.rmdir()
     written, urls = [], [BASE, BASE + '?lang=en', BASE + 'dojos/']
-    globe = '../../../focusShell.html?lang=en&dojo=1'
 
     for (country, city), items in sorted(groups.items()):
         rel = f'{slug(country)}/{slug(city)}/'
+        globe = f'../../../focusShell.html?lang=en&amp;d={items[0][0]}'  # 状態URL：その道場のカードを開いた地球儀（2026-12-22）
         url = BASE + 'dojos/' + rel
         names = ', '.join(d.get('nameEn') or d['name'] for _, d in items)
         title = f'Aikido in {city}, {country} — {names} | Aikido Focus'

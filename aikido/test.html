@@ -64,6 +64,34 @@ const listHtml = await fetch('dojos/index.html', { cache: 'no-store' }).then(r =
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 eq('道場の一覧ページに、掲載の道場がすべて載っている（印のデータを作り直したら、ページも作り直す）', Object.values(dojoDetails).map(d => d.nameEn || d.name).filter(n => !listHtml.includes(esc(n))), []);
 eq('道場の一覧ページにメールアドレスは、サイトの連絡先しかない', (listHtml.replace('aikido.focus&#64;gmail.com', '').match(/[\w.+-]+(@|&#64;)[\w-]+\.[\w.]+/g) || []), []);
+
+// 状態URL（2026-12-22）：?year= と ?d=REQ-xxxx。地球儀を枠の中で開いて確かめる（1件ずつ、終わったら消す）
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function shell(q, act) {
+  const f = document.createElement('iframe'); f.style.cssText = 'width:1000px;height:700px;border:0;position:absolute;left:-2000px'; f.src = 'focusShell.html' + q; document.body.appendChild(f);
+  for (let i = 0; i < 100 && !(f.contentWindow && f.contentWindow.__ueshiba); i++) await sleep(100);
+  await sleep(1800); const w = f.contentWindow, U = w.__ueshiba;
+  if (act) { await act(w, U); await sleep(500); }
+  const c = w.document.getElementById('detailCard');
+  const r = { y: U.State.y, sel: U.State.sel, card: !c.hidden && c.classList.contains('k-dojo') ? w.document.getElementById('dcTitle').textContent : '', dojo: U.Dojo.show, q: w.location.search };
+  f.remove(); return r;
+}
+const UNLISTED = 'SE-0083'; // 名簿の ID（印のデータには了承の無い道場の ID は入っていない）
+const INIT = { y: 1883, sel: null, card: '', dojo: false };
+const base = r => ({ y: r.y, sel: r.sel, card: r.card, dojo: r.dojo });
+eq('状態URL：パラメータなしは今の初期画面のまま（URL も変えない）', await shell('').then(r => [base(r), r.q]), [INIT, '']);
+eq('状態URL：?d=REQ-0006 で Stockholm Aikikai のカードが開き、今年で、URL に d が残る', await shell('?lang=en&d=REQ-0006').then(r => [r.card, r.y, r.dojo, new URLSearchParams(r.q).get('d'), new URLSearchParams(r.q).get('lang')]), ['Stockholm Aikikai', Y, true, 'REQ-0006', 'en']);
+eq('状態URL：無い ID（REQ-9999）は初期画面', await shell('?d=REQ-9999').then(base), INIT);
+eq('状態URL：了承の無い道場の ID（名簿の形 ' + UNLISTED + '）は初期画面で何も出さない。印のデータにもその ID は無い', [await shell('?d=' + encodeURIComponent(UNLISTED)).then(base), JSON.stringify([dojoMarksJP, dojoMarksWorld]).includes(UNLISTED)], [INIT, false]);
+eq('状態URL：REQ の形でも名簿の形でもない値は初期画面', await shell('?d=%3Cscript%3E').then(base), INIT);
+eq('状態URL：?year= の範囲外（1800・2999・文字）は初期画面', [await shell('?year=1800').then(base), await shell('?year=2999').then(base), await shell('?year=abc').then(base)], [INIT, INIT, INIT]);
+eq('状態URL：?year=1911 でその年', await shell('?year=1911').then(r => [r.y, r.card, new URLSearchParams(r.q).get('year')]), [1911, '', '1911']);
+eq('状態URL：創立前の年の道場（Stockholm 1964 創立を 1950 で）は初期画面', await shell('?d=REQ-0006&year=1950').then(base), INIT);
+eq('状態URL：創立後の年と道場（1970 の Stockholm）', await shell('?d=REQ-0006&year=1970').then(r => [r.y, r.card]), [1970, 'Stockholm Aikikai']);
+eq('状態URL：年を動かすと URL の year が追いかける', await shell('?lang=en', async (w, U) => U.setY(1920)).then(r => r.q), '?lang=en&year=1920');
+eq('状態URL：カードを閉じると URL の d が消える（年は今年のまま残る）', await shell('?lang=en&d=REQ-0006', async w => w.document.getElementById('dcClose').click()).then(r => [r.q, r.card]), ['?lang=en&year=' + Y, '']);
+const stockholmPage = await fetch('dojos/sweden/stockholm/index.html', { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
+eq('都市ページの地球儀へのリンクは、その道場を開いた状態の URL', stockholmPage.includes('href="../../../focusShell.html?lang=en&amp;d=REQ-0006"'), true);
 out.innerHTML += `\n${pass} 件合格、${fail} 件不合格\n`;
 document.title = fail ? `NG ${fail}` : `OK ${pass}`;
 </script>

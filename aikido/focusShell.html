@@ -1709,6 +1709,50 @@ if (Dojo.show && DQS.get('now') !== '1' && !dojoNowish()) setY(NOW_YEAR); // ?do
 if (EVENTS_OFF) { nowBtn.hidden = true; nowBtn.style.display = 'none'; }
 if (!EVENTS_OFF && new URLSearchParams(location.search).get('now') === '1') setNow(true); // 表紙の「いまの行事」から開いたとき
 if (DQS.get('find') === '1') openFind(true); // 表紙の「道場を探す」から開いたとき
-window.__ueshiba = { State, world, Dojo, FIND, LISTED, get jmap() { return jmap; } }; // 確かめ用
+
+// ---------- 状態URL（2026-12-22 maru さんの依頼・清水さん承認）----------
+// ?year=YYYY でその年、?d=REQ-xxxx でその道場のカードを開いた状態で開く（?lang= と組み合わせられる）。
+// 道場の ID はサイト側の REQ 番号だけ（名簿の ID は使わない：付け直されることがあり、了承の無い道場の存在が URL から分かるため）。
+// 既存の ?dojo=1（道場の印を出す）は意味を変えない。不正な値・了承の無い道場・創立前の年のときは、何もしない（初期画面のまま）。
+// 画面を操作したら URL が追いかける（history.replaceState。履歴は積まない）。年は最初の年（1883）なら書かない。
+const START_Y = 1883;
+const URLS = (() => {
+  const ys = DQS.get('year'), ds = DQS.get('d');
+  if (ys == null && ds == null) return null;
+  const y = ys == null ? null : (/^\d{4}$/.test(ys) && +ys >= RANGE.min && +ys <= NOW_YEAR ? +ys : NaN);
+  const id = ds == null ? null : (/^REQ-\d{4}$/.test(ds) && DOJO_BY_ID.has(ds) ? ds : '');
+  if (Number.isNaN(y) || id === '') return null; // どちらかが不正なら、どちらも使わない
+  if (id) { const d = DOJO_DETAILS[id], at = y ?? NOW_YEAR; if (d.founded != null ? d.founded > at : at < NOW_YEAR) return null; } // 創立前（創立年の分からない道場は今年だけ）
+  return { y, id };
+})();
+let urlReady = false, urlTimer = 0;
+function stateQuery() { // いまの状態を URL のパラメータに（ほかのパラメータ lang・dojo などは残す）
+  const u = new URL(location.href), p = u.searchParams;
+  const k = State.sel || '', id = k.startsWith('dojo:') && !detailCard.hidden && detailCard.classList.contains('k-dojo') ? k.slice(5) : '';
+  if (/^REQ-\d{4}$/.test(id) && DOJO_BY_ID.has(id)) p.set('d', id); else p.delete('d');
+  const y = State.now ? null : State.y;
+  if (y == null || (p.has('d') ? y === NOW_YEAR : y === START_Y)) p.delete('year'); else p.set('year', String(y));
+  return u;
+}
+function syncUrl() {
+  if (!urlReady) return; clearTimeout(urlTimer);
+  urlTimer = setTimeout(() => { // 再生中は年が続けて変わるので、まとめて書く
+    const u = stateQuery(), s = u.pathname + u.search + u.hash;
+    if (s !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', s);
+    const lb = document.getElementById('langBtn'), lu = new URL(location.href); // 言語ボタンも、いまの状態のまま切り替える
+    if (isEn) lu.searchParams.delete('lang'); else lu.searchParams.set('lang', 'en'); lb.href = lu.pathname + lu.search;
+  }, 250);
+}
+on(syncUrl);
+document.getElementById('dcClose').addEventListener('click', syncUrl);
+if (URLS && URLS.id) { // その道場へ寄ってカードを開く（「道場を探す」で選んだ時と同じ動き）
+  const id = URLS.id; pickListed(id);
+  if (URLS.y != null && URLS.y !== NOW_YEAR) setY(URLS.y);
+  setTimeout(() => { urlReady = true; syncUrl(); }, 900);
+} else {
+  if (URLS && URLS.y != null) setY(URLS.y);
+  urlReady = true;
+}
+window.__ueshiba = { State, world, Dojo, FIND, LISTED, setY, get jmap() { return jmap; } }; // 確かめ用
 </script>
 </body></html>
