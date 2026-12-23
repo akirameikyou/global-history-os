@@ -75,6 +75,7 @@ export const UI = {
   museumLink: { ja: '田辺市「植芝盛平記念館について」 ↗', en: 'Tanabe City: about the museum (Japanese) ↗' },
   museumSrc: { ja: '出典：田辺市の公式ページ（2026年2月27日更新）。最新の開館日は田辺市のページで。開館の年と印の位置（武道館の北側）は、田辺市教育委員会スポーツ振興課に確かめました（2026年12月）。', en: 'Source: Tanabe City official page (updated 27 February 2026). Check the city page for current opening days. The opening year and the position of the mark (north side of the Budokan) were confirmed by the Tanabe City Board of Education, Sports Promotion Division (December 2026).' },
   kvAddr: { ja: '稽古場所', en: 'Practice place' },
+  dojoTimetable: { ja: '時間割 ↗', en: 'Timetable ↗' },
   dojoSite: { ja: '公式サイト ↗', en: 'Official website ↗' },
   dojoSrc: { ja: '出典', en: 'Source' },
   kvFounded: { ja: '創立', en: 'Founded' },

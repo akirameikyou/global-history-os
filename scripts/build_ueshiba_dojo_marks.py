@@ -18,7 +18,7 @@
   公開してよい内容だけを書く（メールは書かない）。replaces_id に名簿の id があれば、名簿のその行の代わりに使う
   （場所が変わった道場の古い印を残さないため）。scope は jp か world。
   列：id,replaces_id,scope,name,name_en,place,place_en,place_url,address,schedule,schedule_en,url,lat,lng,
-      founded_year,founded_month,founded_year_source,source
+      founded_year,founded_month,founded_year_source,source,schedule_url（道場の時間割へのリンク。道場が載せてよいと言ったものだけ）
 
 「道場を探す」の場所（2026-12-20 清水さん）：dojoPlaces＝[国, 都市, lat, lng, 道場の数, 広がり（度）]。
   印のある道場を国・都市でまとめたもの。道場名は入れない（掲載の了承が無い道場の名前は出さない約束）。
@@ -84,7 +84,7 @@ def is_detail(r):
 
 
 EXTRA = (('name_en', 'nameEn'), ('place', 'place'), ('place_en', 'placeEn'), ('place_url', 'placeUrl'),
-         ('schedule', 'schedule'), ('schedule_en', 'scheduleEn'))
+         ('schedule', 'schedule'), ('schedule_en', 'scheduleEn'), ('schedule_url', 'scheduleUrl'))
 
 
 def merge_requests(jp_rows, w_rows, reqs):

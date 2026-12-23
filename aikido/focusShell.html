@@ -709,8 +709,8 @@ import { aikidoPersonFocus as PERSON0, aikidoChronology as CHRONO0, aikidoGlossa
 import { ueshibaPlaces as PLACES0, ueshibaStays as STAYS } from '../data/ueshiba_places.js?v=20261211d';
 import { ueshibaWorld as WORLD0 } from '../data/ueshiba_world.js?v=20261115g';
 import { aikidoDojos as NETWORK0, aikidoDojoFoundings as FOUND0, aikidoFirstContacts as FIRST0 } from '../data/ueshiba_spread.js?v=20261115g';
-import { UI } from '../data/ueshiba_i18n.js?v=20261220c';
-import { dojoMarksJP, dojoMarksWorld, dojoDetails, dojoPlaces } from '../data/ueshiba_dojo_marks.js?v=20261223d'; // 道場の印（scripts/build_ueshiba_dojo_marks.py で生成）
+import { UI } from '../data/ueshiba_i18n.js?v=20261223a';
+import { dojoMarksJP, dojoMarksWorld, dojoDetails, dojoPlaces } from '../data/ueshiba_dojo_marks.js?v=20261223e'; // 道場の印（scripts/build_ueshiba_dojo_marks.py で生成）
 import { EN } from '../data/ueshiba_en.js?v=20261211d';
 
 // ---------- 言語（?lang=en で英語。無ければ日本語）----------
@@ -1573,7 +1573,7 @@ function openDojo(id, src) {
   const open = m[2].filter(dojoOpen);
   const html = open.map(x => { const d = DOJO_DETAILS[x], u = safeUrl(d.url);
     return '<div class="dojo-item">' + (open.length > 1 ? '<div class="dc-sec">' + esc(d.name) + '</div>' : '') + foundedHtml(d) +
-      (d.schedule ? '<div class="kv"><div class="k">' + T('kvSchedule') + '</div><div class="v">' + esc(isEn && d.scheduleEn ? d.scheduleEn : d.schedule).replace(/\n/g, '<br>') + '</div></div>' : '') +
+      ((d.schedule || safeUrl(d.scheduleUrl)) ? '<div class="kv"><div class="k">' + T('kvSchedule') + '</div><div class="v">' + [esc((isEn && d.scheduleEn ? d.scheduleEn : d.schedule) || '').replace(/\n/g, '<br>'), safeUrl(d.scheduleUrl) ? '<a href="' + esc(d.scheduleUrl) + '" target="_blank" rel="noopener">' + T('dojoTimetable') + '</a>' : ''].filter(Boolean).join('<br>') + '</div></div>' : '') +
       ((d.place || d.address) ? '<div class="kv"><div class="k">' + T('kvAddr') + '</div><div class="v">' + placeHtml(d) + '</div></div>' : '') +
       (u ? '<div class="ev-links"><a class="main" href="' + esc(u) + '" target="_blank" rel="noopener">' + T('dojoSite') + '</a></div>' : '') +
       (d.source ? '<p class="dc-para" style="font-size:11px;color:var(--sub)">' + T('dojoSrc') + (isEn ? ': ' : '：') + esc(d.source) + '</p>' : '') + '</div>'; }).join('');
