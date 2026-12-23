@@ -38,6 +38,7 @@ from datetime import date
 DETAIL_OK = ('detail', '許可')
 ROUND = 5  # 小数5桁 ≒ 1m。元の座標より細かくはしない
 FOUNDED_MIN = 1920  # 合氣道の道場として考えられる最も早い年（皇武館は1931年）。これより前は読み違いとみなす
+FOUNDED_OK = {'REQ-0017': 1918}  # 例外：The Budokwai は柔道などの会として1918年に創立（道場に示して了承をもらった年、2026-12-23 清水さん）
 
 
 def num(s):
@@ -73,7 +74,7 @@ def founded(r, warn):
     except ValueError:
         warn.append(f"{r.get('id')}: 創立年が数字でない（{s}）→ 年なしで扱う")
         return None
-    if not (FOUNDED_MIN <= y <= date.today().year):
+    if FOUNDED_OK.get(r.get('id')) != y and not (FOUNDED_MIN <= y <= date.today().year):
         warn.append(f"{r.get('id')}: 創立年が範囲外（{y}）→ 年なしで扱う")
         return None
     return y
