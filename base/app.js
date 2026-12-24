@@ -435,7 +435,7 @@ function setYear(y) {
 }
 function all() {
   const p = P(), t = walk && !walk.trip ? W.nameOf(walk.id ? 't:' + walk.id : '') || _('二つを結ぶ道', 'A path between two') : p ? p.ja : 'History OS';
-  $('#tName').textContent = t; $('#tName').classList.toggle('long', t.length > (EN ? 15 : 7)); $('#tSub').textContent = walk && !walk.trip ? 'HISTORY OS ・ WALK' : p ? (EN ? 'PERSON GLOBE' : [...p.en].join('').toUpperCase().slice(0, 28) + ' ｜ 人物地球') : _('人物地球', 'PERSON GLOBE');
+  $('#tName').textContent = t; $('#tName').classList.toggle('long', t.length > (EN ? 15 : 7)); $('#tSub').textContent = walk && !walk.trip ? 'HISTORY OS ・ WALK' : p && !EN ? [...p.en].join('').toUpperCase().slice(0, 28) : ''; $('#tSub').hidden = !$('#tSub').textContent;
   document.title = `${p || walk ? t + ' — ' : ''}${_('人物地球', 'Person Globe')} — History OS`;
   document.body.classList.toggle('rows', S.rows); measure(); $('#rowsBtn').textContent = S.rows ? '帯を閉じる ▼' : '帯で並べる ▲'; $('#rowsBtn').setAttribute('aria-expanded', S.rows); $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
   const opt = S.mode === 'people' ? [['', 'すべての人'], ['日本', _('日本の人', 'People of Japan')], ['日本の外', _('日本の外の人', 'People outside Japan')], ...domains.map(d => [d, d])] : [['', 'すべての主題'], ...Object.entries(THEMES)]; if (!opt.some(o => o[0] === S.pick)) S.pick = ''; $('#pick').innerHTML = opt.map(([a, b]) => `<option value="${a}" ${a === S.pick ? 'selected' : ''}>${b}</option>`).join('');
