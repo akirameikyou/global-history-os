@@ -266,7 +266,7 @@
 
 <script type="module">
 import Globe from 'https://esm.sh/globe.gl@2.46.2?deps=three-globe@2.45.2'; // 他の Focus と同じ固定版
-import { soccerEvents } from '../data/soccer_events.js?v=20261224a';
+import { soccerEvents } from '../data/soccer_events.js?v=20261224b';
 import { soccerCups as CUPS } from '../data/soccer_cups.js?v=20261224a';
 import { soccerAssociations as ASSOC } from '../data/soccer_associations.js?v=20261224a';
 import { soccerMatches as MATCHES, soccerWeekSources as WEEKSRC } from '../data/soccer_week.js?v=20261224a';
@@ -281,7 +281,7 @@ const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'Au
 const cupDate = c => { const [m, d] = c.date.split('/'); return tr(`${c.year}年${m}月${d}日`, `${d} ${MON[m - 1]} ${c.year}`); };
 const srcTitle = s => isEn ? s.replace(/^Wikipedia（英語版）「(.+)」$/, 'Wikipedia: “$1”').replace(/^日本サッカー協会「沿革・歴史」$/, 'Japan Football Association, “History” (in Japanese)') : s;
 if (isEn) {
-  const E = await import('../data/soccer_en.js?v=20261224a'), nm = s => E.names[s] || s;
+  const E = await import('../data/soccer_en.js?v=20261224b'), nm = s => E.names[s] || s;
   CHAPTERS.forEach((c, i) => { [c.name, c.sub, c.tickLabel] = E.chapters[i]; });
   LENSES.forEach(l => { [l.name, l.sub] = E.lenses[l.id]; });
   soccerEvents.forEach(e => { const x = E.events[e.id]; [e.title_ja, e.when.label, e.place.name_ja, e.fact_ja, e.unknown_ja] = x; });
