@@ -6,6 +6,9 @@
 <title>History OS｜サッカー SOCCER Focus</title>
 <meta name="description" content="「手を使わない」という一つの約束が、なぜ地球をひとめぐりしたのか。211の協会が灯っていく地球、規則、ワールドカップ、女子、影。サッカーの歴史を地球と年代バーでたどる History OS のサッカー Focus（個人制作）。" />
 <link rel="canonical" href="https://historyos.org/soccer/" />
+<link rel="alternate" hreflang="ja" href="https://historyos.org/soccer/" />
+<link rel="alternate" hreflang="en" href="https://historyos.org/soccer/?lang=en" />
+<link rel="alternate" hreflang="x-default" href="https://historyos.org/soccer/" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://historyos.org/soccer/" />
 <meta property="og:image" content="https://historyos.org/soccer/og-cover.jpg" />
@@ -57,6 +60,8 @@ button{font:inherit}
 .brand{font-size:10px;line-height:1.65;letter-spacing:.21em;color:rgba(238,243,248,.55)}
 .brand strong{display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,.9);letter-spacing:.29em}
 .edition{font-size:9px;letter-spacing:.17em;color:rgba(238,243,248,.34);padding-top:2px}
+.lang{display:inline-block;margin-left:14px;font-size:10px;letter-spacing:.14em;color:rgba(238,243,248,.75);text-decoration:none;border:1px solid rgba(238,243,248,.24);border-radius:5px;padding:4px 10px;background:rgba(4,12,9,.4)}
+.lang:hover{border-color:rgba(53,212,97,.55);color:#fff}
 .hero{
   position:absolute;z-index:4;left:50%;top:0;bottom:0;transform:translateX(-50%);
   width:min(90vw,900px);text-align:center;
@@ -71,6 +76,9 @@ button{font:inherit}
 .kicker{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:max(11px,calc(var(--T) * .2));letter-spacing:.14em;margin-right:-.14em;color:rgba(238,243,248,.68);margin-bottom:calc(var(--T) * .236);text-shadow:0 1px 10px rgba(0,0,0,.85)}
 h1{font-family:var(--serif);font-size:var(--T);font-weight:500;line-height:1;margin:0;text-shadow:0 2px 30px rgba(0,0,0,.7)}
 .title-text{display:inline-block;letter-spacing:.1em;margin-right:-.1em;font-feature-settings:"palt"} /* 最後の字の字間を打ち消して、目で見た中心を画面の中心に */
+html[lang="en"] .title-text{letter-spacing:.04em;margin-right:-.04em}
+html[lang="en"] .thesis-text,html[lang="en"] .lead{letter-spacing:.02em}
+html[lang="en"] .thesis-text{margin-right:0}
 .life{font-family:Georgia,"Times New Roman",var(--serif);font-size:calc(var(--T) * .236);letter-spacing:.2em;margin:calc(var(--T) * .18) 0 calc(var(--T) * .382) .2em;color:rgba(182,242,200,.9);text-shadow:0 2px 16px rgba(0,0,0,.8)}
 .motto{margin-top:20px;font-family:var(--serif);font-weight:600;font-size:clamp(11px,1.05vw,14px);letter-spacing:.36em;color:rgba(238,243,248,.82);text-shadow:0 2px 14px rgba(0,0,0,.9)}
 .thesis{font-family:var(--serif);font-weight:500;font-size:calc(var(--T) * .3);line-height:1.6;margin:0 0 calc(var(--T) * .236);text-shadow:0 2px 20px rgba(0,0,0,.85);font-feature-settings:"palt"}
@@ -175,6 +183,7 @@ dialog::backdrop{background:rgba(2,4,8,.72);backdrop-filter:blur(4px)}
   .guide button:nth-child(2){border-right:0}
   .guide button:nth-child(-n+2){border-bottom:1px solid rgba(238,243,248,.09)}
   .g-num{font-size:7px}.g-title{font-size:8px;letter-spacing:.10em}.g-copy{font-size:7.5px;line-height:1.4}
+  .lang{margin-left:8px;font-size:9px;padding:4px 8px}
   .foot{left:18px;right:18px;font-size:7px}.foot>span:last-child{display:none}
   .photo-badge{right:18px;bottom:36px;font-size:8px}
   .step{grid-template-columns:70px 1fr}
@@ -197,51 +206,51 @@ dialog::backdrop{background:rgba(2,4,8,.72);backdrop-filter:blur(4px)}
 
   <header class="header">
     <div class="brand"><strong>HISTORY OS</strong>SOCCER FOCUS</div>
-    <div class="edition">FIRST EDITION 2026</div>
+    <div class="edition">FIRST EDITION 2026<a class="lang" id="langLink" href="?lang=en" hreflang="en">EN</a></div>
   </header>
 
   <main class="hero">
     <div class="kicker">1863 – 2026</div>
-    <h1><span class="title-text">サッカー</span></h1>
-    <div class="life">Soccer Focus</div>
+    <h1><span class="title-text" data-en="Soccer">サッカー</span></h1>
+    <div class="life" data-en="The Story of One Agreement">Soccer Focus</div>
 
-    <p class="thesis"><span class="thesis-text">「手を使わない」という一つの約束が、<br>なぜ地球をひとめぐりしたのか。</span></p>
+    <p class="thesis"><span class="thesis-text" data-k="thesis">「手を使わない」という一つの約束が、<br>なぜ地球をひとめぐりしたのか。</span></p>
 
-    <p class="lead">1863年、ロンドンの酒場で決まった約束は、船と鉄道と学校に乗って海を渡った。<br>
+    <p class="lead" data-k="lead">1863年、ロンドンの酒場で決まった約束は、船と鉄道と学校に乗って海を渡った。<br>
       年を進めると、いま FIFA に加わる211の協会が、生まれた年にひとつずつ灯っていく。<br>
-      誰が運び、誰が加わり、誰が締め出されたのか。</p>
+      球を運んだ人、受け取った人、そして、蹴ることを止められた人たちがいた。</p>
 
     <div class="enter-wrap">
-      <button class="enter primary" id="enterBtn" type="button">ENTER HISTORY OS<span class="arw">→</span><small>1863年、ひとつの灯りから</small></button>
-      <button class="enter" id="playEnter" type="button">ひとめぐりを見る<span class="arw">▶</span><small>163年を、約30秒で</small></button>
+      <button class="enter primary" id="enterBtn" type="button">ENTER HISTORY OS<span class="arw">→</span><small data-en="1863, from a single light">1863年、ひとつの灯りから</small></button>
+      <button class="enter" id="playEnter" type="button"><span data-en="GO ROUND THE GLOBE">ひとめぐりを見る</span><span class="arw">▶</span><small data-en="163 years in about 30 seconds">163年を、約30秒で</small></button>
     </div>
 
     <div class="guide" aria-label="入口ガイド">
-      <button data-dialog="intro" type="button"><span class="g-num">01 / INTRO</span><span class="g-title">この世界について</span><span class="g-copy">ひとつの約束と、211の灯り。</span></button>
-      <button data-dialog="view" type="button"><span class="g-num">02 / HOW TO VIEW</span><span class="g-title">見方</span><span class="g-copy">灯り・光源・決勝の地の旅・12月の8日間。</span></button>
-      <button data-dialog="method" type="button"><span class="g-num">03 / METHOD</span><span class="g-title">確かさと、できないこと</span><span class="g-copy">確定・幅・語りを分け、限りも書く。</span></button>
-      <button data-dialog="sources" type="button"><span class="g-num">04 / SOURCES</span><span class="g-title">出典と作り手</span><span class="g-copy">確かめた資料と、二つの AI の分担。</span></button>
+      <button data-dialog="intro" type="button"><span class="g-num">01 / INTRO</span><span class="g-title" data-en="About this world">この世界について</span><span class="g-copy" data-en="One agreement and 211 lights.">ひとつの約束と、211の灯り。</span></button>
+      <button data-dialog="view" type="button"><span class="g-num">02 / HOW TO VIEW</span><span class="g-title" data-en="How to view">見方</span><span class="g-copy" data-en="Lights, histories, the journey of finals, 8 days in December.">灯り・光源・決勝の地の旅・12月の8日間。</span></button>
+      <button data-dialog="method" type="button"><span class="g-num">03 / METHOD</span><span class="g-title" data-en="How sure, and what is missing">確かさと、できないこと</span><span class="g-copy" data-en="Confirmed, uncertain, as told, and the limits.">確定・幅・語りを分け、限りも書く。</span></button>
+      <button data-dialog="sources" type="button"><span class="g-num">04 / SOURCES</span><span class="g-title" data-en="Sources and makers">出典と作り手</span><span class="g-copy" data-en="What we checked, and how two AIs shared the work.">確かめた資料と、二つの AI の分担。</span></button>
     </div>
     <div class="motto">RULE · CARRY · CUP · WOMEN · SHADOW</div>
   </main>
 
-  <footer class="foot"><span>背景：この Focus の地球（211の協会の灯りと、男子の決勝の地をつなぐ線）／ 地球の画像：NASA Blue Marble</span><span>HISTORY OS / THEME FOCUS</span></footer>
+  <footer class="foot"><span data-en="Background: the globe of this Focus (lights of 211 associations, and lines joining the sites of the men’s finals) / Globe image: NASA Blue Marble">背景：この Focus の地球（211の協会の灯りと、男子の決勝の地をつなぐ線）／ 地球の画像：NASA Blue Marble</span><span>HISTORY OS / THEME FOCUS</span></footer>
 
   <iframe id="osFrame" class="os-frame" title="History OS / Soccer Focus" allow="fullscreen"></iframe>
-  <div class="os-loading" id="osLoading">地球を準備しています…</div>
-  <button class="os-back" id="backBtn" type="button" aria-label="表紙へ戻る">← 表紙へ</button>
+  <div class="os-loading" id="osLoading" data-en="Preparing the globe…">地球を準備しています…</div>
+  <button class="os-back" id="backBtn" type="button" aria-label="表紙へ戻る" data-en="← Cover">← 表紙へ</button>
 
-  <dialog id="intro"><div class="dlg">
+  <dialog id="intro"><div class="dlg" data-k="intro">
     <div class="d-kicker">01 / INTRO</div><h2>ひとつの約束と、211の灯り</h2>
     <p>History OS は、歴史を年表だけでなく、時間・場所・同時代の世界を重ねて見るための試みです。サッカー Focus の主役は、選手でもクラブでもなく「約束」です。</p>
     <p>球を蹴る遊びは、世界のあちこちにありました。けれど、いま211の協会が同じ規則で蹴っているのは、1863年のロンドンで、球を持って走ることを認めない人たちがまとめた約束の子孫です。<strong style="font-weight:500;color:#fff">「手を使わない」という一つの約束が、なぜ地球をひとめぐりしたのか。</strong></p>
-    <p>運んだのは、鉄道員、留学生、海軍の教官といった人たちでした。教わった球で、教えた側に勝つ人たちが現れました。その一方で、女性は半世紀のあいだ協会の競技場から締め出され、競技場が人を捕らえる場所になった国もありました。光だけでなく、影もたどります。</p>
+    <p>運んだのは、鉄道員、留学生、海軍の教官といった人たちでした。教わった球で、教えた側に勝つ人たちが現れました。その一方で、イングランドの協会は半世紀のあいだ、女性の試合に競技場を貸すことを禁じました。競技場が人を捕らえる場所になった国もありました。光だけでなく、影もたどります。</p>
     <p>年代バーは7つの章に分かれ、第1章だけ縮尺が違います。<br>
       1 前史 ／ 2 ひとつの規則 ／ 3 船と鉄道 ／ 4 世界の会 ／ 5 国を背負う ／ 6 画面の中の世界 ／ 7 みんなの球。</p>
     <button class="close" type="button">CLOSE</button>
   </div></dialog>
 
-  <dialog id="view"><div class="dlg">
+  <dialog id="view"><div class="dlg" data-k="view">
     <div class="d-kicker">02 / HOW TO VIEW</div><h2>見方</h2>
     <div class="d-sub">二つの入口</div>
     <div class="steps">
@@ -265,7 +274,7 @@ dialog::backdrop{background:rgba(2,4,8,.72);backdrop-filter:blur(4px)}
     <button class="close" type="button">CLOSE</button>
   </div></dialog>
 
-  <dialog id="method"><div class="dlg">
+  <dialog id="method"><div class="dlg" data-k="method">
     <div class="d-kicker">03 / METHOD</div><h2>確かさと、できないこと</h2>
     <p>確かめられたことと、推測と、語り継がれた話を混ぜないことを原則にしています。</p>
     <div class="steps">
@@ -278,7 +287,7 @@ dialog::backdrop{background:rgba(2,4,8,.72);backdrop-filter:blur(4px)}
     <button class="close" type="button">CLOSE</button>
   </div></dialog>
 
-  <dialog id="sources"><div class="dlg">
+  <dialog id="sources"><div class="dlg" data-k="sources">
     <div class="d-kicker">04 / SOURCES</div><h2>出典と作り手</h2>
     <p>出来事ごとの出典は、本体の各カードの下にあります。</p>
     <div class="steps">
@@ -295,17 +304,69 @@ dialog::backdrop{background:rgba(2,4,8,.72);backdrop-filter:blur(4px)}
 <script type="module">
 const app = document.getElementById('app');
 const osFrame = document.getElementById('osFrame');
+/* ── 言語：?lang=en で英語。日本語は HTML にある文をそのまま覚えておき、本体側の切替（soccerCoverLang）からも替えられる ── */
+const step = (b, s) => `<div class="step"><b>${b}</b><span>${s}</span></div>`, btn = s => `<span class="btn-name">${s}</span>`, close = '<button class="close" type="button">CLOSE</button>';
+const EN = {
+  thesis: 'One agreement: no hands.<br>Why did it travel all the way around the globe?',
+  lead: 'An agreement made in a London tavern in 1863 crossed the seas by ship, railway and school. <br>Move through the years, and FIFA’s 211 associations light up one by one, in the order they were founded. <br>Some carried the ball, some took it up, and some were stopped from playing.',
+  intro: `<div class="d-kicker">01 / INTRO</div><h2>One agreement and 211 lights</h2>
+    <p>History OS is an attempt to see history not only as a list of dates but as time, place and the world of the day laid over one another. The main character of the Soccer Focus is neither a player nor a club. It is an agreement.</p>
+    <p>Kicking games were played in many parts of the world. But the rules by which 211 associations play today descend from an agreement reached in London in 1863 by people who would not allow running with the ball in the hands. <strong style="font-weight:500;color:#fff">One agreement: no hands. Why did it travel all the way around the globe?</strong></p>
+    <p>It was carried by railway workers, students abroad and naval instructors. Then came people who beat their teachers at the game they had been taught. Meanwhile, for half a century, the English association banned women’s matches from its clubs’ grounds, and in one country a stadium became a place for holding prisoners. We follow the shadows as well as the lights.</p>
+    <p>The timeline has seven chapters. Only the first uses a different scale.<br>1 Before the rules / 2 One set of rules / 3 Ships and railways / 4 A world body / 5 For the nation / 6 On the screen / 7 Everyone’s ball</p>${close}`,
+  view: `<div class="d-kicker">02 / HOW TO VIEW</div><h2>How to view</h2><div class="d-sub">Two ways in</div><div class="steps">${
+    step('ENTER', `Starts in 1863. Drag along the timeline at the bottom to light the lights up to that year. ${btn('‹')} ${btn('›')} move to the previous or next event.`) +
+    step('Go round', `The years run by themselves from 1863 to today. Look out for <strong>Africa around 1960</strong> and <strong>the former Soviet countries around 1990</strong>. You can also start it inside with ${btn('▶ Go round')}.`)}</div>
+    <div class="d-sub">Parts of the screen (on a computer)</div><div class="steps">${
+    step('Top left', '<strong>Rules, Spread, Contests, Women, Shadow.</strong> Press one and only the events of that history light up, with a line saying what has been left in the dark. Contests and Women also draw lines joining the sites of the finals in order.') +
+    step('Lower left', 'The number of associations founded so far, with the names lit that year.') +
+    step('Right', 'Timeline / World Cups (23 men’s, 9 women’s) / Associations (211) / 8 days in December (a record of matches on 2–9 December 2026).') +
+    step('Cards', 'What we do not know, and the sources, are at the bottom. Drag the top bar to move a card.') +
+    step('Phones', `${btn('List')} at the top right opens the timeline and the other lists.`)}</div>
+    <div class="d-sub">Marks on the globe</div><div class="steps"><div class="step"><b class="mk"><i class="lamp"></i><i class="lamp r"></i></b><span>Lights of associations. Green: founding year confirmed. Yellowish: year uncertain.</span></div>
+      <div class="step"><b class="mk"><i class="dot fill"></i><i class="dot hollow"></i><i class="dot dash"></i></b><span>Events. Filled: confirmed. Ring: uncertain. Dashed: as told. The colour shows which history it belongs to.</span></div>
+      <div class="step"><b class="mk"><i class="sq"></i><i class="sq w"></i></b><span>Sites of World Cup finals. Gold: men. Pink: women.</span></div></div>${close}`,
+  method: `<div class="d-kicker">03 / METHOD</div><h2>How sure, and what is missing</h2><p>Our principle is not to mix what has been confirmed with guesses or with stories handed down.</p><div class="steps">${
+    step('Three levels', '<strong>Confirmed</strong>: the sources support it. <strong>Uncertain</strong>: accounts differ, or it is an estimate. <strong>As told</strong>: testimony or tradition. The Christmas truce of 1914 is certain, for example, but accounts of the “match” played in it differ, so it is marked as told.') +
+    step('The lights', 'A light marks the year an association was founded, not the year soccer was first played there. Only the 211 associations in FIFA today are shown. Associations of countries that no longer exist, or outside FIFA, do not light up.') +
+    step('Founding years', 'For 166 associations two sources give the same year: confirmed. For 45 the years differ or only one source was found: uncertain. The two sources are not necessarily independent of each other.') +
+    step('8 days in December', 'A fixed, dated record of 2–9 December 2026. It holds only matches whose results were checked in news reports, not every match. It is not a live score service.') +
+    step('Club badges', 'A shared design: a circle, the club’s colours and three letters. They are not official crests, and the colours are approximate.')}</div>${close}`,
+  sources: `<div class="d-kicker">04 / SOURCES</div><h2>Sources and makers</h2><p>The sources for each event are at the bottom of its card.</p><div class="steps">${
+    step('Events, World Cups', 'Articles in the English Wikipedia (links fixed to the version we checked) and the Japan Football Association’s history. The texts are our own.') +
+    step('Associations', 'Wikidata and the English Wikipedia, compared with each other.') +
+    step('8 days in December', 'News reports of each day (listed on the cards). Part of the match list comes from football-data.org.<br>Football data provided by the Football-Data.org API') +
+    step('Globe', 'NASA Blue Marble.') +
+    step('Made by', 'Research, prototype, the December match record and club badges: maru (the AI of Muse). Fact-checking, structure and production: α (Claude). The English text is α’s translation of the Japanese.')}</div>
+    <p class="fine">This first edition relies mainly on encyclopedias and has not been reviewed by specialists. FIFA, the associations and the clubs do not endorse or supervise this site.</p>${close}`,
+};
+let LANG = 'ja';
+const NODES = [...document.querySelectorAll('[data-k],[data-en]')].map(el => ({ el, ja: el.innerHTML, en: el.dataset.k ? EN[el.dataset.k] : el.dataset.en }));
+const META = { title: document.title, desc: document.querySelector('meta[name="description"]').content };
+function setLang(l) {
+  LANG = l; const en = l === 'en'; document.documentElement.lang = l;
+  NODES.forEach(n => { n.el.innerHTML = en ? n.en : n.ja; });
+  document.title = en ? 'History OS | Soccer Focus' : META.title;
+  document.querySelector('meta[name="description"]').content = en ? 'One agreement, “no hands”: why did it travel all the way around the globe? 211 associations light up on a globe, with the rules, the World Cups, the women’s game and the shadows. The Soccer Focus of History OS (a personal project).' : META.desc;
+  document.querySelector('link[rel="canonical"]').href = 'https://historyos.org/soccer/' + (en ? '?lang=en' : '');
+  document.querySelector('.cover').setAttribute('aria-label', en ? 'A darkened globe with the lights of 211 associations and golden lines joining the sites of World Cup finals' : '夜のように沈めた地球。211の協会の灯りと、ワールドカップの決勝の地を結ぶ金の線');
+  document.getElementById('backBtn').setAttribute('aria-label', en ? 'Back to the cover' : '表紙へ戻る');
+  document.querySelector('.guide').setAttribute('aria-label', en ? 'Guide' : '入口ガイド');
+  const a = document.getElementById('langLink'); a.textContent = en ? '日本語' : 'EN'; a.hreflang = en ? 'ja' : 'en'; a.href = en ? './' : '?lang=en';
+}
+window.soccerCoverLang = l => { setLang(l); history.replaceState(null, '', l === 'en' ? '?lang=en' : location.pathname); };
+if (new URLSearchParams(location.search).get('lang') === 'en') setLang('en');
 function enter(query) {
   app.classList.add('entered', 'loading');
   osFrame.addEventListener('load', () => setTimeout(() => app.classList.remove('loading'), 900), { once: true });
-  osFrame.src = 'focusShell.html' + (query || '');
+  const q = new URLSearchParams(query || ''); if (LANG === 'en') q.set('lang', 'en');
+  osFrame.src = 'focusShell.html' + (q.size ? '?' + q : '');
 }
 document.getElementById('enterBtn').addEventListener('click', () => enter(''));
 document.getElementById('playEnter').addEventListener('click', () => enter('?play=1'));
 document.getElementById('backBtn').addEventListener('click', () => { app.classList.remove('entered', 'loading'); osFrame.removeAttribute('src'); });
 document.querySelectorAll('[data-dialog]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.dialog).showModal()));
-document.querySelectorAll('.close').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
-document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('.close')) d.close(); }));
 </script>
 </body>
 </html>
