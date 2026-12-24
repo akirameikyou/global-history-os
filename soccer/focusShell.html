@@ -5,7 +5,7 @@
        ・主の問い「手を使わない、という一つの約束が、なぜ地球をひとめぐりしたのか」
        ・中心の見せ方：年を進めると、FIFA 加盟211協会が、創立の年にひとつずつ灯る（協会の創立であって、最初の試合の年ではない）
        ・光源5つ（規則・伝わる・大会・女子・影）。点けたら「何を影に沈めたか」を名前で言う
-       ・確かさ3段：確定（塗り）／幅（輪）／語り（破線）
+       ・確かさ3段：確定（塗り）／幅（輪）／伝承（破線）
        ・12月の8日間：日付のついた固定の記録。ライブではない
      原則：年カーソル ≠ 年代バーの表示幅 ≠ カメラ。カメラは「地点を見る」「ヨーロッパを見る」「ひとめぐり」を押した時だけ動く（ひとめぐりの途中で地球を手で回したら、そこからは動かさない）。 -->
 <html lang="ja"><head>
@@ -259,7 +259,7 @@
   <span><i style="background:#d9c777"></i><b data-en="Association (year uncertain)">協会（年に幅）</b></span>
   <span><i style="background:#eef6f0"></i><b data-en="Event: confirmed">出来事：確定</b></span>
   <span><i style="border:1.5px solid #eef6f0"></i><b data-en="uncertain">幅</b></span>
-  <span><i style="border:1.5px dashed #eef6f0"></i><b data-en="as told">語り</b></span>
+  <span><i style="border:1.5px dashed #eef6f0"></i><b data-en="handed down">伝承</b></span>
   <span><i style="background:#e6b93d;border-radius:1px"></i><b data-en="Site of a final (gold: men, pink: women)">決勝の地（金＝男子・桃＝女子）</b></span>
 </div>
 <div class="attrib" data-en="Globe image: NASA Blue Marble">地球の画像：NASA Blue Marble</div>
@@ -297,7 +297,7 @@ if (isEn) {
 }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LENS = Object.fromEntries(LENSES.map(l => [l.id, l]));
-const CONF_JA = isEn ? { confirmed: 'confirmed', range: 'uncertain', narrative: 'as told' } : { confirmed: '確定', range: '幅', narrative: '語り' };
+const CONF_JA = isEn ? { confirmed: 'confirmed', range: 'uncertain', narrative: 'handed down' } : { confirmed: '確定', range: '幅', narrative: '伝承' };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DAYS = Object.keys(WEEKSRC);
 const S = { lens: null, sel: null, assoc: null, match: null, chapter: null, year: 1863, tab: 'events', cupSex: 'men', day: DAYS[0], playing: false };
@@ -594,7 +594,7 @@ $('playBtn').onclick = () => S.playing ? stop() : play();
 
 const ABOUT_EN = () => { const n = c => ASSOC.filter(a => a.confidence === c).length; return `<p>In 1863, in a London tavern, a group of people agreed not to run with the ball in their hands. That agreement spread by ship, railway and school, and today 211 associations play by the same rules. This Focus follows, on a globe, how the agreement travelled, who took it up, and who was stopped from playing.</p>
      <div class="rs"><h4>Lights</h4><p>The green points are the 211 associations that belong to FIFA today. We compared founding years in Wikidata and the English Wikipedia: ${n('confirmed')} agreed. The other ${n('range')}, where the years differ or only one source was found, are shown as yellowish points (uncertain), and their cards explain why. Associations that no longer exist, or that are not in FIFA, are not included.</p>
-     <h4>How sure we are of events</h4><p>Confirmed: the sources support it. Uncertain: accounts differ, or it is an estimate. As told: testimony or tradition. There are ${soccerEvents.length} events, 23 men’s World Cups and 9 women’s. The main sources are the English Wikipedia (links fixed to the version we checked) and the Japan Football Association’s history. No specialist has reviewed this edition.</p>
+     <h4>How sure we are of events</h4><p>Confirmed: the sources support it. Uncertain: accounts differ, or it is an estimate. Handed down: kept in people’s memories, or passed on by word of mouth. There are ${soccerEvents.length} events, 23 men’s World Cups and 9 women’s. The main sources are the English Wikipedia (links fixed to the version we checked) and the Japan Football Association’s history. No specialist has reviewed this edition.</p>
      <h4>8 days in December</h4><p>A record of matches on 2–9 December 2026, gathered by maru (the AI of Muse). Only matches whose results were checked in news reports are included. It is not every match, and it is not live. Part of the match list comes from football-data.org.<br>Football data provided by the Football-Data.org API</p>
      <h4>Club badges</h4><p>A shared design by maru: a circle, the club’s colours and three letters. They are not official crests, and the colours are approximate.</p>
      <h4>Places</h4><p>Associations are placed at their city or at a point standing for the country or territory; finals at the stadium; December matches at the home club’s ground.</p>
@@ -603,7 +603,7 @@ $('infoBtn').onclick = () => { stop(); clearSel();
   openCard('ABOUT', tr('初版（2026年12月）', 'First edition (December 2026)'), tr('この Focus について', 'About this Focus'), '', isEn ? ABOUT_EN() :
     `<p>1863年、ロンドンの酒場で「球を持って走らない」と決めた人たちがいました。その約束は、船と鉄道と学校に乗って広がり、いまは211の協会が同じ規則で球を蹴ります。約束がどう伝わり、誰が受け取り、誰が蹴ることを止められたのかを、地球の上でたどります。</p>
      <div class="rs"><h4>灯り</h4><p>緑の点は、いま FIFA に加盟する211の協会です。創立年は Wikidata と英語版 Wikipedia を突き合わせ、${ASSOC.filter(a => a.confidence === 'confirmed').length}協会は年が一致しました。残りの${ASSOC.filter(a => a.confidence === 'range').length}協会は、年が割れるか出典が一つだけなので、黄みがかった点（幅）にし、カードに両方の年を書いています。消えた協会や、FIFA に加盟していない協会は入っていません。</p>
-     <h4>出来事の確かさ</h4><p>確定＝出典で確かめられる。幅＝説が割れる・推定。語り＝証言や言い伝え。出来事は${soccerEvents.length}件、ワールドカップは男子23・女子9大会です。出典は英語版 Wikipedia（確かめた版に固定したリンク）と日本サッカー協会の沿革が中心で、専門家の校閲は受けていません。</p>
+     <h4>出来事の確かさ</h4><p>確定＝出典で確かめられる。幅＝説が割れる・推定。伝承＝人の記憶や言い伝えで残ったもの。出来事は${soccerEvents.length}件、ワールドカップは男子23・女子9大会です。出典は英語版 Wikipedia（確かめた版に固定したリンク）と日本サッカー協会の沿革が中心で、専門家の校閲は受けていません。</p>
      <h4>12月の8日間</h4><p>2026年12月2〜9日の試合の記録です。maru（Muse の AI）が集め、報道で結果を確かめた試合だけを載せました。すべての試合ではありません。ライブでもありません。試合の一覧の一部は football-data.org によります。<br>Football data provided by the Football-Data.org API</p>
      <h4>クラブの印</h4><p>maru が作った共通の図案（丸・クラブの色・3文字）です。公式のエンブレムではなく、色は近似です。</p>
      <h4>位置</h4><p>協会は所在地の都市か国・地域の代表点、決勝は競技場、12月の試合はホームクラブの本拠地です。</p>

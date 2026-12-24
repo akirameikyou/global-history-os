@@ -228,7 +228,7 @@ dialog::backdrop{background:rgba(2,4,8,.72);backdrop-filter:blur(4px)}
     <div class="guide" aria-label="入口ガイド">
       <button data-dialog="intro" type="button"><span class="g-num">01 / INTRO</span><span class="g-title" data-en="About this world">この世界について</span><span class="g-copy" data-en="One agreement and 211 lights.">ひとつの約束と、211の灯り。</span></button>
       <button data-dialog="view" type="button"><span class="g-num">02 / HOW TO VIEW</span><span class="g-title" data-en="How to view">見方</span><span class="g-copy" data-en="Lights, histories, the journey of finals, 8 days in December.">灯り・光源・決勝の地の旅・12月の8日間。</span></button>
-      <button data-dialog="method" type="button"><span class="g-num">03 / METHOD</span><span class="g-title" data-en="How sure, and what is missing">確かさと、できないこと</span><span class="g-copy" data-en="Confirmed, uncertain, as told, and the limits.">確定・幅・語りを分け、限りも書く。</span></button>
+      <button data-dialog="method" type="button"><span class="g-num">03 / METHOD</span><span class="g-title" data-en="How sure, and what is missing">確かさと、できないこと</span><span class="g-copy" data-en="Confirmed, uncertain, handed down, and the limits.">確定・幅・伝承を分け、限りも書く。</span></button>
       <button data-dialog="sources" type="button"><span class="g-num">04 / SOURCES</span><span class="g-title" data-en="Sources and makers">出典と作り手</span><span class="g-copy" data-en="What we checked, and how two AIs shared the work.">確かめた資料と、二つの AI の分担。</span></button>
     </div>
     <div class="motto">RULE · CARRY · CUP · WOMEN · SHADOW</div>
@@ -268,7 +268,7 @@ dialog::backdrop{background:rgba(2,4,8,.72);backdrop-filter:blur(4px)}
     <div class="d-sub">地球の上の印</div>
     <div class="steps">
       <div class="step"><b class="mk"><i class="lamp"></i><i class="lamp r"></i></b><span>協会の灯り。緑＝創立年が確定、黄み＝年に幅がある。</span></div>
-      <div class="step"><b class="mk"><i class="dot fill"></i><i class="dot hollow"></i><i class="dot dash"></i></b><span>出来事。塗り＝確定、輪＝幅、破線＝語り。色は光源の色です。</span></div>
+      <div class="step"><b class="mk"><i class="dot fill"></i><i class="dot hollow"></i><i class="dot dash"></i></b><span>出来事。塗り＝確定、輪＝幅、破線＝伝承。色は光源の色です。</span></div>
       <div class="step"><b class="mk"><i class="sq"></i><i class="sq w"></i></b><span>ワールドカップの決勝の地。金＝男子、桃＝女子。</span></div>
     </div>
     <button class="close" type="button">CLOSE</button>
@@ -278,7 +278,7 @@ dialog::backdrop{background:rgba(2,4,8,.72);backdrop-filter:blur(4px)}
     <div class="d-kicker">03 / METHOD</div><h2>確かさと、できないこと</h2>
     <p>確かめられたことと、推測と、語り継がれた話を混ぜないことを原則にしています。</p>
     <div class="steps">
-      <div class="step"><b>確かさの3段</b><span><strong>確定</strong>＝出典で確かめられる。<strong>幅</strong>＝説が割れる・推定。<strong>語り</strong>＝証言や言い伝え。たとえば1914年のクリスマスの停戦は確かでも、そこで行われた「試合」は証言ごとに違うので、語りにしています。</span></div>
+      <div class="step"><b>確かさの3段</b><span><strong>確定</strong>＝出典で確かめられる。<strong>幅</strong>＝説が割れる・推定。<strong>伝承</strong>＝人の記憶や言い伝えで残ったもの。たとえば1914年のクリスマスの停戦は確かでも、そこで行われた「試合」は証言ごとに違うので、伝承にしています。</span></div>
       <div class="step"><b>灯りの意味</b><span>灯るのは「協会が生まれた年」で、その土地で最初にサッカーが行われた年ではありません。いま FIFA に加盟する211の協会だけなので、消えた国の協会や、加盟していない協会は灯りません。</span></div>
       <div class="step"><b>協会の年</b><span>二つの出典の年が一致した166協会を確定、割れたり一つしか見つからなかったりした45協会を幅にしました。二つの出典は、互いに独立とは限りません。</span></div>
       <div class="step"><b>12月の8日間</b><span>2026年12月2〜9日の、日付のついた固定の記録です。報道で結果を確かめた試合だけを載せ、すべての試合ではありません。ライブの速報でもありません。</span></div>
@@ -324,10 +324,10 @@ const EN = {
     step('Cards', 'What we do not know, and the sources, are at the bottom. Drag the top bar to move a card.') +
     step('Phones', `${btn('List')} at the top right opens the timeline and the other lists.`)}</div>
     <div class="d-sub">Marks on the globe</div><div class="steps"><div class="step"><b class="mk"><i class="lamp"></i><i class="lamp r"></i></b><span>Lights of associations. Green: founding year confirmed. Yellowish: year uncertain.</span></div>
-      <div class="step"><b class="mk"><i class="dot fill"></i><i class="dot hollow"></i><i class="dot dash"></i></b><span>Events. Filled: confirmed. Ring: uncertain. Dashed: as told. The colour shows which history it belongs to.</span></div>
+      <div class="step"><b class="mk"><i class="dot fill"></i><i class="dot hollow"></i><i class="dot dash"></i></b><span>Events. Filled: confirmed. Ring: uncertain. Dashed: handed down. The colour shows which history it belongs to.</span></div>
       <div class="step"><b class="mk"><i class="sq"></i><i class="sq w"></i></b><span>Sites of World Cup finals. Gold: men. Pink: women.</span></div></div>${close}`,
   method: `<div class="d-kicker">03 / METHOD</div><h2>How sure, and what is missing</h2><p>Our principle is not to mix what has been confirmed with guesses or with stories handed down.</p><div class="steps">${
-    step('Three levels', '<strong>Confirmed</strong>: the sources support it. <strong>Uncertain</strong>: accounts differ, or it is an estimate. <strong>As told</strong>: testimony or tradition. The Christmas truce of 1914 is certain, for example, but accounts of the “match” played in it differ, so it is marked as told.') +
+    step('Three levels', '<strong>Confirmed</strong>: the sources support it. <strong>Uncertain</strong>: accounts differ, or it is an estimate. <strong>Handed down</strong>: kept in people’s memories, or passed on by word of mouth. The Christmas truce of 1914 is certain, for example, but accounts of the “match” played in it differ, so it is marked as handed down.') +
     step('The lights', 'A light marks the year an association was founded, not the year soccer was first played there. Only the 211 associations in FIFA today are shown. Associations of countries that no longer exist, or outside FIFA, do not light up.') +
     step('Founding years', 'For 166 associations two sources give the same year: confirmed. For 45 the years differ or only one source was found: uncertain. The two sources are not necessarily independent of each other.') +
     step('8 days in December', 'A fixed, dated record of 2–9 December 2026. It holds only matches whose results were checked in news reports, not every match. It is not a live score service.') +
