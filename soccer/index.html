@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>History OS｜サッカー SOCCER Focus</title>
+<meta name="description" content="「手を使わない」という一つの約束が、なぜ地球をひとめぐりしたのか。211の協会が灯っていく地球、規則、ワールドカップ、女子、影。サッカーの歴史を地球と年代バーでたどる History OS のサッカー Focus（個人制作）。" />
+<link rel="canonical" href="https://historyos.org/soccer/" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://historyos.org/soccer/" />
+<meta property="og:image" content="https://historyos.org/soccer/og-cover.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:title" content="History OS｜サッカー SOCCER Focus" />
+<meta property="og:description" content="1863年、ロンドンにひとつの灯。年を進めると、211の協会が創立の年にひとつずつ灯っていく。規則・伝わる・大会・女子・影の光源でたどるサッカーの歴史。" />
+<meta property="og:site_name" content="History OS" />
+<meta property="og:locale" content="ja_JP" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="History OS｜サッカー SOCCER Focus" />
+<meta name="twitter:image" content="https://historyos.org/soccer/og-cover.jpg" />
+<!--
+  サッカー Focus の表紙（2026-12-24 α）。骨組みは陶磁器・小麦とパンの表紙と同じ。ENTER で本体（focusShell.html）を全画面の iframe で重ね、左上の「表紙へ」で戻る。
+  背景は、本体の地球をそのまま撮ったもの（211の協会の灯りと、男子ワールドカップの決勝の地をつなぐ線）。写真や生成画像は使わない。地球の画像は NASA Blue Marble。
+-->
+<style>
+:root{
+  --bg:#040c09;
+  --ink:#eef3f8;
+  --grass:#35d461;
+  --grass-soft:#b6f2c8;
+  --border:rgba(238,243,248,.14);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP",sans-serif;
+  --serif:"Yu Mincho","Hiragino Mincho ProN","Hiragino Mincho Pro",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden}
+button{font:inherit}
+.app{position:relative;width:100%;height:100%;isolation:isolate;background:var(--bg)}
+/* 背景：本体の地球（211の協会の灯りと、男子の決勝の地をつなぐ線）。中央の海の上に題字が来るように置く */
+.cover{
+  position:absolute;inset:0;z-index:1;
+  background:
+    radial-gradient(ellipse 46% 52% at 50% 46%,rgba(4,12,9,.56) 0%,rgba(4,12,9,.36) 60%,rgba(4,12,9,0) 100%),
+    linear-gradient(180deg,rgba(4,12,9,.35) 0%,rgba(4,12,9,0) 25%,rgba(4,12,9,.15) 62%,rgba(4,12,9,.7) 100%),
+    url("cover.jpg") center 42%/cover no-repeat;
+}
+.photo-badge{
+  position:absolute;z-index:6;right:clamp(20px,3vw,46px);bottom:max(40px,calc(env(safe-area-inset-bottom) + 34px));
+  font-size:9px;letter-spacing:.06em;color:rgba(238,243,248,.72);background:rgba(4,12,9,.6);border:1px solid rgba(238,243,248,.18);border-radius:3px;padding:3px 8px;
+  cursor:pointer;backdrop-filter:blur(6px)
+}
+.header{
+  position:absolute;z-index:5;top:max(24px,env(safe-area-inset-top));
+  left:clamp(20px,3vw,46px);right:clamp(20px,3vw,46px);
+  display:flex;justify-content:space-between;align-items:flex-start;
+}
+.brand{font-size:10px;line-height:1.65;letter-spacing:.21em;color:rgba(238,243,248,.55)}
+.brand strong{display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,.9);letter-spacing:.29em}
+.edition{font-size:9px;letter-spacing:.17em;color:rgba(238,243,248,.34);padding-top:2px}
+.hero{
+  position:absolute;z-index:4;left:50%;top:0;bottom:0;transform:translateX(-50%);
+  width:min(90vw,900px);text-align:center;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:clamp(48px,5.5vh,80px) 28px 48px;
+}
+.hero>*{flex:none}
+/* ── 題字の組み（小麦とパンの表紙と同じ規律）：題の大きさ T を基準に、黄金比 φ の段で大きさと間を決める ──
+   題 T ／ 主の問い T÷φ²（0.382T）を2行 ／ 副題 T÷φ³（0.236T）／ 上の小見出し T÷φ⁴（0.146T を下限 11px）
+   間：小見出し→題 0.236T、題→副題 0.18T、副題→問い 0.382T。字詰めは palt。題はかな4字で字面が小さいので、字間は漢字の題（.24em）より詰める（.1em）。 */
+.hero{--T:clamp(42px,min(5.4vw,11.4vh),104px)}
+.kicker{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:max(11px,calc(var(--T) * .2));letter-spacing:.14em;margin-right:-.14em;color:rgba(238,243,248,.68);margin-bottom:calc(var(--T) * .236);text-shadow:0 1px 10px rgba(0,0,0,.85)}
+h1{font-family:var(--serif);font-size:var(--T);font-weight:500;line-height:1;margin:0;text-shadow:0 2px 30px rgba(0,0,0,.7)}
+.title-text{display:inline-block;letter-spacing:.1em;margin-right:-.1em;font-feature-settings:"palt"} /* 最後の字の字間を打ち消して、目で見た中心を画面の中心に */
+.life{font-family:Georgia,"Times New Roman",var(--serif);font-size:calc(var(--T) * .236);letter-spacing:.2em;margin:calc(var(--T) * .18) 0 calc(var(--T) * .382) .2em;color:rgba(182,242,200,.9);text-shadow:0 2px 16px rgba(0,0,0,.8)}
+.motto{margin-top:20px;font-family:var(--serif);font-weight:600;font-size:clamp(11px,1.05vw,14px);letter-spacing:.36em;color:rgba(238,243,248,.82);text-shadow:0 2px 14px rgba(0,0,0,.9)}
+.thesis{font-family:var(--serif);font-weight:500;font-size:calc(var(--T) * .3);line-height:1.6;margin:0 0 calc(var(--T) * .236);text-shadow:0 2px 20px rgba(0,0,0,.85);font-feature-settings:"palt"}
+.thesis-text{display:inline-block;letter-spacing:.08em;margin-right:-.08em}
+.lead{
+  max-width:660px;margin:0 auto;color:rgba(238,243,248,.8);text-shadow:0 1px 14px rgba(0,0,0,.95);
+  font-family:var(--serif);font-size:clamp(12px,1.12vw,15px);line-height:1.95;letter-spacing:.05em;
+}
+.enter-wrap{margin-top:26px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.enter{
+  border:1px solid rgba(238,243,248,.28);background:rgba(4,12,9,.55);
+  color:#fffaf2;padding:13px 25px 13px 29px;font-size:10px;letter-spacing:.21em;
+  cursor:pointer;backdrop-filter:blur(9px);
+  transition:background .25s ease,border-color .25s ease,transform .25s ease;
+}
+.enter small{display:block;margin-top:5px;font-size:9px;letter-spacing:.12em;color:rgba(238,243,248,.55)}
+.enter .arw{display:inline-block;margin-left:13px;color:var(--grass);transition:transform .25s ease}
+.enter.primary{border-color:rgba(53,212,97,.55);background:rgba(12,60,30,.55)}
+.enter:hover,.enter:focus-visible{background:rgba(20,84,44,.5);border-color:rgba(53,212,97,.75);transform:translateY(-1px);outline:none}
+.enter:hover .arw{transform:translateX(4px)}
+.guide{
+  width:min(92vw,860px);margin:22px auto 0;display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid rgba(238,243,248,.12);border-bottom:1px solid rgba(238,243,248,.12);
+}
+.guide button{
+  appearance:none;border:0;border-right:1px solid rgba(238,243,248,.10);background:rgba(4,12,9,.55);
+  min-height:74px;color:var(--ink);padding:11px 15px 12px;text-align:left;cursor:pointer;backdrop-filter:blur(6px);
+}
+.guide button:last-child{border-right:0}
+.guide button:hover,.guide button:focus-visible{background:rgba(20,84,44,.4);outline:none}
+.g-num{display:block;font-size:8px;letter-spacing:.18em;color:rgba(53,212,97,.75);margin-bottom:6px}
+.g-title{display:block;font-size:10px;letter-spacing:.13em;color:rgba(238,243,248,.88);margin-bottom:5px}
+.g-copy{display:block;font-size:9px;line-height:1.45;letter-spacing:.04em;color:rgba(238,243,248,.5)}
+.foot{
+  position:absolute;z-index:4;left:clamp(20px,3vw,46px);right:clamp(20px,3vw,46px);
+  bottom:max(19px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;
+  font-size:8px;letter-spacing:.13em;color:rgba(238,243,248,.4)
+}
+dialog{
+  width:min(90vw,620px);border:1px solid var(--border);padding:0;
+  background:rgba(6,16,12,.97);color:var(--ink);
+  box-shadow:0 28px 90px rgba(0,0,0,.6);backdrop-filter:blur(16px);
+}
+dialog::backdrop{background:rgba(2,4,8,.72);backdrop-filter:blur(4px)}
+.dlg{padding:28px 30px 30px;max-height:82vh;overflow-y:auto}
+.d-kicker{font-size:9px;letter-spacing:.22em;color:rgba(53,212,97,.8);margin-bottom:12px}
+.dlg h2{font-family:var(--serif);font-size:24px;font-weight:500;letter-spacing:.06em;margin:0 0 18px}
+.dlg p{font-size:12px;line-height:1.95;color:rgba(238,243,248,.76);margin:0 0 12px}
+.steps{display:grid;gap:10px;margin:14px 0 0}
+.step{border-top:1px solid rgba(238,243,248,.09);padding-top:10px;display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:start}
+.step b{font-size:10px;color:rgba(53,212,97,.85);letter-spacing:.08em;font-weight:500;line-height:1.7}
+.step span{font-size:11px;line-height:1.75;color:rgba(238,243,248,.74)}
+.step strong{font-weight:500;color:rgba(238,243,248,.94)}
+.d-sub{font-size:9px;letter-spacing:.16em;color:rgba(238,243,248,.5);margin:22px 0 0}
+.d-sub+.steps{margin-top:8px}
+.btn-name{display:inline-block;border:1px solid rgba(238,243,248,.25);border-radius:5px;padding:1px 6px;font-size:10px;color:#fffaf2;letter-spacing:.04em;white-space:nowrap}
+.mk{display:inline-flex;align-items:center;gap:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.dot.fill{background:#eef3f8} .dot.hollow{border:1.5px solid #eef3f8} .dot.dash{border:1.5px dashed #eef3f8}
+.sq{display:inline-block;width:9px;height:9px;border-radius:1px;background:#e6b93d;flex:none} .sq.w{background:#ff9cc0}
+.lamp{display:inline-block;width:6px;height:6px;border-radius:50%;background:#9dffb9;box-shadow:0 0 3px 1px rgba(53,212,97,.95),0 0 8px 3px rgba(53,212,97,.45);margin:0 4px;flex:none} .lamp.r{background:#fff0b8;box-shadow:0 0 3px 1px rgba(224,190,95,.95),0 0 8px 3px rgba(224,190,95,.4)}
+.close{margin-top:20px;border:1px solid var(--border);background:none;color:rgba(238,243,248,.75);padding:8px 13px;font-size:9px;letter-spacing:.14em;cursor:pointer}
+.dlg .fine{font-size:10px;line-height:1.8;color:rgba(238,243,248,.5);margin:16px 0 0}
+.dlg a{color:#9becff}
+/* スクロールバーに背景・矢印ボタンを付けない（History OS UI原則） */
+.dlg::-webkit-scrollbar{width:6px;background:transparent}
+.dlg::-webkit-scrollbar-track{background:transparent}
+.dlg::-webkit-scrollbar-thumb{background:rgba(53,212,97,.28);border-radius:3px}
+.dlg::-webkit-scrollbar-button{display:none;width:0;height:0}
+/* ENTER 先：本体を全画面 iframe で重ねる */
+.os-frame{position:absolute;inset:0;z-index:10;border:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .6s ease;background:#050d0a}
+.app.entered .os-frame{opacity:1;pointer-events:auto}
+.app.entered .hero,.app.entered .header,.app.entered .foot,.app.entered .cover,.app.entered .photo-badge{opacity:0;pointer-events:none;transition:opacity .25s ease}
+.os-back{
+  position:absolute;z-index:11;top:max(14px,env(safe-area-inset-top));left:clamp(14px,2vw,22px);
+  display:none;align-items:center;
+  border:1px solid rgba(238,243,248,.24);background:rgba(4,12,9,.6);backdrop-filter:blur(8px);
+  color:rgba(238,243,248,.85);padding:7px 13px;font-size:9px;letter-spacing:.14em;cursor:pointer;border-radius:6px;
+}
+.app.entered .os-back{display:inline-flex}
+.os-back:hover{border-color:rgba(53,212,97,.55);color:#fff}
+.os-loading{position:absolute;z-index:11;inset:0;display:none;align-items:center;justify-content:center;color:rgba(238,243,248,.55);font-size:11px;letter-spacing:.22em;pointer-events:none}
+.app.entered.loading .os-loading{display:flex}
+@media (max-width:640px){
+  .header{top:max(17px,env(safe-area-inset-top));left:18px;right:18px}
+  .brand{font-size:8px}.brand strong{font-size:9px}.edition{font-size:7px}
+  .cover{background:linear-gradient(180deg,rgba(4,12,9,.5) 0%,rgba(4,12,9,.42) 40%,rgba(4,12,9,.3) 62%,rgba(4,12,9,.8) 100%),url("cover-m.jpg") 50% 34px/auto 62% no-repeat,var(--bg)} /* 縦長では地球を上に */
+  .hero{width:100%;padding:96px 18px 56px}
+  .hero{--T:44px}
+  .kicker{font-size:10px}
+  .title-text{letter-spacing:.08em;margin-right:-.08em}
+  .motto{font-size:9px;letter-spacing:.24em;margin-top:12px}
+  .thesis{font-size:15px}
+  .thesis-text{letter-spacing:.03em;margin-right:-.03em}
+  .thesis{line-height:1.7}
+  .lead{font-size:11px;line-height:1.85;max-width:330px}
+  .lead br{display:none}
+  .enter-wrap{margin-top:18px;gap:8px}
+  .enter{font-size:9px;padding:11px 16px 11px 19px}
+  .guide{width:min(94vw,365px);margin-top:14px;grid-template-columns:repeat(2,1fr)}
+  .guide button{min-height:60px;padding:9px 8px 10px}
+  .guide button:nth-child(2){border-right:0}
+  .guide button:nth-child(-n+2){border-bottom:1px solid rgba(238,243,248,.09)}
+  .g-num{font-size:7px}.g-title{font-size:8px;letter-spacing:.10em}.g-copy{font-size:7.5px;line-height:1.4}
+  .foot{left:18px;right:18px;font-size:7px}.foot>span:last-child{display:none}
+  .photo-badge{right:18px;bottom:36px;font-size:8px}
+  .step{grid-template-columns:70px 1fr}
+  .dlg{padding:24px 20px 24px}
+  .os-back{left:10px;top:calc(max(14px,env(safe-area-inset-top)) + 44px);padding:5px 10px}
+}
+@media (max-height:690px){
+  .lead{display:none}
+  .guide{margin-top:14px}
+  .guide button{min-height:58px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<!-- アクセス数（GoatCounter: Cookie なし・個人を特定しない。北斎版・万次郎版・小麦とパン版と同じ） -->
+<script data-goatcounter="https://historyos.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="cover" role="img" aria-label="夜のように沈めた地球。211の協会の灯りと、ワールドカップの決勝の地を結ぶ金の線"></div>
+
+  <header class="header">
+    <div class="brand"><strong>HISTORY OS</strong>SOCCER FOCUS</div>
+    <div class="edition">FIRST EDITION 2026</div>
+  </header>
+
+  <main class="hero">
+    <div class="kicker">1863 – 2026</div>
+    <h1><span class="title-text">サッカー</span></h1>
+    <div class="life">Soccer Focus</div>
+
+    <p class="thesis"><span class="thesis-text">「手を使わない」という一つの約束が、<br>なぜ地球をひとめぐりしたのか。</span></p>
+
+    <p class="lead">1863年、ロンドンの酒場で決まった約束は、船と鉄道と学校に乗って海を渡った。<br>
+      年を進めると、いま FIFA に加わる211の協会が、生まれた年にひとつずつ灯っていく。<br>
+      誰が運び、誰が加わり、誰が締め出されたのか。</p>
+
+    <div class="enter-wrap">
+      <button class="enter primary" id="enterBtn" type="button">ENTER HISTORY OS<span class="arw">→</span><small>1863年、ひとつの灯りから</small></button>
+      <button class="enter" id="playEnter" type="button">ひとめぐりを見る<span class="arw">▶</span><small>163年を、約30秒で</small></button>
+    </div>
+
+    <div class="guide" aria-label="入口ガイド">
+      <button data-dialog="intro" type="button"><span class="g-num">01 / INTRO</span><span class="g-title">この世界について</span><span class="g-copy">ひとつの約束と、211の灯り。</span></button>
+      <button data-dialog="view" type="button"><span class="g-num">02 / HOW TO VIEW</span><span class="g-title">見方</span><span class="g-copy">灯り・光源・決勝の地の旅・12月の8日間。</span></button>
+      <button data-dialog="method" type="button"><span class="g-num">03 / METHOD</span><span class="g-title">確かさと、できないこと</span><span class="g-copy">確定・幅・語りを分け、限りも書く。</span></button>
+      <button data-dialog="sources" type="button"><span class="g-num">04 / SOURCES</span><span class="g-title">出典と作り手</span><span class="g-copy">確かめた資料と、二つの AI の分担。</span></button>
+    </div>
+    <div class="motto">RULE · CARRY · CUP · WOMEN · SHADOW</div>
+  </main>
+
+  <footer class="foot"><span>背景：この Focus の地球（211の協会の灯りと、男子の決勝の地をつなぐ線）／ 地球の画像：NASA Blue Marble</span><span>HISTORY OS / THEME FOCUS</span></footer>
+
+  <iframe id="osFrame" class="os-frame" title="History OS / Soccer Focus" allow="fullscreen"></iframe>
+  <div class="os-loading" id="osLoading">地球を準備しています…</div>
+  <button class="os-back" id="backBtn" type="button" aria-label="表紙へ戻る">← 表紙へ</button>
+
+  <dialog id="intro"><div class="dlg">
+    <div class="d-kicker">01 / INTRO</div><h2>ひとつの約束と、211の灯り</h2>
+    <p>History OS は、歴史を年表だけでなく、時間・場所・同時代の世界を重ねて見るための試みです。サッカー Focus の主役は、選手でもクラブでもなく「約束」です。</p>
+    <p>球を蹴る遊びは、世界のあちこちにありました。けれど、いま211の協会が同じ規則で蹴っているのは、1863年のロンドンで、球を持って走ることを認めない人たちがまとめた約束の子孫です。<strong style="font-weight:500;color:#fff">「手を使わない」という一つの約束が、なぜ地球をひとめぐりしたのか。</strong></p>
+    <p>運んだのは、鉄道員、留学生、海軍の教官といった人たちでした。教わった球で、教えた側に勝つ人たちが現れました。その一方で、女性は半世紀のあいだ協会の競技場から締め出され、競技場が人を捕らえる場所になった国もありました。光だけでなく、影もたどります。</p>
+    <p>年代バーは7つの章に分かれ、第1章だけ縮尺が違います。<br>
+      1 前史 ／ 2 ひとつの規則 ／ 3 船と鉄道 ／ 4 世界の会 ／ 5 国を背負う ／ 6 画面の中の世界 ／ 7 みんなの球。</p>
+    <button class="close" type="button">CLOSE</button>
+  </div></dialog>
+
+  <dialog id="view"><div class="dlg">
+    <div class="d-kicker">02 / HOW TO VIEW</div><h2>見方</h2>
+    <div class="d-sub">二つの入口</div>
+    <div class="steps">
+      <div class="step"><b>ENTER</b><span>1863年から始まります。下の年代バーを左右になぞると、その年までの灯りがともります。<span class="btn-name">‹</span> <span class="btn-name">›</span> で前後の出来事へ。</span></div>
+      <div class="step"><b>ひとめぐり</b><span>1863年から今まで、年が自動で進みます。<strong>1960年前後のアフリカ</strong>と、<strong>1990年前後の旧ソ連の国々</strong>に目を留めてみてください。本体の <span class="btn-name">▶ ひとめぐり</span> でも見られます。</span></div>
+    </div>
+    <div class="d-sub">画面の各部（PC の配置）</div>
+    <div class="steps">
+      <div class="step"><b>左上：光源</b><span><strong>規則・伝わる・大会・女子・影</strong>。押すと、その歴史の出来事だけが光り、何を影に沈めたかを一行で言います。「大会」と「女子」では、決勝の地を順につないだ線が出ます。</span></div>
+      <div class="step"><b>左下：灯り</b><span>その年までに生まれた協会の数。その年に灯った名前も出ます。</span></div>
+      <div class="step"><b>右</b><span>年表／ワールドカップ（男子23・女子9大会）／協会（211）／12月の8日間（2026年12月2〜9日の試合の記録）。</span></div>
+      <div class="step"><b>カード</b><span>「わかっていないこと」と出典を下に書いています。上の帯をつかんで動かせます。</span></div>
+      <div class="step"><b>スマホ</b><span>右上の <span class="btn-name">一覧</span> で、年表や大会の一覧が開きます。</span></div>
+    </div>
+    <div class="d-sub">地球の上の印</div>
+    <div class="steps">
+      <div class="step"><b class="mk"><i class="lamp"></i><i class="lamp r"></i></b><span>協会の灯り。緑＝創立年が確定、黄み＝年に幅がある。</span></div>
+      <div class="step"><b class="mk"><i class="dot fill"></i><i class="dot hollow"></i><i class="dot dash"></i></b><span>出来事。塗り＝確定、輪＝幅、破線＝語り。色は光源の色です。</span></div>
+      <div class="step"><b class="mk"><i class="sq"></i><i class="sq w"></i></b><span>ワールドカップの決勝の地。金＝男子、桃＝女子。</span></div>
+    </div>
+    <button class="close" type="button">CLOSE</button>
+  </div></dialog>
+
+  <dialog id="method"><div class="dlg">
+    <div class="d-kicker">03 / METHOD</div><h2>確かさと、できないこと</h2>
+    <p>確かめられたことと、推測と、語り継がれた話を混ぜないことを原則にしています。</p>
+    <div class="steps">
+      <div class="step"><b>確かさの3段</b><span><strong>確定</strong>＝出典で確かめられる。<strong>幅</strong>＝説が割れる・推定。<strong>語り</strong>＝証言や言い伝え。たとえば1914年のクリスマスの停戦は確かでも、そこで行われた「試合」は証言ごとに違うので、語りにしています。</span></div>
+      <div class="step"><b>灯りの意味</b><span>灯るのは「協会が生まれた年」で、その土地で最初にサッカーが行われた年ではありません。いま FIFA に加盟する211の協会だけなので、消えた国の協会や、加盟していない協会は灯りません。</span></div>
+      <div class="step"><b>協会の年</b><span>二つの出典の年が一致した166協会を確定、割れたり一つしか見つからなかったりした45協会を幅にしました。二つの出典は、互いに独立とは限りません。</span></div>
+      <div class="step"><b>12月の8日間</b><span>2026年12月2〜9日の、日付のついた固定の記録です。報道で結果を確かめた試合だけを載せ、すべての試合ではありません。ライブの速報でもありません。</span></div>
+      <div class="step"><b>クラブの印</b><span>共通の図案（丸・クラブの色・3文字）です。公式のエンブレムではなく、色は近似です。</span></div>
+    </div>
+    <button class="close" type="button">CLOSE</button>
+  </div></dialog>
+
+  <dialog id="sources"><div class="dlg">
+    <div class="d-kicker">04 / SOURCES</div><h2>出典と作り手</h2>
+    <p>出来事ごとの出典は、本体の各カードの下にあります。</p>
+    <div class="steps">
+      <div class="step"><b>出来事・大会</b><span>英語版 Wikipedia の各記事（確かめた版に固定したリンク）、日本サッカー協会「沿革・歴史」。文は書き下ろしです。</span></div>
+      <div class="step"><b>協会</b><span>Wikidata と英語版 Wikipedia。二つを突き合わせました。</span></div>
+      <div class="step"><b>12月の8日間</b><span>各日の報道（カードに記載）。試合の一覧の一部は football-data.org によります。<br>Football data provided by the Football-Data.org API</span></div>
+      <div class="step"><b>地球</b><span>NASA Blue Marble。</span></div>
+      <div class="step"><b>作り手</b><span>調査と試作、12月の試合の記録、クラブの印は maru（Muse の AI）。歴史の照合、構成と制作は α（Claude）。</span></div>
+    </div>
+    <p class="fine">百科事典を主な出典とした初版で、専門家の校閲は受けていません。FIFA・各協会・各クラブが本サイトを推薦・監修するものではありません。</p>
+    <button class="close" type="button">CLOSE</button>
+  </div></dialog>
+</div>
+<script type="module">
+const app = document.getElementById('app');
+const osFrame = document.getElementById('osFrame');
+function enter(query) {
+  app.classList.add('entered', 'loading');
+  osFrame.addEventListener('load', () => setTimeout(() => app.classList.remove('loading'), 900), { once: true });
+  osFrame.src = 'focusShell.html' + (query || '');
+}
+document.getElementById('enterBtn').addEventListener('click', () => enter(''));
+document.getElementById('playEnter').addEventListener('click', () => enter('?play=1'));
+document.getElementById('backBtn').addEventListener('click', () => { app.classList.remove('entered', 'loading'); osFrame.removeAttribute('src'); });
+document.querySelectorAll('[data-dialog]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.dialog).showModal()));
+document.querySelectorAll('.close').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+</script>
+</body>
+</html>
