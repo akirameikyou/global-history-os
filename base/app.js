@@ -9,6 +9,7 @@ import { EXTRA, FOCUSES, PROFILES, FOCUS_OF_EVENT, PORTRAIT, focusHref } from '.
 import { EN, _ } from './lang.js';
 import { movable, put, unput, scale, nextScale, front } from './cards.js';
 import { mountGeo, LAYERS } from './geo.js';
+import { mountToolbox } from './toolbox.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -125,7 +126,7 @@ function drawBar() {
   tl.setAttribute('aria-valuenow', S.y); tl.setAttribute('aria-valuetext', yearText(S.y));
 }
 function drawHead() {
-  const p = P(), o = O(); $('#tlYear').textContent = yearText(S.y);
+  const p = P(), o = O(); $('#tlYear').textContent = $('#miniYear').textContent = yearText(S.y);
   const era = W.agesAt(S.y).filter(g => g.lane === 'jp').sort((a, b) => a.w - b.w)[0];
   $('#tlEra').textContent = [era && `日本は${era.short}`, p && `${nick(p)} ${ageShort(p, S.y)}`, o && `${nick(o)} ${ageShort(o, S.y)}`].filter(Boolean).join(' ／ ');
 }
@@ -222,7 +223,7 @@ function drawFocus() {
   const p = P(), H = $('#fpHead'), L = $('#lifeList');
   if (!p) {
     const al = persons.filter(q => status(q, S.y) === 'alive');
-    H.innerHTML = `<div class="nm">${_(yearText(S.y) + 'の世界', 'The world in ' + yearText(S.y))}</div><p class="desc">主軸の人はいません。左の同時代の人を選んで「主軸にする」と、その一生を中心に、地球と年代バーが並び直します。</p>`;
+    H.innerHTML = `<div class="nm">${_(yearText(S.y) + 'の世界', 'The world in ' + yearText(S.y))}</div><p class="desc">主軸の人はいません。「同時代の人」から選んで「主軸にする」と、その一生を中心に、地球と年代バーが並び直します。</p>`;
     L.innerHTML = '<div class="g">この年にあった国と時代</div>' + W.agesAt(S.y).filter(g => g.w < 3).map(g => row('a:' + g.id, '', g.name, spanText(g), LANES[g.lane], S.k === 'a:' + g.id ? 'sel' : '')).join('') + `<p class="note">この年に生きていた基本人物は ${al.length} 人です。</p>`; if (drawFocus.at !== 'none') { drawFocus.at = 'none'; $('#fpBody').scrollTop = 0; } return;
   }
   const nm = SP?.nameAt?.(S.y), img = PORTRAIT[p.id];
@@ -287,19 +288,22 @@ function cardHTML(k) {
   return `<header class="hd"><div class="tag">${tag}</div><h3>${esc(title)}</h3><div class="when">${when}</div></header><span class="ch">${SIZE}<button class="x" data-close="${k}" aria-label="閉じる">✕</button></span><div class="in">${body}</div><div class="grip"></div>`;
 }
 const color = k => k[0] === 'p' ? (k.slice(2) === S.p ? 'var(--focus)' : '#fff') : k[0] === 'a' ? '#8fc7de' : 'var(--world)';
+const seat = c => { if (!c.dataset.moved) c.style.left = Math.min(innerWidth - 380, LEFT + c.dataset.n * 40) + 'px'; }; // 左の欄が開いていれば、その右に座る
 function openCard(k) { // 留めていないカードは一枚だけ。留めたカードは画面に残る
   for (const [q, c] of cards) if (q !== k && !S.pins.includes(q)) { c.remove(); cards.delete(q); }
-  let c = cards.get(k); if (!c) { c = document.createElement('article'); c.className = 'card'; scale(c, D.fs || 1); movable(c, { on: () => !small.matches, done: tidy }); const n = cards.size, L = innerWidth < 1380 ? 290 : 322; c.style.left = Math.min(innerWidth - 380, L + n * 40) + 'px'; c.style.top = 92 + n * 36 + 'px'; cards.set(k, c); $('#cards').append(c); }
-  refresh(k); c.querySelector('.in').scrollTop = 0; front(c);
+  let c = cards.get(k); if (!c) { c = document.createElement('article'); c.className = 'card'; scale(c, D.fs || 1); movable(c, { on: () => !small.matches, done: () => { c.dataset.moved = 1; tidy(); } }); const n = cards.size; c.dataset.n = n; seat(c); c.style.top = 92 + n * 36 + 'px'; cards.set(k, c); $('#cards').append(c); }
+  refresh(k); c.querySelector('.in').scrollTop = 0; front(c); TB.peek();
 }
 function refresh(k) { const c = cards.get(k); if (!c || c.contains($('#to'))) return; const t = c.querySelector('.in')?.scrollTop || 0; c.innerHTML = cardHTML(k); c.classList.toggle('pinned', S.pins.includes(k)); c.style.setProperty('--cc', color(k)); c.querySelector('.in').scrollTop = t; }
 function closeCard(k) { cards.get(k)?.remove(); cards.delete(k); if (S.k === k) S.k = ''; if (S.o && k === 'p:' + S.o) S.o = ''; }
 // ── 欄もカードとして動く：動かした欄だけ、置いた所と大きさを覚える ──
-const lay = id => D.lay[id] ||= {};
-function layout() { $$('.panel').forEach(n => { const r = D.lay[n.id] || {}; unput(n); scale(n, r.s || 1); n.classList.toggle('fold', !!r.f); if (r.w && !small.matches) { n.classList.add('free'); put(n, r.f ? { ...r, h: 0 } : r); } }); $$('.card').forEach(c => scale(c, D.fs || 1)); layWalk(); tidy(); }
+const lay = id => D.lay[id] ||= {}; let LEFT = 76;
+const TB = mountToolbox({ box: D.box ||= {}, keep, small, rows: () => S.rows, words: { all: _('すべて出す', 'Show everything'), stow: _('すべてしまう', 'Put everything away') },
+  changed: () => { LEFT = TB?.left ? innerWidth < 1380 ? 334 : 376 : 76; if (document.body.classList.contains('named')) LEFT += 100; document.body.style.setProperty('--lft', LEFT + 'px'); cards.forEach(seat); measure(); globe.fit?.(); drawTime(); tidy(); } });
+function layout() { $$('.panel').forEach(n => { const r = D.lay[n.id] || {}; unput(n); scale(n, r.s || 1); if (r.w && !small.matches) { n.classList.add('free'); put(n, r); } }); $$('.card').forEach(c => scale(c, D.fs || 1)); layWalk(); tidy(); }
 $$('.panel').forEach(n => {
-  const h = n.querySelector('.hd'); h.insertAdjacentHTML('beforeend', `<span class="ch">${SIZE}<button data-fold title="畳む・開く"></button></span>`); n.insertAdjacentHTML('beforeend', '<div class="grip"></div>');
-  movable(n, { on: () => !small.matches, start: r => { n.classList.add('free'); put(n, r); }, done: (r, grip) => { const f = n.classList.contains('fold'); Object.assign(lay(n.id), { x: r.x, y: r.y, w: r.w, h: f && !grip ? lay(n.id).h || 300 : r.h }); if (grip) lay(n.id).f = false; keep(); layout(); } });
+  const h = n.querySelector('.hd'); h.insertAdjacentHTML('beforeend', `<span class="ch">${SIZE}<button data-stow title="道具箱にしまう" aria-label="道具箱にしまう">−</button></span>`); n.insertAdjacentHTML('beforeend', '<div class="grip"></div>');
+  movable(n, { on: () => !small.matches, start: r => { n.classList.add('free'); put(n, r); }, done: r => { Object.assign(lay(n.id), { x: r.x, y: r.y, w: r.w, h: r.h }); keep(); layout(); } });
 });
 addEventListener('resize', () => { clearTimeout(layout.t); layout.t = setTimeout(layout, 150); });
 
@@ -370,7 +374,7 @@ function tidy() { // 名前が重なったら大事なものを残して隠す�
     const els = S.view === 'JAPAN' ? jm.map(m => m.getElement()) : world ? world.htmlElementsData().map(m => m.el).filter(e => e?.isConnected && e.style.visibility !== 'hidden') : [], W0 = innerWidth;
     const B = $('#tlBar').getBoundingClientRect(), tb = $('.title').getBoundingClientRect(), gone = els.map(e => { const r = e.getBoundingClientRect(); return r.top > B.top - 4 && r.top < B.bottom && r.left > B.left - 6 && r.left < B.right || r.top < tb.bottom && r.left > tb.left - 8 && r.left < tb.right + 8; }); // 年代バーに重なる印は、バーの点と見まちがえるので出さない
     els.forEach((e, i) => { e.classList.remove('mute', 'flip'); e.classList.toggle('gone', gone[i]); e.lastChild.style.marginTop = ''; });
-    const box = [...$$('.panel,.card,#walk,#tlBar,.title h1,#find,#tools')].filter(n => n.offsetParent !== null || getComputedStyle(n).position === 'fixed').map(n => n.getBoundingClientRect()).filter(r => r.width), hit = (r, q, g = 0) => r.left < q.right + g && r.right > q.left - g && r.top < q.bottom && r.bottom > q.top;
+    const box = [...$$('.panel,.card,#walk,#tlBar,.title h1,#find,#tools,#mini')].filter(n => n.offsetParent !== null || getComputedStyle(n).position === 'fixed').map(n => n.getBoundingClientRect()).filter(r => r.width), hit = (r, q, g = 0) => r.left < q.right + g && r.right > q.left - g && r.top < q.bottom && r.bottom > q.top;
     const R = els.filter((e, i) => !gone[i]).filter(e => !/\bper\b/.test(e.className) || /foc|two/.test(e.className)).map(e => ({ e, r: e.lastChild.getBoundingClientRect() })).filter(({ r }) => r.right > 0 && r.left < W0 && r.bottom > 0 && r.top < innerHeight).sort((a, b) => a.e.pr - b.e.pr), done = [], act = [];
     for (const { e, r } of R) { const age = e.classList.contains('age'), c = [{ x: 0, y: 0 }], fx = -r.width - 18; if (!age) c.push({ x: 0, y: 17 }, { x: 0, y: -17 }, { x: fx, y: 0, f: 1 }, { x: fx, y: 17, f: 1 }, { x: fx, y: -17, f: 1 }, { x: 0, y: 34 }, { x: 0, y: -34 });
       const ok = c.find(d => { const q = { left: r.left + d.x, right: r.right + d.x, top: r.top + d.y, bottom: r.bottom + d.y }; return q.right < W0 && q.left > 0 && !box.some(b => hit(q, b, 4)) && !done.some(b => hit(q, b, 3)) && done.push(q); });
@@ -398,11 +402,12 @@ async function globe() {
     world = Globe({ rendererConfig: { preserveDrawingBuffer: !!navigator.webdriver } })(h).globeImageUrl('https://unpkg.com/three-globe@2.45.2/example/img/earth-blue-marble.jpg').backgroundColor('#050c16').atmosphereColor('#4aa8d8').atmosphereAltitude(.15)
       .htmlTransitionDuration(0).htmlLat('lat').htmlLng('lng').htmlAltitude(.004).htmlElement(m => { if (!m.el) { m.el = face(m); paint(m.el, m); } return m.el; }).htmlElementVisibilityModifier((n, on) => { n.style.visibility = on ? 'visible' : 'hidden'; })
       .arcStartLat(d => d.a.lat).arcStartLng(d => d.a.lng).arcEndLat(d => d.b.lat).arcEndLng(d => d.b.lng).arcColor(() => ['#c79bff55', '#e6d4ff']).arcStroke(.35).arcAltitudeAutoScale(.32).arcDashLength(.5).arcDashGap(.12).arcDashAnimateTime(calm.matches ? 0 : 3200).arcsTransitionDuration(300);
-    const fit = () => world.width(innerWidth).height(innerHeight).globeOffset([0, small.matches ? -90 : S.rows ? -innerHeight * .2 : -62]); fit(); addEventListener('resize', fit); globe.fit = fit;
+    const fit = () => world.width(innerWidth).height(innerHeight).globeOffset([0, TB.isBare ? 0 : small.matches ? -90 : document.body.classList.contains('x-tl') ? 0 : S.rows ? -innerHeight * .2 : -62]); fit(); addEventListener('resize', fit); globe.fit = fit;
     world.controls().autoRotate = false; const o = placeNow(); world.pointOfView({ lat: (o?.lat ?? 32) - 5, lng: o?.lng ?? 138, altitude: small.matches ? 2.7 : 1.9 });
     let last = 0; world.controls().addEventListener('change', () => { const t = performance.now(); if (t - last > 120) { last = t; tidy(); } clearTimeout(globe.t); globe.t = setTimeout(tidy, 160); });
     world.enablePointerInteraction(false); geo = mountGeo(world, { on: S.geo, credit: s => { if (S.view !== 'JAPAN') $('#credit').textContent = _('地球：', 'Globe: ') + s; globe.credit = s; }, changed: drawGeo }); geo.apply();
-    $('#gmsg').remove(); drawGlobe(); setTimeout(tidy, 1200); window.__world = world;
+    $('#gmsg').remove(); drawGlobe(); [1200, 2600, 5000].forEach(t => setTimeout(tidy, t)); // 読み込みが遅いと、名前が置かれる前に一度目が走る
+    window.__world = world;
   } catch (e) { console.error(e); $('#gmsg').textContent = '地球を読み込めませんでした。年代バーと左右の欄は、そのまま使えます'; }
 }
 const placeNow = () => walk && !walk.trip ? (walk.L[walk.i].k[0] === 'e' ? obj(walk.L[walk.i].k) : obj(walk.L[walk.i].k).bpl) : S.k[0] === 'e' || S.k[0] === 'a' ? obj(S.k) : P()?.bpl;
@@ -438,7 +443,7 @@ function all() {
 }
 async function setMain(id, o = {}) { // 主軸を替える
   if (!o.quiet) mark(); stopWalk(); S.p = id; S.o = ''; S.k = ''; S.mark = null; SP = null; S.gen = 'same'; S.all = false; S.lk = 'p'; closeCard('p:' + id); const p = P();
-  if (p && !o.year && status(p, S.y) === 'no') S.y = yearOf(p); frame(true); all(); if (p) { fly(p.bpl || p.dpl); if (small.matches) tab(o.quiet ? '' : 'fp'); }
+  if (p && !o.year && status(p, S.y) === 'no') S.y = yearOf(p); frame(true); all(); if (p) { fly(p.bpl || p.dpl); if (small.matches) tab(o.quiet ? '' : 'fp'); else if (!o.quiet) TB.open('fp'); }
   if (PROFILES[id]?.load) { try { const s = await PROFILES[id].load(); if (S.p === id) { SP = s; all(); } } catch (e) { console.warn('特化データを読めません', e); } }
 }
 function go(k, o = {}) { // 出来事・国・人を選ぶ。カードを開き、年を合わせる。地球は回さない
@@ -455,7 +460,7 @@ let dragged = false;
 document.addEventListener('click', ev => {
   if (dragged) { dragged = false; return; }
   if (!ev.target.closest('#find')) $('#hits').hidden = true; if (!ev.target.closest('.menu,#askBtn,#focusBtn,#moreBtn')) menus();
-  const b = ev.target.closest('[data-go],[data-main],[data-same],[data-strand],[data-pin],[data-fly],[data-route],[data-path],[data-to],[data-close],[data-year],[data-kk],[data-all],[data-gen],[data-mode],[data-view],[data-step],[data-at],[data-play],[data-steps],[data-stop],[data-cover],[data-fs],[data-fold],[data-lk],[data-lay],[data-flow],button[data-tab]'); if (!b || b.disabled) return; const d = b.dataset;
+  const b = ev.target.closest('[data-go],[data-main],[data-same],[data-strand],[data-pin],[data-fly],[data-route],[data-path],[data-to],[data-close],[data-year],[data-kk],[data-all],[data-gen],[data-mode],[data-view],[data-step],[data-at],[data-play],[data-steps],[data-stop],[data-cover],[data-fs],[data-stow],[data-tool],[data-lk],[data-lay],[data-flow],button[data-tab]'); if (!b || b.disabled) return; const d = b.dataset;
   if ('main' in d) { menus(); setMain(d.main); } else if ('go' in d) go(d.go); else if (d.same) { const { p, e } = sameNow[+d.same]; if (p && p.id !== S.p) go('p:' + p.id); if (e.pl) fly(e.pl, { lat: e.pl.lat, lng: e.pl.lng, t: e.ja || e.en }); }
   else if (d.strand) { menus(); strandWalk(d.strand, Number(d.n) || 0); } else if (d.pin) setPin(d.pin);
   else if (d.fly) { const [a, w] = d.fly.split(','); if (!w) return fly(obj(a)); const p = W.pe.get(a), pl = w === 'b' ? p.bpl : p.dpl; fly(pl, w === 'b' ? null : { lat: pl.lat, lng: pl.lng, t: `${p.ja}　亡くなった所` }); }
@@ -465,21 +470,22 @@ document.addEventListener('click', ev => {
   else if ('all' in d) { S.all = !S.all; drawPLink(); } else if (d.gen) { S.gen = d.gen; drawPLink(); $('#plList').scrollTop = 0; } else if (d.mode) { S.mode = d.mode; S.pick = ''; all(); } else if (d.view) view(d.view);
   else if (d.step) { play(false); step(Number(d.step)); } else if (d.at) { play(false); walk.i = Number(d.at); arrive(); } else if ('play' in d) play(!play.on); else if ('steps' in d) { const o = $('#walk ol'); o.hidden = !o.hidden; if (!o.hidden) o.scrollIntoView({ block: 'nearest' }); }
   else if (d.fs) { const n = b.closest('.panel,.card,#walk'), i = n.classList.contains('card'), s = nextScale((i ? D.fs : lay(n.id).s) || 1, Number(d.fs)); if (i) { D.fs = s; $$('.card').forEach(c => scale(c, s)); } else { lay(n.id).s = s; scale(n, s); } keep(); }
-  else if ('fold' in d) { const n = b.closest('.panel'), r = lay(n.id); r.f = !r.f; keep(); layout(); } else if (d.lk) { S.lk = d.lk; drawPLink(); }
+  else if ('stow' in d) { const n = b.closest('.panel'); if (n.id === 'pGeo') $('#geoBtn').click(); else TB.toggle({ pEv: 'ev', pPl: 'pl', pFp: 'fp', pLk: 'lk' }[n.id]); } else if (d.tool) { if (TB.toggle(d.tool) && d.tool === 'find') q.focus(); } else if (d.lk) { S.lk = d.lk; drawPLink(); }
   else if (d.lay) { const i = S.geo.indexOf(d.lay); i < 0 ? S.geo.push(d.lay) : S.geo.splice(i, 1); drawGeo(); geo.apply(); writeHash(); } else if ('flow' in d) geo.flow();
   else if ('stop' in d) { stopWalk(); S.k = ''; S.o = ''; frame(true); all(); } else if ('cover' in d) cover(false, d.cover); else if ('tab' in d) tab(document.body.dataset.tab === d.tab ? '' : d.tab);
 });
 $('#gen').innerHTML = [['same', '同じ年'], ['prev', '前の世代'], ['next', '後の世代']].map(([k, t]) => `<button class="tgl" data-gen="${k}">${t}</button>`).join('');
 $('#askMenu').innerHTML = `<p class="note" style="padding-top:9px">${data.strands.length} の問い。出来事を一つずつ辿ります</p>` + data.strands.map(t => `<button class="mi" data-strand="${t.id}"><b>${esc(t.q)}</b><small>${esc(t.t)}　${t.s.length}歩</small></button>`).join('');
 $('#focusMenu').innerHTML = '<p class="note" style="padding-top:9px">一人の人や一つの主題を、深く見る画面です</p>' + FOCUSES.map(f => `<div class="mi two"><a href="${focusHref(f.href, root)}"><b>${esc(_(f.ja, f.en))} →</b><small>${esc(_(f.txJa, f.txEn))}</small></a>${f.p ? `<button class="b" data-main="${f.p}">この地球で見る</button>` : ''}</div>`).join('');
+$('#nameBtn').onclick = () => { menus(); TB.names(); }; $('#allBtn').onclick = () => { if (!TB.all() && !$('#pGeo').hidden) $('#geoBtn').click(); }; $('#bareBtn').onclick = () => TB.bare(); const findIt = () => { if (TB.isBare) TB.bare(false); if (!small.matches) TB.open('find'); q.focus(); };
 $('#resetBtn').onclick = () => { D.lay = {}; D.fs = 1; keep(); layout(); menus(); }; $('#home').href = '../' + (EN ? '?lang=en' : '');
 { const b = $('#langBtn'); b.textContent = EN ? '日本語' : 'EN'; b.hreflang = EN ? 'ja' : 'en'; b.onclick = e => { e.preventDefault(); location.href = location.pathname + (EN ? '' : '?lang=en') + location.hash; }; }
 ['ask', 'focus', 'more'].forEach(n => { $(`#${n}Btn`).onclick = () => { const o = $(`#${n}Menu`).hidden; menus(); $(`#${n}Menu`).hidden = !o; $(`#${n}Btn`).setAttribute('aria-expanded', o); }; });
 $('#diceBtn').onclick = e => { e.stopPropagation(); menus(); const l = data.events.filter(x => x.w === 1 && x.y > -4000), x = l[Math.floor(Math.random() * l.length)]; stopWalk(); if (P() && !W.alive(P(), x.y)) { S.p = ''; SP = null; } go('e:' + x.id, { fly: 1 }); };
-$('#rowsBtn').onclick = () => { S.rows = !S.rows; lastRows = ''; all(); globe.fit?.(); };
+$('#rowsBtn').onclick = () => { S.rows = !S.rows; lastRows = ''; all(); globe.fit?.(); if (S.rows) TB.apply(); };
 const rowsH = h => document.body.style.setProperty('--rowsMax', Math.max(120, Math.min(innerHeight - 330, h)) + 'px'); if (D.rh) rowsH(D.rh);
 $('#tlGrip').addEventListener('pointerdown', e => { e.preventDefault(); const g = $('#tlGrip'), y0 = e.clientY, h0 = S.rows ? $('#rows').offsetHeight + 30 : 0; g.setPointerCapture(e.pointerId); // 上の縁を引いて、帯の高さを変える
-  g.onpointermove = m => { const h = h0 + y0 - m.clientY; if (!S.rows && h > 40) { S.rows = true; lastRows = ''; all(); } else if (S.rows && h < 60) { S.rows = false; all(); } if (S.rows) { rowsH(h); D.rh = Math.max(120, h); } }; g.onpointerup = g.onpointercancel = () => { g.onpointermove = null; keep(); globe.fit?.(); tidy(); }; });
+  g.onpointermove = m => { const h = h0 + y0 - m.clientY; if (!S.rows && h > 40) { S.rows = true; lastRows = ''; all(); } else if (S.rows && h < 60) { S.rows = false; all(); } if (S.rows) { rowsH(h); D.rh = Math.max(120, h); } }; g.onpointerup = g.onpointercancel = () => { g.onpointermove = null; keep(); globe.fit?.(); TB.apply(); }; });
 $('#pick').onchange = e => { S.pick = e.target.value; drawTime(); };
 $('#era').onchange = e => { const x = e.target.value; e.target.value = ''; if (x === 'me') { if (P()) { stopWalk(); if (status(P(), S.y) === 'no') S.y = yearOf(P()); frame(true); all(); } else toast('主軸の人がいません'); } else if (x) { const [a, z] = x.split(',').map(Number); if (S.y < a || S.y > z) S.y = clampY(v((u(a) + u(z)) / 2)); setWin(a, z, true); all(); } };
 const nudge = d => { const n = tol(S.y) > 8 ? Math.max(1, Math.round(tol(S.y) / 4)) : 1, y = S.y + d * n; setYear(y === 0 || (S.y < 0) !== (y < 0) ? d : y); }; $('#prev').onclick = () => walk ? (play(false), step(-1)) : nudge(-1); $('#next').onclick = () => walk ? (play(false), step(1)) : nudge(1);
@@ -506,15 +512,15 @@ q.oninput = () => { const y = W.parseYear(q.value), l = W.search(q.value, 14); h
 q.onfocus = () => { if (!q.value.trim()) { $('#hits').innerHTML = `<p>${_(`${persons.length} 人から、名前で探せます。出来事・国・年でも探せます。`, `Search ${persons.length} people by name, or events, countries and years.`)}</p>` + ['x_ueshiba', 'x_manjiro', 'b0384', 'b0431', 'b0446', 'b0417'].map(id => W.pe.get(id)).filter(Boolean).map(p => `<button data-k="p:${p.id}"><span>${esc(p.ja)}${PROFILES[p.id]?.deep ? ' <em>Focus</em>' : ''}</span><small>${lifeText(p)}</small></button>`).join(''); hi = -1; } $('#hits').hidden = false; };
 q.onkeydown = e => { const l = [...$('#hits').querySelectorAll('button')]; if (e.isComposing) return; if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); hi = (hi + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % (l.length || 1); l.forEach((n, i) => n.classList.toggle('on', i === hi)); l[hi]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter') l[hi]?.click(); else if (e.key === 'Escape') { q.blur(); $('#hits').hidden = true; } };
 $('#hits').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; q.value = ''; q.blur(); $('#hits').hidden = true; $('#cover').hidden = true; const k = b.dataset.k; if (b.dataset.yr) { mark(); stopWalk(); S.y = clampY(+b.dataset.yr); S.k = ''; S.o = ''; [...cards.keys()].forEach(x => S.pins.includes(x) || closeCard(x)); if (P() && status(P(), S.y) === 'no') { S.p = ''; SP = null; } frame(true); all(); } else if (k[0] === 'p') setMain(k.slice(2)); else { stopWalk(); const x = obj(k); if (k[0] !== 't' && P() && (P().d?.[1] < x.y || P().b?.[0] > (x.z ?? x.y))) { S.p = ''; SP = null; } go(k, { fly: 1 }); } });
-addEventListener('keydown', e => { if (e.target.closest('input,textarea,select')) return; if (e.key === '/') { e.preventDefault(); q.focus(); } else if (e.key === 'Escape') { if (!$('#desk').hidden) $('#dclose').click(); else if (!$('#cover').hidden) cover(false); else { const k = [...cards.keys()].filter(k => !S.pins.includes(k)).pop(); if (k) { closeCard(k); all(); } else menus(); } } else if (e.key === ' ' && walk && !e.target.closest('button')) { e.preventDefault(); play(!play.on); } });
+addEventListener('keydown', e => { if (e.target.closest('input,textarea,select')) return; if (e.key === '/') { e.preventDefault(); findIt(); } else if (e.key.toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey && !e.altKey && $('#desk').hidden && $('#cover').hidden) { if (e.shiftKey && !TB.isBare) $('#allBtn').click(); else TB.bare(); } else if (e.key === 'Escape') { if (!$('#desk').hidden) $('#dclose').click(); else if (!$('#cover').hidden) cover(false); else { const k = [...cards.keys()].filter(k => !S.pins.includes(k)).pop(); if (k && (!TB.isBare || document.body.classList.contains('peek'))) { closeCard(k); all(); } else if (TB.isBare) TB.bare(false); else menus(); } } else if (e.key === ' ' && walk && !e.target.closest('button')) { e.preventDefault(); play(!play.on); } });
 addEventListener('popstate', () => { play(false); const p = S.p; readURL(); [...cards.keys()].forEach(k => { if (!S.pins.includes(k)) { cards.get(k).remove(); cards.delete(k); } }); if (S.k) openCard(S.k); else if (S.o) openCard('p:' + S.o); if (p !== S.p) SP = null; if (S.y < S.win[0] || S.y > S.win[1] || p !== S.p) frame(); if (walk) arrive(); else all(); if (p !== S.p && PROFILES[S.p]?.load) PROFILES[S.p].load().then(s => { SP = s; all(); }).catch(() => {}); });
 
 // ── 表紙と出典 ──
 function cover(on, what) {
-  menus(); const c = $('#cover'); if (!on && what === 'open') on = true; if (!on) { c.hidden = true; if (what === 'ask') $('#askBtn').click(); if (what === 'find') q.focus(); if (what === 'play') trip(); return; }
+  menus(); const c = $('#cover'); if (!on && what === 'open') on = true; if (!on) { c.hidden = true; if (what === 'ask') $('#askBtn').click(); if (what === 'find') findIt(); if (what === 'play') trip(); return; }
   if (what === 'open') what = '';
-  c.innerHTML = what === 'src' ? `<p class="en">SOURCES</p><h2>出典と、確かさ</h2><p style="text-align:left"><b>人物</b>　${basePersons.length} 人の生没年・場所・説明は Wikidata（CC0、2026-11-04 取得）です。だれを載せるかは、三つの AI が挙げた候補を突き合わせて選びました。ほかに、各 Focus の主役 ${EXTRA.length} 人を加えています。</p><p style="text-align:left"><b>出来事</b>　${data.events.length} 件と、国と時代 ${data.ages.length}、つながり ${data.links.length} 本の文は、AI（Claude）が書きました。出来事の文は、別の AI 二つ（Codex・Gemini）の指摘を受けて直しています。つながりの理由と問いの文は、まだ見てもらっていません。</p><p style="text-align:left"><b>年の確かめ</b>　Wikidata と年が合ったもの ${data.events.filter(e => e.chk?.s === 'ok').length} 件、違いを画面に出しているもの ${data.events.filter(e => ['near', 'note'].includes(e.chk?.s)).length} 件。残りは機械で照らせていません。</p><p style="text-align:left"><b>まだのこと</b>　専門家の監査はまだです。何を載せ、どう結ぶかには、作った側の見方が入っています。</p><p class="sm">地球：NASA Blue Marble（three-globe）　深さ・高さ：GEBCO Compilation Group　海流：OSCAR（ESR / NOAA）　風：NCEP/NCAR Reanalysis 1（NOAA PSL）　日本地図：国土地理院 地理院タイル　描画：globe.gl・MapLibre GL JS</p><div class="go"><button class="b" data-cover="">閉じる</button></div>`
-    : `<p class="en">PERSON GLOBE</p><h2>この画面の見方</h2><p>日本史と世界史を分けずに、同じ年の上に置きました。<br>人物を選ぶと、その一生を軸に、同じ年に生きていた人と、世界で起きていたことが見えます。</p><p class="sm">年代バーを引くと年が動き、地球の国の名前と、人の顔ぶれが変わります。<br>橙は出来事、紫はつながり、水色は主軸の人、白は選んだ人です。</p><p class="sm">欄とカードは、見出しをつかむと動き、右下の角を引くと大きさが変わります。A＋ と A− で文字の大きさを変えられます。<br>年代バーは、線の近くを引くと年が、背景を引くと年代が動きます。上の縁を引くと、人物の帯が広がります。</p><div class="go"><button class="b main" data-cover="">閉じて、地球を見る</button><button class="b" data-cover="find">人や年を探す</button><button class="b" data-cover="ask">問いから歩く</button><button class="b" data-cover="play" ${full(P()) ? '' : 'hidden'}>一生を自動でたどる</button></div><div class="foc"><span style="color:var(--sub)">深く見る</span>${FOCUSES.map(f => `<a href="${focusHref(f.href, root)}">${esc(_(f.ja, f.en))}</a>`).join('')}</div><p class="sm" style="margin-top:16px">個人製作のサイトです。出来事の文は AI が書いたもので、専門家の監査はまだです。</p>`;
+  c.innerHTML = what === 'src' ? `<p class="en">SOURCES</p><h2>出典と、確かさ</h2><p style="text-align:left"><b>人物</b>　${basePersons.length} 人の生没年・場所・説明は Wikidata（CC0、2026-11-04 取得）です。だれを載せるかは、三つの AI が挙げた候補を突き合わせて選びました。ほかに、各 Focus の主役 ${EXTRA.length} 人を加えています。</p><p style="text-align:left"><b>出来事</b>　${data.events.length} 件と、国と時代 ${data.ages.length}、つながり ${data.links.length} 本の文は、AI（Claude）が書きました。出来事の文は、別の AI 二つ（Codex・Gemini）の指摘を受けて直しています。つながりの理由と問いの文は、三つ（Codex・Gemini・GPT）の指摘を受けて直しました。</p><p style="text-align:left"><b>年の確かめ</b>　Wikidata と年が合ったもの ${data.events.filter(e => e.chk?.s === 'ok').length} 件、違いを画面に出しているもの ${data.events.filter(e => ['near', 'note'].includes(e.chk?.s)).length} 件。残りは機械で照らせていません。</p><p style="text-align:left"><b>まだのこと</b>　専門家の監査はまだです。何を載せ、どう結ぶかには、作った側の見方が入っています。</p><p class="sm">地球：NASA Blue Marble（three-globe）　深さ・高さ：GEBCO Compilation Group　海流：OSCAR（ESR / NOAA）　風：NCEP/NCAR Reanalysis 1（NOAA PSL）　日本地図：国土地理院 地理院タイル　描画：globe.gl・MapLibre GL JS</p><div class="go"><button class="b" data-cover="">閉じる</button></div>`
+    : `<p class="en">PERSON GLOBE</p><h2>この画面の見方</h2><p>日本史と世界史を分けずに、同じ年の上に置きました。<br>人物を選ぶと、その一生を軸に、同じ年に生きていた人と、世界で起きていたことが見えます。</p><p class="sm">年代バーを引くと年が動き、地球の国の名前と、人の顔ぶれが変わります。<br>橙は出来事、紫はつながり、水色は主軸の人、白は選んだ人です。</p><p class="sm">左の印の列が道具箱です。押すと欄が開き、もう一度押すとしまわれます。<br>H のキーで、地球だけにできます。もう一度押すと戻ります。</p><p class="sm">欄とカードは、見出しをつかむと動き、右下の角を引くと大きさが変わります。A＋ と A− で文字の大きさを変えられます。<br>年代バーは、線の近くを引くと年が、背景を引くと年代が動きます。上の縁を引くと、人物の帯が広がります。</p><div class="go"><button class="b main" data-cover="">閉じて、地球を見る</button><button class="b" data-cover="find">人や年を探す</button><button class="b" data-cover="ask">問いから歩く</button><button class="b" data-cover="play" ${full(P()) ? '' : 'hidden'}>一生を自動でたどる</button></div><div class="foc"><span style="color:var(--sub)">深く見る</span>${FOCUSES.map(f => `<a href="${focusHref(f.href, root)}">${esc(_(f.ja, f.en))}</a>`).join('')}</div><p class="sm" style="margin-top:16px">個人製作のサイトです。出来事の文は AI が書いたもので、専門家の監査はまだです。</p>`;
   c.hidden = false; c.scrollTop = 0; if (what !== 'src') c.querySelector('.go .b')?.focus({ preventScroll: true });
 }
 
@@ -536,10 +542,11 @@ $('#dmd').onclick = async () => { const m = `# History OS の机\n\n` + S.pins.m
 
 // ── 起動 ──
 const door = location.hash.slice(1), plain = !location.hash && !/[?&](p|y|s|t)=/.test(location.search); if (!plain) readURL(); if (S.k[0] === 'e') S.lk = 'w'; layout();
+if (walk && TB.isBare) D.box.bare = false; TB.apply();
 frame(); if (S.k) openCard(S.k); else if (S.o) openCard('p:' + S.o); tab(''); if (walk) arrive(); else all(); $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
 if (PROFILES[S.p]?.load) PROFILES[S.p].load().then(s => { SP = s; all(); }).catch(e => console.warn('特化データを読めません', e));
 globe().then(() => { if (S.view === 'JAPAN') view('JAPAN'); });
 new ResizeObserver(() => { measure(); drawTime(); tidy(); }).observe($('#tlBar'));
-Object.assign(window, { __S: S, __W: W, __go: go, __main: setMain, __walk: () => walk });
+Object.assign(window, { __TB: TB, __S: S, __W: W, __go: go, __main: setMain, __walk: () => walk });
 // 表紙の扉から：#ask＝問いの一覧、#src＝出典
 if (door === 'ask') $('#askBtn').click(); else if (door === 'src') cover(true, 'src');

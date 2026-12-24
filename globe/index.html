@@ -12,7 +12,7 @@
 <meta property="og:description" content="人物を選ぶと、同じ時代を生きた人と、世界の出来事が、ひとつの地球の上に見えます。">
 <meta property="og:url" content="https://historyos.org/globe/">
 <link rel="canonical" href="https://historyos.org/globe/">
-<link rel="stylesheet" href="../base/style.css?v=20261225b">
+<link rel="stylesheet" href="../base/style.css?v=20261225c">
 </head>
 <body>
 <div id="globeViz"><p id="gmsg">地球を読み込んでいます</p></div>
@@ -22,13 +22,16 @@
 
 <div id="find"><a id="home" href="../" title="History OS の表紙へ">HISTORY OS</a><input id="q" type="search" autocomplete="off" placeholder="人物・出来事・国・年を探す" aria-label="人物・出来事・国・年を探す" aria-controls="hits"><div id="hits" role="listbox" hidden></div></div>
 
-<nav id="tools" aria-label="表示の切り替え">
-  <div class="seg view"><button class="tgl" data-view="WORLD"><span>WORLD </span>地球</button><button class="tgl" data-view="JAPAN"><span>JAPAN </span>日本</button></div>
-  <button class="tgl" id="geoBtn" aria-expanded="false">地球の層</button><a class="tgl" id="langBtn" href="?lang=en" hreflang="en">EN</a>
-  <span class="brk"></span>
-  <button class="tgl wide" id="askBtn" aria-expanded="false">問いから歩く ▾</button><button class="tgl" id="focusBtn" aria-expanded="false">FOCUS ▾</button><button class="tgl" id="deskBtn">机<span id="pinN"></span></button><button class="tgl" id="moreBtn" aria-expanded="false" aria-label="そのほか">…</button>
+<nav id="tools" aria-label="道具箱">
+  <button class="tgl tb" data-tool="find" data-i="find"><span class="t">探す</span></button><button class="tgl tb" data-tool="ev" data-i="ev"><span class="t">この年の出来事</span></button><button class="tgl tb" data-tool="pl" data-i="pl"><span class="t">同時代の人</span></button><button class="tgl tb" data-tool="fp" data-i="fp"><span class="t">主軸の人</span></button><button class="tgl tb" data-tool="lk" data-i="lk"><span class="t">つながり</span></button>
+  <i class="sep"></i>
+  <button class="tgl" id="askBtn" data-i="ask" aria-expanded="false"><span class="t">問いから歩く</span></button><button class="tgl" id="focusBtn" data-i="focus" aria-expanded="false"><span class="t">FOCUS</span></button><button class="tgl" id="geoBtn" data-i="geo" aria-expanded="false"><span class="t">地球の層</span></button>
+  <div class="seg view"><button class="tgl" data-view="WORLD" data-i="WORLD"><span class="t">地球</span></button><button class="tgl" data-view="JAPAN" data-i="JAPAN"><span class="t">日本</span></button></div>
+  <button class="tgl" id="deskBtn" data-i="desk"><span class="t">机</span><span id="pinN"></span></button><button class="tgl tb" data-tool="tl" data-i="tl"><span class="t">年代バー</span></button>
+  <i class="sep"></i>
+  <button class="tgl tb" id="allBtn" data-i="all"><span class="t">すべて出す</span></button><button class="tgl" id="bareBtn" data-i="bare" aria-keyshortcuts="h"><span class="t">地球だけ</span></button><a class="tgl" id="langBtn" href="?lang=en" hreflang="en">EN</a><button class="tgl" id="moreBtn" data-i="more" aria-expanded="false" aria-label="そのほか"><span class="t">そのほか</span></button>
   <div class="menu" id="askMenu" hidden></div><div class="menu" id="focusMenu" hidden></div>
-  <div class="menu" id="moreMenu" hidden><button class="mi" id="diceBtn"><b>どこかの年へ跳ぶ</b><small>思いがけない出来事を開きます</small></button><button class="mi" id="resetBtn"><b>カードの配置を戻す</b><small>動かした欄と、文字の大きさを元に戻します</small></button><button class="mi" data-cover="open"><b>この画面の見方</b></button><button class="mi" data-cover="src"><b>出典と、確かさ</b></button></div>
+  <div class="menu" id="moreMenu" hidden><button class="mi" id="diceBtn"><b>どこかの年へ跳ぶ</b><small>思いがけない出来事を開きます</small></button><button class="mi" id="resetBtn"><b>カードの配置を戻す</b><small>動かした欄と、文字の大きさを元に戻します</small></button><button class="mi tb" id="nameBtn"><b>道具の名前</b><small>印の横に、名前を出したままにします</small></button><button class="mi" data-cover="open"><b>この画面の見方</b></button><button class="mi" data-cover="src"><b>出典と、確かさ</b></button></div>
 </nav>
 
 <div class="col left" id="colL">
@@ -55,12 +58,13 @@
   <div id="rows"><div id="plot"></div></div><i id="line"></i>
 </section>
 
-<footer class="legend"><span><i style="background:var(--focus)"></i>主軸の人</span><span><i style="background:#fff"></i>選んだ人</span><span><i style="background:var(--world)"></i>出来事</span><span><i style="background:var(--rel)"></i>つながり</span><span><i style="background:#e6ecf188"></i>この年に生きていた人（関係は意味しません）</span><span class="cr" id="credit"></span></footer>
+<footer class="legend"><span class="cl"><span><i style="background:var(--focus)"></i>主軸の人</span><span><i style="background:#fff"></i>選んだ人</span><span><i style="background:var(--world)"></i>出来事</span><span><i style="background:var(--rel)"></i>つながり</span><span><i style="background:#e6ecf188"></i>この年に生きていた人（関係は意味しません）</span></span><span class="cr" id="credit"></span></footer>
+<div id="mini" hidden><button class="tgl" id="miniBox" data-i="all" aria-label="欄を出す"></button><button class="tgl" id="miniYear" aria-label="年代バーを出す"></button></div>
 <nav id="tabs"><button data-tab="ev">この年</button><button data-tab="pl">同時代</button><button data-tab="fp">人物</button><button data-tab="lk">つながり</button><button data-tab="">地球</button></nav>
 
 <section id="desk" hidden aria-label="机"><div id="dbar"><b>机</b><span>留めたものを並べて、比べて、書きとめる場所です。見出しをつかむと動きます</span><button id="dmd">書いたものを写す</button><button id="dtidy">並べ直す</button><button id="dclose">閉じる</button></div><svg id="dlinks"></svg><div id="dcards"></div></section>
 <div id="toast" role="status"></div>
 <noscript>この地球儀を動かすには、JavaScript が要ります。</noscript>
-<script type="module" src="../base/app.js?v=20261225b"></script>
+<script type="module" src="../base/app.js?v=20261225c"></script>
 </body>
 </html>
