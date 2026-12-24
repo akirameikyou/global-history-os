@@ -2,8 +2,9 @@
 export const LANES = { jp: '日本', ea: '東アジア', sa: '南・東南アジア', wa: '西・中央アジア', eu: 'ヨーロッパ', af: 'アフリカ', am: 'アメリカ', oc: 'オセアニア' };
 export const THEMES = { 国: '国と政治', 争: '戦い', 民: '暮らしと権利', 知: '学びと科学', 技: '技術', 信: '信仰', 美: '芸術と文学', 交: '行き来と交易', 命: '病・災害・環境' };
 export const THIS_YEAR = 2026, FIRST = -70000;
-export const yearText = y => y < 0 ? `前${-y}年` : `${y}年`;
-export const spanText = x => (x.ab ? '' : '') + (x.y === x.z ? yearText(x.y) : `${yearText(x.y)}〜${x.z >= THIS_YEAR ? '' : yearText(x.z)}`) + (x.ab ? 'ごろ' : '');
+let EN = false; export const setEnglish = () => { EN = true; }; // 英語版（base/i18n_en.js が呼ぶ）
+export const yearText = y => EN ? (y < 0 ? `${-y} BC` : `${y}`) : y < 0 ? `前${-y}年` : `${y}年`;
+export const spanText = x => EN ? (x.ab ? 'c. ' : '') + (x.y === x.z ? yearText(x.y) : `${yearText(x.y)} – ${x.z >= THIS_YEAR ? '' : yearText(x.z)}`) : (x.y === x.z ? yearText(x.y) : `${yearText(x.y)}〜${x.z >= THIS_YEAR ? '' : yearText(x.z)}`) + (x.ab ? 'ごろ' : '');
 // 一度に見る幅。古い時代ほど、同じ「ころ」が広い
 export const tol = (y, k = 1) => Math.max(0, Math.round((1 + (THIS_YEAR - y) * .01) * k));
 
@@ -49,17 +50,17 @@ export function makeWorld(data, persons, lifeEvents = {}) {
   // 二つの出来事・人物を、つながりをたどって結ぶ。人物を通る道は少し遠いとみなす
   W.path = (from, to) => {
     const D = new Map([[from, 0]]), P = new Map(), Q = [from], done = new Set();
-    const nb = k => k[0] === 'p' ? W.eventsOf(k.slice(2)).map(e => ['e:' + e.id, 1.4, { k: '人物', why: `${pe.get(k.slice(2)).ja}がかかわる出来事です` }])
-      : [...W.before(k.slice(2)).map(l => ['e:' + l.a, 1, { ...l, back: true }]), ...W.after(k.slice(2)).map(l => ['e:' + l.b, 1, l]), ...ev.get(k.slice(2)).p.map(p => ['p:' + p, 1.4, { k: '人物', why: `${pe.get(p).ja}がかかわる出来事です` }])];
+    const nb = k => k[0] === 'p' ? W.eventsOf(k.slice(2)).map(e => ['e:' + e.id, 1.4, { k: EN ? 'person' : '人物', why: pe.get(k.slice(2)).ja + (EN ? ' took part in this event' : 'がかかわる出来事です') }])
+      : [...W.before(k.slice(2)).map(l => ['e:' + l.a, 1, { ...l, back: true }]), ...W.after(k.slice(2)).map(l => ['e:' + l.b, 1, l]), ...ev.get(k.slice(2)).p.map(p => ['p:' + p, 1.4, { k: EN ? 'person' : '人物', why: pe.get(p).ja + (EN ? ' took part in this event' : 'がかかわる出来事です') }])];
     while (Q.length) {
       Q.sort((a, b) => D.get(a) - D.get(b)); const c = Q.shift(); if (done.has(c)) continue; done.add(c); if (c === to) break;
       nb(c).forEach(([n, w, l]) => { const d = D.get(c) + w; if (d < (D.get(n) ?? 1e9)) { D.set(n, d); P.set(n, [c, l]); Q.push(n); } });
     }
     if (!D.has(to)) return null; const r = []; let k = to; while (k !== from) { const [c, l] = P.get(k); r.unshift([k, l]); k = c; } return [[from, null], ...r];
   };
-  const norm = s => String(s || '').toLowerCase().normalize('NFKC').replace(/[\s・＝=ー\-「」『』]/g, '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
-  const idx = [...data.events.map(e => ({ k: 'e:' + e.id, t: e.name, y: e.y, s: norm(e.name), x: norm(e.text + (e.pl || '')) })), ...persons.map(p => ({ k: 'p:' + p.id, t: p.ja || p.en, y: p.born, s: norm(p.ja) + ' ' + norm(p.en), x: norm(p.desc) })),
-    ...data.strands.map(t => ({ k: 't:' + t.id, t: t.t, s: norm(t.t), x: norm(t.q + t.d) })), ...data.ages.map(a => ({ k: 'a:' + a.id, t: a.name, y: a.y, s: norm(a.name) + ' ' + norm(a.short), x: '' }))];
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFKC').replace(/[\s・＝=ー\-「」『』]/g, '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
+  const idx = [...data.events.map(e => ({ k: 'e:' + e.id, t: e.name, y: e.y, s: norm(e.name) + (e.alt ? ' ' + norm(e.alt) : ''), x: norm(e.text + (e.pl || '')) })), ...persons.map(p => ({ k: 'p:' + p.id, t: p.ja || p.en, y: p.born, s: norm(p.ja) + ' ' + norm(p.alt || p.en), x: norm(p.desc) })),
+    ...data.strands.map(t => ({ k: 't:' + t.id, t: t.t, s: norm(t.t) + norm(t.alt), x: norm(t.q + t.d) })), ...data.ages.map(a => ({ k: 'a:' + a.id, t: a.name, y: a.y, s: norm(a.name) + ' ' + norm(a.short) + norm(a.alt), x: '' }))];
   W.search = (q, n = 12) => { const s = norm(q); if (!s) return []; return idx.map(i => [i, i.s === s ? 0 : i.s.startsWith(s) ? 1 : i.s.includes(s) ? 2 : i.x.includes(s) ? 3 : 9]).filter(x => x[1] < 9).sort((a, b) => a[1] - b[1] || (a[0].y ?? 0) - (b[0].y ?? 0)).slice(0, n).map(x => x[0]); };
   W.parseYear = q => { const s = String(q).normalize('NFKC').replace(/\s/g, ''), m = s.match(/^(紀元前|前|bc|-)?(\d{1,5})年?$/i); if (!m) return null; const y = m[1] ? -Number(m[2]) : Number(m[2]); return y >= FIRST && y <= THIS_YEAR && y !== 0 ? y : null; };
   W.nameOf = k => ({ e: ev, p: pe, a: ag, t: st })[k[0]]?.get(k.slice(2)) && (o => o.name || o.ja || o.en || o.t)(({ e: ev, p: pe, a: ag, t: st })[k[0]].get(k.slice(2)));

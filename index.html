@@ -1,65 +1,80 @@
 <!doctype html>
-<!-- History OS 基本版（historyos.org の入口）。画面は base/、中身は world/data と data/。
-     画面の文法は北斎・万次郎・合氣道 Focus と同じ：上中央の題／左 WORLD EVENTS・W-LINK／右 FOCUS PERSON・P-LINK／中央下の年代バー／最下部の凡例。 -->
+<!-- History OS 全体の表紙（historyos.org の入口）。人物地球は /globe/、各 Focus は /manjiro/ /hokusai/ /aikido/ /bread/ /ceramics/。
+     英語は ?lang=en：data-en の文に差し替える。地球は飾りなので、読み込めなくても表紙は使える。 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>History OS — ひとつの地球、ひとつの時間</title>
-<meta name="description" content="日本史と世界史を分けずに、ひとつの地球とひとつの時間の上に置いた歴史の地球儀。人物を選ぶと、その年に生きていた人、起きていたこと、出来事どうしのつながりが見えます。">
+<meta name="description" content="日本史と世界史を分けずに、ひとつの地球とひとつの時間の上に置いた、歴史の地球儀。人物、出来事の流れ、問い、そして五つの Focus へ。">
 <meta property="og:type" content="website"><meta property="og:site_name" content="History OS">
 <meta property="og:title" content="History OS — ひとつの地球、ひとつの時間">
-<meta property="og:description" content="人物を選ぶと、同じ時代を生きた人と、世界の出来事が、ひとつの地球の上に見えます。">
+<meta property="og:description" content="日本史と世界史を分けずに、ひとつの地球とひとつの時間の上に置いた、歴史の地球儀。">
 <meta property="og:url" content="https://historyos.org/">
-<link rel="canonical" href="https://historyos.org/">
-<link rel="stylesheet" href="./base/style.css?v=20261224">
+<link rel="canonical" href="https://historyos.org/"><link rel="alternate" hreflang="ja" href="https://historyos.org/"><link rel="alternate" hreflang="en" href="https://historyos.org/?lang=en">
+<script>if (location.hash.includes('=') || /[?&](p|y|s|t)=/.test(location.search)) location.replace('globe/' + location.search + location.hash);</script>
+<style>
+:root{--ink:#edf3f6;--sub:rgba(237,243,246,.74);--dim:rgba(237,243,246,.56);--rule:rgba(237,243,246,.16);--focus:#66e0ff;--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sans:"Noto Sans JP",-apple-system,BlinkMacSystemFont,"Segoe UI","Yu Gothic UI",Meiryo,sans-serif;--d:min(118vh,74vw)}
+*{box-sizing:border-box}html{background:#050c16;scrollbar-color:rgba(102,224,255,.25) transparent}::-webkit-scrollbar{width:6px;background:transparent}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(102,224,255,.25);border-radius:3px}::-webkit-scrollbar-button{display:none}
+body{margin:0;color:var(--ink);font:14px/1.8 var(--sans);min-height:100dvh;overflow-x:hidden}a{color:inherit;text-decoration:none}
+#sky{position:absolute;inset:0;height:100%;min-height:100dvh;overflow:hidden;z-index:-1}
+#ball,#globe{position:absolute;width:var(--d);height:var(--d);left:calc(100% - var(--d)*.86);top:calc(50vh - var(--d)*.54)}
+#ball::before{content:"";position:absolute;inset:13.5%;border-radius:50%;background:radial-gradient(circle at 36% 30%,#2c6791,#123757 42%,#071728 74%,#050c16);box-shadow:0 0 70px rgba(74,168,216,.32)}
+#globe{opacity:0;transition:opacity 1.6s;pointer-events:none}#globe.on{opacity:1}#ball.off{opacity:0;transition:opacity 1.6s .6s}
+#sky::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,12,22,.94) 0,rgba(5,12,22,.72) 36%,rgba(5,12,22,.1) 66%),linear-gradient(0deg,#050c16 6%,rgba(5,12,22,.72) 24%,transparent 48%)}
+.wrap{min-height:100dvh;max-width:1440px;margin:auto;padding:28px clamp(20px,4.6vw,72px) 22px;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;font-size:12px;letter-spacing:.3em}.bar a{margin-left:auto;letter-spacing:.08em;border:1px solid var(--rule);border-radius:6px;padding:4px 14px}.bar a:hover{border-color:var(--focus)}
+main{margin:auto 0;padding:34px 0;max-width:600px}h1{font:500 clamp(32px,4.3vw,60px)/1.5 var(--serif);letter-spacing:.07em;margin:0 0 20px;font-feature-settings:"palt"}h1 span{display:block}html[lang=en] h1{letter-spacing:.01em;line-height:1.25}
+.lead{margin:0;font-size:15px;line-height:2.05;color:var(--sub);max-width:35em}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin-top:32px}.main{border:1px solid var(--focus);border-radius:8px;background:rgba(102,224,255,.13);color:#dff8ff;padding:12px 30px;font-size:16px;letter-spacing:.05em}.main:hover{background:rgba(102,224,255,.26)}
+.sub{border-bottom:1px solid var(--rule);padding:3px 0;color:var(--sub)}.sub:hover{color:#fff;border-color:var(--focus)}
+h2{font:500 12px var(--sans);letter-spacing:.24em;margin:0 0 10px;color:var(--sub)}h2 small{font-size:12px;letter-spacing:.04em;margin-left:14px;color:var(--dim)}
+.foc{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--rule)}.foc a{padding:14px 18px 14px 0;position:relative}.foc a::before{content:"";position:absolute;top:-4px;left:0;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.foc i{display:block;font:11px/1.6 Consolas,Menlo,monospace;color:var(--dim)}.foc b{display:block;font:500 19px/1.6 var(--serif);letter-spacing:.04em}.foc span{display:block;font-size:12px;line-height:1.65;color:var(--sub)}.foc a:hover b{color:var(--c)}
+footer{margin-top:16px;font-size:11.5px;color:var(--dim);line-height:1.75}footer a{text-decoration:underline;text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+@media(max-width:1000px){.foc{grid-template-columns:repeat(2,1fr);column-gap:20px}.foc a{border-bottom:1px solid var(--rule)}.foc a:nth-child(n+3)::before{top:16px;left:auto;right:0}}
+@media(max-width:820px){:root{--d:142vw}#ball,#globe{left:calc(50% - var(--d)*.32);top:-20vw}#sky::after{background:linear-gradient(0deg,#050c16 calc(100% - 118vw),rgba(5,12,22,.66) calc(100% - 82vw),rgba(5,12,22,.12) calc(100% - 26vw))}.wrap{padding:18px 20px}main{margin:0;padding:52vw 0 40px}h1{font-size:clamp(28px,8.4vw,44px);margin-bottom:14px}.lead{font-size:14px;line-height:1.95}.main{width:100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
-<div id="globeViz"><p id="gmsg">地球を読み込んでいます</p></div>
-<div id="japanMap" hidden></div>
-
-<header class="title"><h1 id="tName">History OS</h1><p id="tSub">HISTORY OS</p></header>
-
-<div id="find"><input id="q" type="search" autocomplete="off" placeholder="人・出来事・国・年を探す" aria-label="人・出来事・国・年を探す" aria-controls="hits"><div id="hits" role="listbox" hidden></div></div>
-
-<nav id="tools" aria-label="表示の切り替え">
-  <div class="seg view"><button class="tgl" data-view="WORLD"><span>WORLD </span>地球</button><button class="tgl" data-view="JAPAN"><span>JAPAN </span>日本<span>詳細</span></button></div>
-  <button class="tgl" id="deskBtn">机<span id="pinN"></span></button>
-  <span class="brk"></span>
-  <button class="tgl wide" id="askBtn" aria-expanded="false">問いから歩く ▾</button><button class="tgl" id="focusBtn" aria-expanded="false">FOCUS ▾</button><button class="tgl" id="srcBtn">出典</button>
-  <div class="menu" id="askMenu" hidden></div><div class="menu" id="focusMenu" hidden></div>
-</nav>
-
-<div class="col left" id="colL">
-  <section class="panel ev-panel" id="pEv"><h2 class="sec">WORLD EVENTS <span id="evSub"></span></h2><div class="list" id="evList"></div></section>
-  <section class="panel wl-panel" id="pWl"><h2 class="sec">W-LINK <span id="wlSub"></span></h2><div class="list" id="wlList"></div></section>
+<div id="sky" aria-hidden="true"><div id="ball"></div><div id="globe"></div></div>
+<div class="wrap">
+  <header class="bar"><b>HISTORY OS</b><a id="lang" href="?lang=en" hreflang="en">EN</a></header>
+  <main>
+    <h1><span data-en="One Earth,">ひとつの地球、</span><span data-en="one time.">ひとつの時間。</span></h1>
+    <p class="lead" data-en="A globe of history that does not divide Japanese history from world history. Choose a person and you see who else was alive that year, what was happening, and how events led to one another.">日本史と世界史を分けずに置いた、歴史の地球儀です。人物を選ぶと、同じ年に生きていた人と、そのとき世界で起きていたこと、出来事どうしのつながりが見えます。</p>
+    <div class="go"><a class="main" href="globe/" data-en="Open the globe">地球をひらく</a><a class="sub" href="globe/#b=people" data-en="Line up lives">人物を並べる</a><a class="sub" href="globe/#b=flow" data-en="Follow events">出来事の流れ</a><a class="sub" href="globe/#ask" data-en="Walk a question">問いから歩く</a></div>
+  </main>
+  <section><h2>FOCUS<small data-en="One person or one theme, in depth">一人の人物、一つのテーマを深く</small></h2>
+    <nav class="foc">
+      <a href="manjiro/" style="--c:#66e0ff"><i>1827 — 1898</i><b data-en="John Manjiro">中浜万次郎</b><span data-en="From castaway to the Kanrin Maru (in Japanese)">漂流から咸臨丸まで、航海を月ごとに</span></a>
+      <a href="hokusai/" style="--c:#f0b578"><i>1760 — 1849</i><b data-en="Katsushika Hokusai">葛飾北斎</b><span data-en="Viewpoints of Mount Fuji, and the prints today (in Japanese)">富嶽三十六景の視点と、作品のいま</span></a>
+      <a href="aikido/" data-l="1" style="--c:#57c9c0"><i>1883 — 1969</i><b data-en="Morihei Ueshiba">植芝盛平・合氣道</b><span data-en="The Founder’s life, and Aikido around the world">開祖の生涯と、世界への広がり</span></a>
+      <a href="bread/" style="--c:#e8c27a"><i data-en="14,400 years ago —">14,400年前 —</i><b data-en="Wheat and Bread">小麦とパン</b><span data-en="From wild wheat to the breads of the world (in Japanese)">野生の麦から、世界のパンへ</span></a>
+      <a href="ceramics/" style="--c:#d9a77a"><i data-en="18,000 years ago —">18,000年前 —</i><b data-en="Ceramics">陶磁器</b><span data-en="How vessels of earth and fire crossed the seas (in Japanese)">土と火の器が、海を渡るまで</span></a>
+    </nav></section>
+  <footer><span data-en="A personal project. The event texts on the globe were written, and translated into English, by AI and have not been reviewed by specialists.">個人製作のサイトです。地球の出来事の文は AI が書いたもので、専門家の監査はまだです。</span>　<a href="globe/#src" data-en="Sources and certainty">出典と、確かさ</a>　<span data-en="Globe: NASA Blue Marble">地球：NASA Blue Marble</span></footer>
 </div>
-<div class="col right" id="colR">
-  <section class="panel fp-panel" id="pFp"><div id="fpHead"></div><div class="list" id="lifeList"></div></section>
-  <section class="panel pl-panel" id="pPl"><h2 class="sec"><button id="plFold" aria-expanded="true">P-LINK <span>人のつながり</span><i></i></button></h2><div class="seg gen" id="gen"></div><div class="list" id="plList"></div></section>
-</div>
-
-<div id="cards"></div>
-<section id="walk" class="box" hidden aria-live="polite"></section>
-<section id="cover" class="box" hidden></section>
-
-<section id="tlBar" aria-label="年代バー">
-  <div class="tl-head"><b id="tlYear"></b><span id="tlEra"></span>
-    <div class="ctl"><button class="zb" id="prev" aria-label="前の年へ">‹</button><button class="zb play" id="play" aria-label="一生を自動でたどる">▶</button><button class="zb" id="next" aria-label="次の年へ">›</button><button class="zb" id="zin" aria-label="年代を拡大">＋</button><button class="zb" id="zout" aria-label="年代を縮小">−</button>
-      <select id="era" class="tgl" aria-label="見る時代"><option value="">時代を選ぶ</option><option value="me">この人の一生</option><option value="-70000,2026">全体</option><option value="-3500,500">古代</option><option value="500,1500">中世</option><option value="1500,1850">近世</option><option value="1850,2026">近代から</option></select>
-      <button class="tgl" id="rowsBtn" aria-expanded="false">帯で並べる ▲</button></div></div>
-  <div id="rowsHead"><div class="seg" id="mode"><button class="tgl" data-mode="people">人物の帯</button><button class="tgl" data-mode="flow">出来事の流れ</button></div><select id="pick" class="tgl" aria-label="しぼりこむ"></select><span id="cap"></span></div>
-  <svg id="tl" role="slider" tabindex="0" aria-label="年" aria-valuemin="-70000" aria-valuemax="2026"></svg>
-  <div id="rows"><div id="plot"></div></div><i id="line"></i>
-</section>
-
-<p id="hint">線の近くを引く＝年を動かす ／ 背景を引く＝年代を動かす ／ 押す＝その年へ</p>
-<footer class="legend"><span><i style="background:var(--focus)"></i>主軸の人</span><span><i style="background:#fff"></i>選んだ人</span><span><i style="background:var(--world)"></i>出来事</span><span><i style="background:var(--rel)"></i>つながり</span><span><i style="background:#e6ecf188"></i>この年に生きていた人（関係は意味しません）</span><span><b>国名</b>この年にあった国と時代</span><span class="cr" id="credit">地球：NASA Blue Marble</span></footer>
-<nav id="tabs"><button data-tab="ev">出来事</button><button data-tab="wl">つながり</button><button data-tab="fp">人物</button><button data-tab="pl">P-LINK</button><button data-tab="">地球</button></nav>
-
-<section id="desk" hidden aria-label="机"><div id="dbar"><b>机</b><span>留めたものを並べて、比べて、書きとめる場所です。見出しをつかむと動きます</span><button id="dmd">書いたものを写す</button><button id="dtidy">並べ直す</button><button id="dclose">閉じる</button></div><svg id="dlinks"></svg><div id="dcards"></div></section>
-<div id="toast" role="status"></div>
-<noscript>この地球儀を動かすには、JavaScript が要ります。</noscript>
-<script type="module" src="./base/app.js?v=20261224"></script>
+<script type="module">
+if (new URLSearchParams(location.search).get('lang') === 'en') {
+  document.documentElement.lang = 'en'; document.title = 'History OS — One Earth, one time'; document.querySelector('[name=description]').content = 'A globe of history that does not divide Japanese history from world history.';
+  document.querySelectorAll('[data-en]').forEach(n => { n.textContent = n.dataset.en; });
+  document.querySelectorAll('[href^="globe/"],[data-l]').forEach(n => { const [p, h] = n.getAttribute('href').split('#'); n.href = p + '?lang=en' + (h ? '#' + h : ''); });
+  const l = document.querySelector('#lang'); l.textContent = '日本語'; l.hreflang = 'ja'; l.lang = 'ja'; l.href = './';
+}
+// 地球：表紙の文字が出てから読む。年や国の意味は持たせない
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const load = async () => { try {
+  const { default: Globe } = await import('https://esm.sh/globe.gl@2.46.2?deps=three-globe@2.45.2'), h = document.querySelector('#globe');
+  const g = Globe({ animateIn: false, waitForGlobeReady: true })(h).width(h.clientWidth).height(h.clientHeight).backgroundColor('rgba(0,0,0,0)').atmosphereColor('#4aa8d8').atmosphereAltitude(.15).globeImageUrl('https://unpkg.com/three-globe@2.45.2/example/img/earth-blue-marble.jpg')
+    .onGlobeReady(() => { h.classList.add('on'); document.querySelector('#ball').classList.add('off'); });
+  g.pointOfView({ lat: 22, lng: 128, altitude: 1.75 }); g.renderer().setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  const c = g.controls(); c.enableZoom = c.enableRotate = false; c.autoRotate = !still; c.autoRotateSpeed = .22;
+  addEventListener('resize', () => g.width(h.clientWidth).height(h.clientHeight)); document.addEventListener('visibilitychange', () => document.hidden ? g.pauseAnimation() : g.resumeAnimation());
+} catch (e) { console.warn('地球を読み込めませんでした', e); } };
+document.readyState === 'complete' ? load() : addEventListener('load', load);
+</script>
 </body>
 </html>

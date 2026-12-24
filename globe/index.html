@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- History OS 人物地球。土台は 2026-11 の人物地球（左＝同じ年の出来事と同時代の人／右＝FOCUS PERSON／下いっぱいの年代バー）。
+     画面は base/、中身は world/data と data/。言語は ?lang=en で英語。 -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>人物地球 — History OS</title>
+<meta name="description" content="人物を選ぶと、その一生を軸に、同じ年に生きていた人と、世界で起きていたことが、ひとつの地球の上に見えます。">
+<meta property="og:type" content="website"><meta property="og:site_name" content="History OS">
+<meta property="og:title" content="人物地球 — History OS">
+<meta property="og:description" content="人物を選ぶと、同じ時代を生きた人と、世界の出来事が、ひとつの地球の上に見えます。">
+<meta property="og:url" content="https://historyos.org/globe/">
+<link rel="canonical" href="https://historyos.org/globe/">
+<link rel="stylesheet" href="../base/style.css?v=20261225">
+</head>
+<body>
+<div id="globeViz"><p id="gmsg">地球を読み込んでいます</p></div>
+<div id="japanMap" hidden></div>
+
+<header class="title"><h1 id="tName">History OS</h1><p id="tSub">HISTORY OS</p></header>
+
+<div id="find"><a id="home" href="../" title="History OS の表紙へ">HISTORY OS</a><input id="q" type="search" autocomplete="off" placeholder="人物・出来事・国・年を探す" aria-label="人物・出来事・国・年を探す" aria-controls="hits"><div id="hits" role="listbox" hidden></div></div>
+
+<nav id="tools" aria-label="表示の切り替え">
+  <div class="seg view"><button class="tgl" data-view="WORLD"><span>WORLD </span>地球</button><button class="tgl" data-view="JAPAN"><span>JAPAN </span>日本</button></div>
+  <button class="tgl" id="geoBtn" aria-expanded="false">地球の層</button><a class="tgl" id="langBtn" href="?lang=en" hreflang="en">EN</a>
+  <span class="brk"></span>
+  <button class="tgl wide" id="askBtn" aria-expanded="false">問いから歩く ▾</button><button class="tgl" id="focusBtn" aria-expanded="false">FOCUS ▾</button><button class="tgl" id="deskBtn">机<span id="pinN"></span></button><button class="tgl" id="moreBtn" aria-expanded="false" aria-label="そのほか">…</button>
+  <div class="menu" id="askMenu" hidden></div><div class="menu" id="focusMenu" hidden></div>
+  <div class="menu" id="moreMenu" hidden><button class="mi" id="diceBtn"><b>どこかの年へ跳ぶ</b><small>思いがけない出来事を開きます</small></button><button class="mi" id="resetBtn"><b>カードの配置を戻す</b><small>動かした欄と、文字の大きさを元に戻します</small></button><button class="mi" data-cover="open"><b>この画面の見方</b></button><button class="mi" data-cover="src"><b>出典と、確かさ</b></button></div>
+</nav>
+
+<div class="col left" id="colL">
+  <section class="panel ev-panel" id="pEv"><h2 class="sec hd">SAME YEAR <span id="evSub"></span></h2><div class="list" id="evList"></div></section>
+  <section class="panel pl-panel" id="pPl"><h2 class="sec hd">CONTEMPORARIES <span id="plSub"></span></h2><div class="seg gen" id="gen"></div><div class="list" id="plList"></div></section>
+</div>
+<div class="col right" id="colR">
+  <section class="panel fp-panel" id="pFp"><h2 class="sec hd">FOCUS PERSON</h2><div class="list" id="fpBody"><div id="fpHead"></div><div id="lifeList"></div></div></section>
+  <section class="panel lk-panel" id="pLk"><h2 class="sec hd"><button data-lk="p">P-LINK <span>人</span></button><button data-lk="w">W-LINK <span>出来事</span></button></h2><div class="list" id="rlList"></div><div class="list" id="wlList" hidden></div></section>
+</div>
+<section class="panel geo-panel" id="pGeo" hidden><h2 class="sec hd">EARTH LAYERS <span>地球の層</span></h2><div class="list" id="geoBody"></div></section>
+
+<div id="cards"></div>
+<section id="walk" class="box" hidden aria-live="polite"></section>
+<section id="cover" class="box" hidden></section>
+
+<section id="tlBar" aria-label="年代バー"><div id="tlGrip" title="上へ引くと、帯が広がります"></div>
+  <div class="tl-head"><b id="tlYear"></b><span id="tlEra"></span>
+    <div class="ctl"><button class="zb" id="prev" aria-label="前の年へ">‹</button><button class="zb" id="next" aria-label="次の年へ">›</button><button class="tgl play" id="play">交点の旅 ▶</button><span class="zoom"><button class="zb" id="zout" aria-label="年代を縮小">−</button><span id="span"></span><button class="zb" id="zin" aria-label="年代を拡大">＋</button></span>
+      <select id="era" class="tgl" aria-label="見る時代"><option value="">時代を選ぶ</option><option value="me">この人の一生</option><option value="-70000,2026">全体</option><option value="-3500,500">古代</option><option value="500,1500">中世</option><option value="1500,1850">近世</option><option value="1850,2026">近代から</option></select>
+      <button class="tgl" id="rowsBtn" aria-expanded="false">帯で並べる ▲</button></div></div>
+  <div id="rowsHead"><div class="seg" id="mode"><button class="tgl" data-mode="people">人物の帯</button><button class="tgl" data-mode="flow">出来事の流れ</button></div><select id="pick" class="tgl" aria-label="しぼりこむ"></select><span id="cap"></span></div>
+  <svg id="tl" role="slider" tabindex="0" aria-label="年" aria-valuemin="-70000" aria-valuemax="2026"></svg>
+  <div id="rows"><div id="plot"></div></div><i id="line"></i>
+</section>
+
+<footer class="legend"><span><i style="background:var(--focus)"></i>主軸の人</span><span><i style="background:#fff"></i>選んだ人</span><span><i style="background:var(--world)"></i>出来事</span><span><i style="background:var(--rel)"></i>つながり</span><span><i style="background:#e6ecf188"></i>この年に生きていた人（関係は意味しません）</span><span class="cr" id="credit"></span></footer>
+<nav id="tabs"><button data-tab="ev">この年</button><button data-tab="pl">同時代</button><button data-tab="fp">人物</button><button data-tab="lk">つながり</button><button data-tab="">地球</button></nav>
+
+<section id="desk" hidden aria-label="机"><div id="dbar"><b>机</b><span>留めたものを並べて、比べて、書きとめる場所です。見出しをつかむと動きます</span><button id="dmd">書いたものを写す</button><button id="dtidy">並べ直す</button><button id="dclose">閉じる</button></div><svg id="dlinks"></svg><div id="dcards"></div></section>
+<div id="toast" role="status"></div>
+<noscript>この地球儀を動かすには、JavaScript が要ります。</noscript>
+<script type="module" src="../base/app.js?v=20261225"></script>
+</body>
+</html>
