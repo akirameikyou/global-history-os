@@ -1,44 +1,56 @@
-id,replaces_id,scope,country,name,name_en,place,place_en,place_url,address,schedule,schedule_en,url,lat,lng,founded_year,founded_month,founded_year_source,source,schedule_url
+id,replaces_id,scope,country,name,name_en,place,place_en,place_url,address,schedule,schedule_en,url,lat,lng,founded_year,founded_month,founded_year_source,source,schedule_url,social_url
 REQ-0001,JP-39-018,jp,,合氣道 土佐清水道場,Aikido Tosashimizu Dojo,旧清水中学校格技館,Former Shimizu Junior High School martial arts hall,http://scrum-2004.net/gymnasium/,高知県土佐清水市浦尻4-1,"毎週火曜日・土曜日　18:00〜19:30
 毎週木曜日　9:30〜11:00","Tuesdays and Saturdays 18:00–19:30
-Thursdays 9:30–11:00",https://aikido-tosashimizu.com/,32.780334,132.970093,2021,5,道場からの申告（2026-12-11）,道場からの掲載のお申し出（2026-12-11）・座標は国土地理院の住所検索（浦尻4番1号）,
-REQ-0002,AU-0050,world,,Caulfield Dojo,Caulfield Dojo,Glen Huntly（メルボルン）,"Glen Huntly, Melbourne",,,,,https://aikidomelbourne.org.au,-37.8892258,145.0418062,,,,"道場からの掲載の了承（2026-12-16、メールの返信） / Permission from the dojo (email reply, 16 Dec 2026)",
+Thursdays 9:30–11:00",https://aikido-tosashimizu.com/,32.780334,132.970093,2021,5,道場からの申告（2026-12-11）,道場からの掲載のお申し出（2026-12-11）・座標は国土地理院の住所検索（浦尻4番1号）,,
+REQ-0002,AU-0050,world,,Caulfield Dojo,Caulfield Dojo,Glen Huntly（メルボルン）,"Glen Huntly, Melbourne",,,,,https://aikidomelbourne.org.au,-37.8892258,145.0418062,,,,"道場からの掲載の了承（2026-12-16、メールの返信） / Permission from the dojo (email reply, 16 Dec 2026)",,
 REQ-0003,NZ-0003,world,,Aikido Auckland Seishinkan,Aikido Auckland Seishinkan,オークランド（ニュージーランド）,"Auckland, New Zealand",,"110d Saint Lukes Road, Auckland, Auckland, 1025, New Zealand","月曜日　18:00〜19:00
 火曜日・木曜日　16:45〜20:00
 水曜日　18:00〜20:00
 土曜日　8:30〜11:30","Mondays 18:00–19:00
 Tuesdays and Thursdays 16:45–20:00
 Wednesdays 18:00–20:00
-Saturdays 8:30–11:30",https://aikidonz.com,-36.8846532,174.7381924,1994,,道場からの申告（2026-12-18、メールの返信）,"道場からの掲載の了承（2026-12-18、メールの返信） / Permission from the dojo (email reply, 18 Dec 2026)",
+Saturdays 8:30–11:30",https://aikidonz.com,-36.8846532,174.7381924,1994,,道場からの申告（2026-12-18、メールの返信）,"道場からの掲載の了承（2026-12-18、メールの返信） / Permission from the dojo (email reply, 18 Dec 2026)",,
 REQ-0004,FR-0026,world,,Paris Aïkido Club,Paris Aïkido Club,パリ（フランス）,"Paris, France",,"Gymnase Ortolan, 18 rue Ortolan, Paris 5e / Gymnase Amyot, 3 rue Amyot, Paris 5e","大人の稽古
 月曜日・水曜日　18:30〜20:00、20:00〜21:30
 火曜日　20:00〜21:30
 金曜日　18:30〜20:00、20:00〜21:30","Adults
 Mondays and Wednesdays 18:30–20:00 and 20:00–21:30
 Tuesdays 20:00–21:30
-Fridays 18:30–20:00 and 20:00–21:30",http://www.parisaikidoclub.com/spip/,48.8432593,2.3501954,1968,,道場からの申告（2026-12-18、メールの返信）,"道場からの掲載の了承（2026-12-18、メールの返信） / Permission from the dojo (email reply, 18 Dec 2026)",
-REQ-0005,BE-0004,world,,Union Belge d'Aïkido,Union Belge d'Aïkido,ブリュッセル（ベルギー）,"Brussels, Belgium",,"Av. Orban 225, 1150 Bruxelles",,,https://www.aikido-belgique.be/,50.8388965,4.4644745,1978,10,連盟からの申告（2026-12-20、メールの返信）,"連盟からの掲載の了承（2026-12-20、メールの返信） / Permission from the federation (email reply, 20 Dec 2026)",
-REQ-0006,SE-0083,world,,Stockholm Aikikai,Stockholm Aikikai,ストックホルム（スウェーデン）,"Stockholm, Sweden",,"Tellusborgshallen, Herbariegränd 15, Stockholm (temporary, while Brännkyrkahallen is being renovated)",,,http://www.stockholmaikikai.se/,59.3037364,18.0182673,1964,4,道場からの了承（2026-12-21、メールの返信。依頼で示した 1964年4月1日、道場のサイトによる）,"道場からの掲載の了承（2026-12-21、メールの返信） / Permission from the dojo (email reply, 21 Dec 2026)",
+Fridays 18:30–20:00 and 20:00–21:30",http://www.parisaikidoclub.com/spip/,48.8432593,2.3501954,1968,,道場からの申告（2026-12-18、メールの返信）,"道場からの掲載の了承（2026-12-18、メールの返信） / Permission from the dojo (email reply, 18 Dec 2026)",,
+REQ-0005,BE-0004,world,,Union Belge d'Aïkido,Union Belge d'Aïkido,ブリュッセル（ベルギー）,"Brussels, Belgium",,"Av. Orban 225, 1150 Bruxelles",,,https://www.aikido-belgique.be/,50.8388965,4.4644745,1978,10,連盟からの申告（2026-12-20、メールの返信）,"連盟からの掲載の了承（2026-12-20、メールの返信） / Permission from the federation (email reply, 20 Dec 2026)",,
+REQ-0006,SE-0083,world,,Stockholm Aikikai,Stockholm Aikikai,ストックホルム（スウェーデン）,"Stockholm, Sweden",,"Tellusborgshallen, Herbariegränd 15, Stockholm (temporary, while Brännkyrkahallen is being renovated)",,,http://www.stockholmaikikai.se/,59.3037364,18.0182673,1964,4,道場からの了承（2026-12-21、メールの返信。依頼で示した 1964年4月1日、道場のサイトによる）,"道場からの掲載の了承（2026-12-21、メールの返信） / Permission from the dojo (email reply, 21 Dec 2026)",,
 REQ-0007,,world,Argentina,Shizen Dojo Bariloche,Shizen Dojo Bariloche,バリローチェ（アルゼンチン）,"Bariloche, Argentina",,"Cre-Arte, Quaglia 540, Bariloche","合氣道（大人・初心者）　火曜日 19:00〜20:30、木曜日 18:30〜20:00
 合氣道（女性）　月曜日 18:00〜19:00
 合氣道（子ども）　火曜日 18:00〜19:00、木曜日 17:00〜18:00
 居合道　木曜日 17:00〜18:30","Aikido (adults and beginners): Tuesdays 19:00–20:30, Thursdays 18:30–20:00
 Aikido (women): Mondays 18:00–19:00
 Aikido (children): Tuesdays 18:00–19:00, Thursdays 17:00–18:00
-Iaido: Thursdays 17:00–18:30",https://asaikido.com.ar/dojos/shizen-dojo-bariloche.html,-41.1373533,-71.3088613,2009,,道場からの申告（2026-12-23、メッセージの返信）,"道場からの掲載の了承（2026-12-20、メールの返信） / Permission from the dojo (email reply, 20 Dec 2026)",
-REQ-0008,PH-0029,world,,Makati Aikido Club,Makati Aikido Club,マカティ（フィリピン）／仮の会場（追ってお知らせがあるまで）,"Makati City, Philippines",,"Temporary venue (until further notice): Ground Floor, FEU Makati Campus, Gil Puyat Avenue corner Geronimo Street, Makati City",月曜日・水曜日・金曜日・土曜日　18:30〜20:00,"Mondays, Wednesdays, Fridays and Saturdays 18:30–20:00",https://www.makatiaikidoclub.com,14.5619887,121.0172341,1983,2,道場の公式サイト（掲載の依頼で示した年）,"道場からの掲載の了承（2026-12-21、メールの返信） / Permission from the dojo (email reply, 21 Dec 2026)",
+Iaido: Thursdays 17:00–18:30",https://asaikido.com.ar/dojos/shizen-dojo-bariloche.html,-41.1373533,-71.3088613,2009,,道場からの申告（2026-12-23、メッセージの返信）,"道場からの掲載の了承（2026-12-20、メールの返信） / Permission from the dojo (email reply, 20 Dec 2026)",,
+REQ-0008,PH-0029,world,,Makati Aikido Club,Makati Aikido Club,マカティ（フィリピン）／仮の会場（追ってお知らせがあるまで）,"Makati City, Philippines",,"Temporary venue (until further notice): Ground Floor, FEU Makati Campus, Gil Puyat Avenue corner Geronimo Street, Makati City",月曜日・水曜日・金曜日・土曜日　18:30〜20:00,"Mondays, Wednesdays, Fridays and Saturdays 18:30–20:00",https://www.makatiaikidoclub.com,14.5619887,121.0172341,1983,2,道場の公式サイト（掲載の依頼で示した年）,"道場からの掲載の了承（2026-12-21、メールの返信） / Permission from the dojo (email reply, 21 Dec 2026)",,
 REQ-0009,DK-0009,world,,Copenhagen Aiki Shuren Dojo,Copenhagen Aiki Shuren Dojo,コペンハーゲン（デンマーク）,"Copenhagen, Denmark",,"Seidokan Japan Center, Valbygårdsvej 36 A, 2500 Valby","月曜日・水曜日・金曜日　9:30〜10:30
 火曜日・木曜日　17:30〜19:00、19:00〜20:00","Mondays, Wednesdays and Fridays 9:30–10:30
-Tuesdays and Thursdays 17:30–19:00 and 19:00–20:00",https://www.aiki-shuren-dojo.com/,55.660307,12.522443,2003,,道場からの了承（2026-12-21、メールの返信。依頼で示した年）,"道場からの掲載の了承（2026-12-21、メールの返信） / Permission from the dojo (email reply, 21 Dec 2026)",
-REQ-0010,NL-0053,world,,Aikikai Aikido Amsterdam,Aikikai Aikido Amsterdam,アムステルダム（オランダ）,"Amsterdam, Netherlands",,,,,https://aikido-amsterdam.nl/,52.3525853,4.8768628,,,,"道場からの掲載の了承（2026-12-22、メールの返信） / Permission from the dojo (email reply, 22 Dec 2026)",
-REQ-0011,CA-0066,world,,Aikido Seishinkai,Aikido Seishinkai,マーカム（カナダ）,"Markham, Canada",,,,,https://aikidoseishinkai.ca/,43.8300223,-79.3545407,,,,"道場からの掲載の了承（2026-12-22、メールの返信） / Permission from the dojo (email reply, 22 Dec 2026)",
-REQ-0012,GB-0018,world,,Furinkazan Aikido,Furinkazan Aikido,テルフォード（イギリス）,"Telford, United Kingdom",,"Kyu Shin Kai Martial Arts Centre, Court Works Industrial Estate, Bridgnorth Road, Madeley, Telford TF7 4JB",,,http://www.furinkazan.co.uk/,52.643779,-2.445279,2007,,道場からの了承（2026-12-22、メールの返信）,"道場からの掲載の了承（2026-12-22、メールの返信） / Permission from the dojo (email reply, 22 Dec 2026)",
-REQ-0013,GR-0016,world,,Aikido of Athens,Aikido of Athens,アテネ（ギリシャ）,"Athens, Greece",,"Chrysippou 30, Zografou, Athens 15773",,,http://www.aikidoathens.gr/,37.9804316,23.7673418,1990,,道場の公式サイト（掲載の依頼で示した年）,"道場からの掲載の了承（2026-12-22、メールの返信） / Permission from the dojo (email reply, 22 Dec 2026)",
-REQ-0014,AU-0005,world,,Newcastle Aikikai,Newcastle Aikikai,ニューカッスル（オーストラリア）,"Newcastle, Australia",,"7 Bennett Street, Hamilton, Newcastle NSW 2303",,,https://www.newcastleaikido.com,-32.9190409,151.7469547,2006,,道場の公式サイト（掲載の依頼で示した年）,"道場からの掲載の了承（2026-12-23、メールの返信） / Permission from the dojo (email reply, 23 Dec 2026)",
+Tuesdays and Thursdays 17:30–19:00 and 19:00–20:00",https://www.aiki-shuren-dojo.com/,55.660307,12.522443,2003,,道場からの了承（2026-12-21、メールの返信。依頼で示した年）,"道場からの掲載の了承（2026-12-21、メールの返信） / Permission from the dojo (email reply, 21 Dec 2026)",,
+REQ-0010,NL-0053,world,,Aikikai Aikido Amsterdam,Aikikai Aikido Amsterdam,アムステルダム（オランダ）,"Amsterdam, Netherlands",,"Heinzestraat 9, 1071 SK Amsterdam","火曜日　18:30〜20:00（一般）、20:00〜22:00（上級者）
+水曜日・木曜日　18:30〜20:00（一般）
+金曜日　18:30〜19:30（子ども）
+土曜日・日曜日　10:30〜12:00（一般）","Tuesdays 18:30–20:00 (open class) and 20:00–22:00 (seniors)
+Wednesdays and Thursdays 18:30–20:00 (open class)
+Fridays 18:30–19:30 (children)
+Saturdays and Sundays 10:30–12:00 (open class)",https://aikido-amsterdam.nl/,52.3525853,4.8768628,2001,,道場からの了承（2026-12-23、メールの返信）,"道場からの掲載の了承（2026-12-22、メールの返信） / Permission from the dojo (email reply, 22 Dec 2026)",,
+REQ-0011,CA-0066,world,,Aikido Seishinkai,Aikido Seishinkai,マーカム（カナダ）,"Markham, Canada",,,,,https://aikidoseishinkai.ca/,43.8300223,-79.3545407,,,,"道場からの掲載の了承（2026-12-22、メールの返信） / Permission from the dojo (email reply, 22 Dec 2026)",,
+REQ-0012,GB-0018,world,,Furinkazan Aikido,Furinkazan Aikido,テルフォード（イギリス）,"Telford, United Kingdom",,"Kyu Shin Kai Martial Arts Centre, Court Works Industrial Estate, Bridgnorth Road, Madeley, Telford TF7 4JB",,,http://www.furinkazan.co.uk/,52.643779,-2.445279,2007,,道場からの了承（2026-12-22、メールの返信）,"道場からの掲載の了承（2026-12-22、メールの返信） / Permission from the dojo (email reply, 22 Dec 2026)",,
+REQ-0013,GR-0016,world,,Aikido of Athens,Aikido of Athens,アテネ（ギリシャ）,"Athens, Greece",,"Chrysippou 30, Zografou, Athens 15773",,,http://www.aikidoathens.gr/,37.9804316,23.7673418,1990,,道場の公式サイト（掲載の依頼で示した年）,"道場からの掲載の了承（2026-12-22、メールの返信） / Permission from the dojo (email reply, 22 Dec 2026)",,
+REQ-0014,AU-0005,world,,Newcastle Aikikai,Newcastle Aikikai,ニューカッスル（オーストラリア）,"Newcastle, Australia",,"7 Bennett Street, Hamilton, Newcastle NSW 2303",,,https://www.newcastleaikido.com,-32.9190409,151.7469547,2006,,道場の公式サイト（掲載の依頼で示した年）,"道場からの掲載の了承（2026-12-23、メールの返信） / Permission from the dojo (email reply, 23 Dec 2026)",,
 REQ-0015,GB-0097,world,,Shun Poo Kan,Shun Poo Kan,トライスル（イギリス）,"Trysull, United Kingdom",,"Trysull Pavilion, Woodford Lane, Trysull, WV5 7HW","月曜日・火曜日・水曜日・金曜日　19:30〜21:00
 日曜日　10:30〜12:00","Mondays, Tuesdays, Wednesdays and Fridays 19:30–21:00
-Sundays 10:30–12:00",https://www.shunpookan-aikido.org.uk,52.5422262,-2.2210273,1977,,道場からの了承（2026-12-23、メールの返信）,"道場からの掲載の了承（2026-12-23、メールの返信） / Permission from the dojo (email reply, 23 Dec 2026)",
-REQ-0016,CH-0024,world,,Aikikai Basel,Aikikai Basel,バーゼル（スイス）,"Basel, Switzerland",,"Horburgstrasse 22, 4057 Basel",,,https://www.aikikaibs.ch/,47.5706238,7.5914843,,,,"道場からの掲載の了承（2026-12-23、メールの返信） / Permission from the dojo (email reply, 23 Dec 2026)",
-REQ-0017,GB-0013,world,,The Budokwai,The Budokwai,ロンドン（イギリス）,"London, United Kingdom",,,,,https://budokwai.co.uk/aikido,51.4866244,-0.1806800,,,,"道場からの掲載の了承（2026-12-17、メールの返信） / Permission from the dojo (email reply, 17 Dec 2026)",
-REQ-0018,GB-0012,world,,Ki No Nagare Aikido Dojo,Ki No Nagare Aikido Dojo,ロンドン（イギリス）,"London, United Kingdom",,,,,https://www.aikikai.london/,51.5131904,-0.1523878,,,,"道場からの掲載の了承（2026-12-17、メールの返信） / Permission from the dojo (email reply, 17 Dec 2026)",
-REQ-0019,CH-0038,world,,Aikido Ikeda Dojo Zürich,Aikido Ikeda Dojo Zürich,チューリッヒ（スイス）,"Zürich, Switzerland",,"Hardturmstrasse 100, 8005 Zürich",月曜日・火曜日・水曜日・金曜日・土曜日,"Mondays, Tuesdays, Wednesdays, Fridays and Saturdays",https://aikido-ikeda.ch/,47.3926882,8.5165838,2003,4,道場からの了承（2026-12-23、メールの返信）,"道場からの掲載の了承（2026-12-23、メールの返信） / Permission from the dojo (email reply, 23 Dec 2026)",https://aikido-ikeda.ch/wp-content/uploads/2026/03/Stundenplan-2026.pdf
+Sundays 10:30–12:00",https://www.shunpookan-aikido.org.uk,52.5422262,-2.2210273,1977,,道場からの了承（2026-12-23、メールの返信）,"道場からの掲載の了承（2026-12-23、メールの返信） / Permission from the dojo (email reply, 23 Dec 2026)",,
+REQ-0016,CH-0024,world,,Aikikai Basel,Aikikai Basel,バーゼル（スイス）,"Basel, Switzerland",,"Horburgstrasse 22, 4057 Basel",,,https://www.aikikaibs.ch/,47.5706238,7.5914843,,,,"道場からの掲載の了承（2026-12-23、メールの返信） / Permission from the dojo (email reply, 23 Dec 2026)",,
+REQ-0017,GB-0013,world,,The Budokwai,The Budokwai,ロンドン（イギリス）,"London, United Kingdom",,,,,https://budokwai.co.uk/aikido,51.4866244,-0.1806800,,,,"道場からの掲載の了承（2026-12-17、メールの返信） / Permission from the dojo (email reply, 17 Dec 2026)",,
+REQ-0018,GB-0012,world,,Ki No Nagare Aikido Dojo,Ki No Nagare Aikido Dojo,ロンドン（イギリス）,"London, United Kingdom",,,,,https://www.aikikai.london/,51.5131904,-0.1523878,,,,"道場からの掲載の了承（2026-12-17、メールの返信） / Permission from the dojo (email reply, 17 Dec 2026)",,
+REQ-0019,CH-0038,world,,Aikido Ikeda Dojo Zürich,Aikido Ikeda Dojo Zürich,チューリッヒ（スイス）,"Zürich, Switzerland",,"Hardturmstrasse 100, 8005 Zürich",月曜日・火曜日・水曜日・金曜日・土曜日,"Mondays, Tuesdays, Wednesdays, Fridays and Saturdays",https://aikido-ikeda.ch/,47.3926882,8.5165838,2003,4,道場からの了承（2026-12-23、メールの返信）,"道場からの掲載の了承（2026-12-23、メールの返信） / Permission from the dojo (email reply, 23 Dec 2026)",https://aikido-ikeda.ch/wp-content/uploads/2026/03/Stundenplan-2026.pdf,
+REQ-0020,PH-0024,world,,Aikido Iloilo,Aikido Iloilo,イロイロ（フィリピン）,"Iloilo, Philippines",https://www.aikidoiloilo.org/kai-to-dojo,,,,https://www.aikidoiloilo.org/,10.6921209,122.5737518,2023,,道場からの了承（2026-12-24、メールの返信）,"道場からの掲載の了承（2026-12-24、メールの返信） / Permission from the dojo (email reply, 24 Dec 2026)",https://www.aikidoiloilo.org/kai-to-dojo,https://www.facebook.com/aikirung
+REQ-0021,EE-0002,world,,AGATSU,AGATSU,タリン（エストニア）,"Tallinn, Estonia",,"Kristiine spordimaja, Sõpruse puiestee 161, Tallinn","大人：月曜日・水曜日　19:00〜21:00、木曜日　18:30〜20:30
+子ども：水曜日　19:00〜20:00、木曜日　18:30〜19:30","Adults: Mondays and Wednesdays 19:00–21:00, Thursdays 18:30–20:30
+Children: Wednesdays 19:00–20:00, Thursdays 18:30–19:30",https://agatsu.ee/,59.4096119,24.7079726,,,,"道場からの掲載の了承（2026-12-24、メールの返信） / Permission from the dojo (email reply, 24 Dec 2026)",,
+REQ-0022,CH-0015,world,,Aïkido Club Meyrin,Aïkido Club Meyrin,メイラン（スイス）,"Meyrin, Switzerland",,,,,https://aikidomeyrin.ch/,46.2351655,6.0781712,,,,"道場からの掲載の了承（2026-12-24、メールの返信） / Permission from the dojo (email reply, 24 Dec 2026)",,
+REQ-0023,BM-0001,world,,Bermuda Aikikai,Bermuda Aikikai,ウォリック（バミューダ）,"Warwick, Bermuda",,"44 Ord Road, Warwick, WK10, Bermuda",,,https://www.bermudaaikikai.com/,32.2695333,-64.7968024,1983,,道場からの了承（2026-12-24、メールの返信）,"道場からの掲載の了承（2026-12-24、メールの返信） / Permission from the dojo (email reply, 24 Dec 2026)",,

@@ -131,7 +131,9 @@ def card(rid, d, city):
         rows.append(('Practice place', place))
     if d.get('url'):
         rows.append(('Official website', f'<a href="{e(d["url"])}" rel="noopener">{e(d["url"])}</a>'))
-    dl = ''.join(f'<dt>{e(k)}</dt><dd>{v if k in ("Official website", "Timetable") else e(v)}</dd>' for k, v in rows)
+    if d.get('socialUrl'):
+        rows.append(('Social media', f'<a href="{e(d["socialUrl"])}" rel="noopener">{e(d["socialUrl"])}</a>'))
+    dl = ''.join(f'<dt>{e(k)}</dt><dd>{v if k in ("Official website", "Timetable", "Social media") else e(v)}</dd>' for k, v in rows)
     ja = f'<div class="ja">{e(d["place"])}</div>' if d.get('place') and d.get('place') != d.get('placeEn') else ''
     return (f'<section class="card" id="{e(slug(d.get("nameEn") or d["name"]))}"><h3>{e(d.get("nameEn") or d["name"])}</h3>{ja}'
             f'<dl>{dl}</dl><div class="src">Source: {e(en_source(d.get("source", "")))}</div></section>')
