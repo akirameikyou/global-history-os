@@ -1,348 +1,65 @@
-<!DOCTYPE html>
+<!doctype html>
+<!-- History OS 基本版（historyos.org の入口）。画面は base/、中身は world/data と data/。
+     画面の文法は北斎・万次郎・合氣道 Focus と同じ：上中央の題／左 WORLD EVENTS・W-LINK／右 FOCUS PERSON・P-LINK／中央下の年代バー／最下部の凡例。 -->
 <html lang="ja">
-
 <head>
-
-<meta charset="UTF-8" />
-
-<meta
-name="viewport"
-content="width=device-width, initial-scale=1.0"
-/>
-
-<title>GLOBAL HISTORY MAP</title>
-
-<style>
-
-html,
-body{
-
-margin:0;
-padding:0;
-
-width:100%;
-height:100%;
-
-overflow:hidden;
-
-background:#000;
-
-font-family:
-"Noto Sans JP",
-sans-serif;
-
-color:white;
-
-}
-
-/* =========================
-GLOBE
-========================= */
-
-#globeViz{
-
-position:fixed;
-
-inset:0;
-
-z-index:1;
-
-}
-
-/* =========================
-TITLE
-========================= */
-
-.title{
-
-position:absolute;
-
-top:20px;
-
-left:50%;
-
-transform:translateX(-50%);
-
-z-index:10;
-
-text-align:center;
-
-pointer-events:none;
-
-}
-
-.title h1{
-
-margin:0;
-
-font-size:64px;
-
-font-weight:700;
-
-letter-spacing:8px;
-
-}
-
-.title p{
-
-margin-top:12px;
-
-font-size:14px;
-
-letter-spacing:5px;
-
-color:#46dfff;
-
-}
-
-/* =========================
-LEFT PANEL
-========================= */
-
-.events-panel{
-
-position:absolute;
-
-left:20px;
-
-top:120px;
-
-width:340px;
-
-height:560px;
-
-border:1px solid
-rgba(255,255,255,0.08);
-
-background:
-rgba(0,0,0,0.35);
-
-backdrop-filter:
-blur(8px);
-
-z-index:20;
-
-padding:24px;
-
-box-sizing:border-box;
-
-overflow:auto;
-
-}
-
-.events-panel h2{
-
-margin:0 0 30px 0;
-
-font-size:18px;
-
-letter-spacing:4px;
-
-color:#46dfff;
-
-}
-
-/* =========================
-EVENT ITEM
-========================= */
-
-.event-item{
-
-position:relative;
-
-padding-left:20px;
-
-margin-bottom:36px;
-
-}
-
-.event-item::before{
-
-content:'';
-
-position:absolute;
-
-left:0;
-top:0;
-
-width:2px;
-height:60px;
-
-background:#46dfff;
-
-}
-
-.event-year{
-
-font-size:18px;
-
-color:#46dfff;
-
-margin-bottom:10px;
-
-}
-
-.event-title{
-
-font-size:16px;
-
-line-height:1.6;
-
-}
-
-/* =========================
-TIMELINE
-========================= */
-
-.timeline{
-
-position:absolute;
-
-bottom:80px;
-
-left:50%;
-
-transform:translateX(-50%);
-
-width:60%;
-
-z-index:30;
-
-}
-
-#eraSlider{
-
-width:100%;
-
-}
-
-#yearLabel{
-
-text-align:center;
-
-margin-top:22px;
-
-font-size:56px;
-
-color:#46dfff;
-
-letter-spacing:6px;
-
-}
-
-/* =========================
-LABELS
-========================= */
-
-#labelsLayer{
-
-position:fixed;
-
-inset:0;
-
-pointer-events:none;
-
-z-index:15;
-
-}
-
-.city-label{
-
-position:absolute;
-
-transform:
-translate(-50%,-50%);
-
-color:white;
-
-font-size:18px;
-
-font-weight:700;
-
-text-shadow:
-0 0 10px #000,
-0 0 20px #000;
-
-white-space:nowrap;
-
-}
-
-</style>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>History OS — ひとつの地球、ひとつの時間</title>
+<meta name="description" content="日本史と世界史を分けずに、ひとつの地球とひとつの時間の上に置いた歴史の地球儀。人物を選ぶと、その年に生きていた人、起きていたこと、出来事どうしのつながりが見えます。">
+<meta property="og:type" content="website"><meta property="og:site_name" content="History OS">
+<meta property="og:title" content="History OS — ひとつの地球、ひとつの時間">
+<meta property="og:description" content="人物を選ぶと、同じ時代を生きた人と、世界の出来事が、ひとつの地球の上に見えます。">
+<meta property="og:url" content="https://historyos.org/">
+<link rel="canonical" href="https://historyos.org/">
+<link rel="stylesheet" href="./base/style.css?v=20261224">
 </head>
-
 <body>
+<div id="globeViz"><p id="gmsg">地球を読み込んでいます</p></div>
+<div id="japanMap" hidden></div>
 
-<!-- =========================
-GLOBE
-========================= -->
+<header class="title"><h1 id="tName">History OS</h1><p id="tSub">HISTORY OS</p></header>
 
-<div id="globeViz"></div>
+<div id="find"><input id="q" type="search" autocomplete="off" placeholder="人・出来事・国・年を探す" aria-label="人・出来事・国・年を探す" aria-controls="hits"><div id="hits" role="listbox" hidden></div></div>
 
-<!-- =========================
-LABELS
-========================= -->
+<nav id="tools" aria-label="表示の切り替え">
+  <div class="seg view"><button class="tgl" data-view="WORLD"><span>WORLD </span>地球</button><button class="tgl" data-view="JAPAN"><span>JAPAN </span>日本<span>詳細</span></button></div>
+  <button class="tgl" id="deskBtn">机<span id="pinN"></span></button>
+  <span class="brk"></span>
+  <button class="tgl wide" id="askBtn" aria-expanded="false">問いから歩く ▾</button><button class="tgl" id="focusBtn" aria-expanded="false">FOCUS ▾</button><button class="tgl" id="srcBtn">出典</button>
+  <div class="menu" id="askMenu" hidden></div><div class="menu" id="focusMenu" hidden></div>
+</nav>
 
-
-<!-- =========================
-TITLE
-========================= -->
-
-<div class="title">
-
-<h1>
-GLOBAL HISTORY MAP
-</h1>
-
-<p>
-HISTORY OPERATING SYSTEM
-</p>
-
+<div class="col left" id="colL">
+  <section class="panel ev-panel" id="pEv"><h2 class="sec">WORLD EVENTS <span id="evSub"></span></h2><div class="list" id="evList"></div></section>
+  <section class="panel wl-panel" id="pWl"><h2 class="sec">W-LINK <span id="wlSub"></span></h2><div class="list" id="wlList"></div></section>
+</div>
+<div class="col right" id="colR">
+  <section class="panel fp-panel" id="pFp"><div id="fpHead"></div><div class="list" id="lifeList"></div></section>
+  <section class="panel pl-panel" id="pPl"><h2 class="sec"><button id="plFold" aria-expanded="true">P-LINK <span>人のつながり</span><i></i></button></h2><div class="seg gen" id="gen"></div><div class="list" id="plList"></div></section>
 </div>
 
-<!-- =========================
-LEFT PANEL
-========================= -->
+<div id="cards"></div>
+<section id="walk" class="box" hidden aria-live="polite"></section>
+<section id="cover" class="box" hidden></section>
 
-<div class="events-panel">
+<section id="tlBar" aria-label="年代バー">
+  <div class="tl-head"><b id="tlYear"></b><span id="tlEra"></span>
+    <div class="ctl"><button class="zb" id="prev" aria-label="前の年へ">‹</button><button class="zb play" id="play" aria-label="一生を自動でたどる">▶</button><button class="zb" id="next" aria-label="次の年へ">›</button><button class="zb" id="zin" aria-label="年代を拡大">＋</button><button class="zb" id="zout" aria-label="年代を縮小">−</button>
+      <select id="era" class="tgl" aria-label="見る時代"><option value="">時代を選ぶ</option><option value="me">この人の一生</option><option value="-70000,2026">全体</option><option value="-3500,500">古代</option><option value="500,1500">中世</option><option value="1500,1850">近世</option><option value="1850,2026">近代から</option></select>
+      <button class="tgl" id="rowsBtn" aria-expanded="false">帯で並べる ▲</button></div></div>
+  <div id="rowsHead"><div class="seg" id="mode"><button class="tgl" data-mode="people">人物の帯</button><button class="tgl" data-mode="flow">出来事の流れ</button></div><select id="pick" class="tgl" aria-label="しぼりこむ"></select><span id="cap"></span></div>
+  <svg id="tl" role="slider" tabindex="0" aria-label="年" aria-valuemin="-70000" aria-valuemax="2026"></svg>
+  <div id="rows"><div id="plot"></div></div><i id="line"></i>
+</section>
 
-<h2>
-WORLD EVENTS
-</h2>
+<p id="hint">線の近くを引く＝年を動かす ／ 背景を引く＝年代を動かす ／ 押す＝その年へ</p>
+<footer class="legend"><span><i style="background:var(--focus)"></i>主軸の人</span><span><i style="background:#fff"></i>選んだ人</span><span><i style="background:var(--world)"></i>出来事</span><span><i style="background:var(--rel)"></i>つながり</span><span><i style="background:#e6ecf188"></i>この年に生きていた人（関係は意味しません）</span><span><b>国名</b>この年にあった国と時代</span><span class="cr" id="credit">地球：NASA Blue Marble</span></footer>
+<nav id="tabs"><button data-tab="ev">出来事</button><button data-tab="wl">つながり</button><button data-tab="fp">人物</button><button data-tab="pl">P-LINK</button><button data-tab="">地球</button></nav>
 
-<div id="eventsList"></div>
-
-</div>
-
-<!-- =========================
-TIMELINE
-========================= -->
-
-<div class="timeline">
-
-<input
-type="range"
-id="eraSlider"
-min="1800"
-max="1900"
-value="1841"
-/>
-
-<div id="yearLabel">
-1841
-</div>
-
-</div>
-
-<!-- =========================
-MAIN
-========================= -->
-
-<script
-type="module"
-src="./main.js"
-></script>
-
+<section id="desk" hidden aria-label="机"><div id="dbar"><b>机</b><span>留めたものを並べて、比べて、書きとめる場所です。見出しをつかむと動きます</span><button id="dmd">書いたものを写す</button><button id="dtidy">並べ直す</button><button id="dclose">閉じる</button></div><svg id="dlinks"></svg><div id="dcards"></div></section>
+<div id="toast" role="status"></div>
+<noscript>この地球儀を動かすには、JavaScript が要ります。</noscript>
+<script type="module" src="./base/app.js?v=20261224"></script>
 </body>
-
 </html>
