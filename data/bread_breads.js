@@ -897,7 +897,7 @@ export const breadKinds = [
    {
     "from": 1500,
     "to": 1500,
-    "label": "1500年ごろ（語り）",
+    "label": "1500年ごろ（伝承）",
     "text_ja": "ジェノヴァの司教が、婚礼や葬儀のミサの最中にフォカッチャを食べる習慣をやめさせようとした、と語られる。",
     "kind": "record",
     "confidence": "narrative",
@@ -1574,7 +1574,7 @@ export const breadKinds = [
    {
     "from": 1477,
     "to": 1477,
-    "label": "1477年（語り）",
+    "label": "1477年（伝承）",
     "text_ja": "バート・ウーラハのパン職人が、死刑を言い渡され「日が三度差し通るパン」を作れば許すと言われて考えた、という伝説。",
     "kind": "record",
     "confidence": "narrative",
@@ -1604,7 +1604,7 @@ export const breadKinds = [
    {
     "from": 1839,
     "to": 1839,
-    "label": "1839年（語り）",
+    "label": "1839年（伝承）",
     "text_ja": "ミュンヘンのパン職人が砂糖水と間違えて灰汁（アルカリ液）を塗り、茶色いラウゲンブレッツェルが生まれた、という話。",
     "kind": "material",
     "confidence": "narrative",

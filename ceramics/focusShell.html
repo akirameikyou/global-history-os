@@ -6,7 +6,7 @@
        ・光源4つ（原料・火・写し・運ぶ）。点けたら「何を影に沈めたか」を名前で言う
        ・地の層は「地面」：地のダイヤル（なし／高さ・水深／岩）＋流れ（海流）。光源→地の一方向の連動（見える・戻せる・手動で外れる）
        ・地の層の素性6項目（出典・ライセンス・確かさ・時間の性質・解像度・加工）から UI を出す（geoBase@1）
-       ・確かさ3段：確定（塗り）／幅（輪）／語り（破線）。未確認は載せない
+       ・確かさ3段：確定（塗り）／幅（輪）／伝承（破線）。未確認は載せない
      原則：年カーソル ≠ 年代バーの表示幅 ≠ カメラ。カメラは「地点を見る」「日本を見る」を押した時だけ動く。 -->
 <html lang="ja"><head>
 <meta charset="utf-8">
@@ -270,7 +270,7 @@
 <div class="legend">
   <span><i style="background:#d9a77a"></i>確定</span>
   <span><i style="border:1.5px solid #e0b45f"></i>幅</span>
-  <span><i style="border:1.5px dashed #d8b4f0"></i>語り</span>
+  <span><i style="border:1.5px dashed #d8b4f0"></i>伝承</span>
   <span><i style="border:1.5px solid #b9e3c6;border-radius:1px"></i>日本の窯業地（市町の代表点）</span>
   <span>試作 M1-0：未確認の出来事は載せていません</span>
 </div>
@@ -289,7 +289,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LENS = Object.fromEntries(LENSES.map(l => [l.id, l]));
 const GEOID = Object.fromEntries(GEO.map(g => [g.id, g]));
-const CONF_JA = { confirmed: '確定', range: '幅', narrative: '語り' };
+const CONF_JA = { confirmed: '確定', range: '幅', narrative: '伝承' };
 const PROV_JA = { primary: '一次資料', excavation: '発掘', measurement: '測定', institution: '博物館・公的機関', corporate: '企業の沿革', archive: '公文書館', secondary: '二次資料', tradition: '伝承' };
 const S = { lens: null, ground: 'none', flow: null, manual: false, link: null, sel: null, kiln: null, chapter: null, year: -16050, tab: 'events', japan: false };
 
@@ -635,7 +635,7 @@ $('infoBtn').onclick = () => {
   S.sel = null; S.kiln = null;
   openCard('ABOUT', '試作 M1-0（2026年11月）', 'この Focus について', '',
     `<p>動かせない土から生まれた器が、なぜ最も遠くまで運ばれ、どこでも写されたのか。陶磁器を食器に閉じず、土と石を火で変える技術（セラミック）として、焼成・発見と技術・デザインと文化・物流の筋でたどります。</p>
-     <div class="rs"><h4>確かさの3段</h4><p>確定＝証拠がはっきりしている。幅＝学説が割れている・推定。語り＝伝承・俗説。出典で確かめられなかった出来事は載せていません（いまは ${EVENTS.length} 件。候補は調査中）。</p>
+     <div class="rs"><h4>確かさの3段</h4><p>確定＝証拠がはっきりしている。幅＝学説が割れている・推定。伝承＝言い伝え・俗説。出典で確かめられなかった出来事は載せていません（いまは ${EVENTS.length} 件。候補は調査中）。</p>
      <h4>年の書き方</h4><p>「cal BP」は1950年から遡った較正年代です。年代バーでは西暦に直して置いています。</p>
      <h4>地の層</h4><p>地球の地面（高さ・水深、岩相、海流）は、すべての Focus が使える部品として別に持っています。各層の出典・ライセンス・加工は右の「地の層」の枠にあります。</p>
      <h4>ことば</h4>

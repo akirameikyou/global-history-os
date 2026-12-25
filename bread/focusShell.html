@@ -4,7 +4,7 @@
      主題型の決まりごと（bread-focus-001 の COMPOSITION／DECISIONS／DATA_SPEC）：
        ・年代バーは章ごとに目盛りが違う。各章の帯に「1目盛り＝○年」を常に出す（光源＝いまの縮尺が見えること）
        ・光源レンズ6つは観測者が動かす。押すとその構造だけが光り、他は影に沈む
-       ・確かさ3段：確定（塗り）／幅（輪）／語り（破線）。未確認は載せない
+       ・確かさ3段：確定（塗り）／幅（輪）／伝承（破線）。未確認は載せない
        ・カードは二段：台所の段（最初）／研究の段（開くと：学問・証拠・出典）
        ・系統パネル：パン小麦から遡る。Bゲノムの供与種は未発見＝空白のノード
      原則：年カーソル ≠ 年代バーの表示幅 ≠ カメラ。カメラは「地点を見る」「遡る」を押した時だけ動く。 -->
@@ -344,7 +344,7 @@
     <button class="tab" role="tab" data-tab="events" aria-selected="true">年表</button>
     <button class="tab" role="tab" data-tab="zukan" aria-selected="false">パン図鑑</button>
     <button class="tab" role="tab" data-tab="leavens" aria-selected="false">パン種</button>
-    <button class="tab" role="tab" data-tab="narr" aria-selected="false">語り</button>
+    <button class="tab" role="tab" data-tab="narr" aria-selected="false">伝承</button>
     <button class="tab" role="tab" data-tab="check" aria-selected="false">確かめる</button>
   </div>
   <div class="scroll" id="rpBody"></div>
@@ -374,7 +374,7 @@
 <div class="legend">
   <span><i style="background:#e8c27a"></i>確定</span>
   <span><i style="border:1.5px solid #e0b45f"></i>幅（学説が割れる・推定）</span>
-  <span><i style="border:1.5px dashed #d8b4f0"></i>語り</span>
+  <span><i style="border:1.5px dashed #d8b4f0"></i>伝承</span>
   <span>▲草の時計　■畑の時計　●パンの時計</span>
   <span>◇ 想像図＝生成画像（実物の写真ではない）</span>
 </div>
@@ -396,12 +396,12 @@ import { breadLineageNodes as NODES, breadLineageCross as CROSS } from '../data/
 import { breadAttributions as ATTR, breadLeavens as LEAVENS } from '../data/bread_food.js?v=20261115a';
 import { breadChapters as CHAPTERS, breadLenses as LENSES, breadFields as FIELDS } from '../data/bread_config.js?v=20261116c';
 import { breadImages as IMAGES } from '../data/bread_images.js?v=20261120b';
-import { breadKinds as BREADS } from '../data/bread_breads.js?v=20261116d';
+import { breadKinds as BREADS } from '../data/bread_breads.js?v=20261224a';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LENS = Object.fromEntries(LENSES.map(l => [l.id, l]));
-const CONF_JA = { confirmed: '確定', range: '幅', narrative: '語り' };
+const CONF_JA = { confirmed: '確定', range: '幅', narrative: '伝承' };
 const KIND_JA = { peer_reviewed: '査読論文', primary: '一次資料', institution: '研究機関・公的機関', book: '書籍', press: '報道', secondary: '二次資料' };
 const CLOCK_JA = { grass: '草の時計', field: '畑の時計', bread: 'パンの時計' };
 const S = { chapter: null, lens: null, sel: null, tab: 'events', wild: false, grid: false, trace: -1, node: null, year: -12400, playing: false, breads: false, zAxis: 'matrix', bread: null, areas: false, routes: false, wheatPts: false };
@@ -781,7 +781,7 @@ function openBread(id) {
     ${(b.milestones || []).length ? `<div class="rs"><h4>発展の歩み</h4><ol class="ms">${b.milestones.map(m => `<li class="${m.from > S.year ? 'later' : ''}" data-y="${m.from}">
         <span class="msy">${esc(m.label)}</span><span class="conf ${m.confidence}">${CONF_JA[m.confidence] || ''}</span><span class="msk">${esc(MS_KIND[m.kind] || '')}</span>
         <div>${esc(m.text_ja)}</div>${m.note_ja ? `<div class="msn">${esc(m.note_ja)}</div>` : ''}</li>`).join('')}</ol></div>` : ''}
-    ${b.legend_ja ? `<div class="legend-box"><b>語り（起源譚）</b>　${esc(b.legend_ja)}</div>` : ''}
+    ${b.legend_ja ? `<div class="legend-box"><b>伝承（起源譚）</b>　${esc(b.legend_ja)}</div>` : ''}
     ${rel ? `<div class="refs" style="margin:6px 0">${rel}</div>` : ''}
     <details class="research"><summary>研究の段 ▾　記録と出典</summary><div class="rs">
       <h4>いちばん古い確かな記録</h4><p>${esc(b.earliest.label)}　${esc(b.earliest.evidence)}</p>
@@ -1024,7 +1024,7 @@ $('infoBtn').onclick = () => {
   $('dcPlace').textContent = '';
   const kinds = {}; EVENTS.forEach(e => e.sources.forEach(s => { kinds[s.kind] = (kinds[s.kind] || 0) + 1; }));
   $('dcBody').innerHTML = `<p class="kitchen">いま食べている一枚のパンから、一万年前の野の草へ遡り、また戻ってくる Focus です。主役は人物ではなく、植物と微生物と人の手と火です。</p>
-    <div class="rs"><h4>確かさの3段</h4><p>確定＝証拠がはっきりしている（年代が幅でも）。幅＝学説が割れている・推定。語り＝伝説・俗説・後から結びつけられた話。確かめられなかったことは載せていません。</p>
+    <div class="rs"><h4>確かさの3段</h4><p>確定＝証拠がはっきりしている（年代が幅でも）。幅＝学説が割れている・推定。伝承＝伝説・俗説・後から結びつけられた話。確かめられなかったことは載せていません。</p>
     <h4>パンとは</h4><p>この Focus では「粉にした穀物を水と合わせ、熱を通したもの」をパンとします。膨らませるかどうかは性質の一つです。</p>
     <h4>出典の内訳</h4><p>${Object.entries(kinds).map(([k, n]) => `${esc(KIND_JA[k] || k)} ${n}`).join('、')}</p>
     <h4>画像について</h4><p>実物の写真・資料 ${IMAGES.filter(i => !i.generated).length} 点（Wikimedia Commons。各カードに作者・ライセンス・元のページ）。生成画像（想像図）は ${IMAGES.filter(i => i.generated).length} 点で、すべてに「◇ 想像図」の印を付け、何に基づいて描いたかを書いています。写真が残っていない場面や仕組みを示すためだけに使い、実物の代わりにはしません。</p>

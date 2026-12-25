@@ -1,0 +1,624 @@
+<!doctype html>
+<!-- soccer/focusShell.html: サッカー Focus — History OS（主題型の Focus）。2026-12-24 α。
+     もとになった制作物：maru（Muse の AI）の soccer-focus-v3（クラブの印、12月2〜9日の試合の記録、調べた資料）。見た目の言葉と骨組みは陶磁器・小麦とパンと同じ。
+     決まりごと：
+       ・主の問い「手を使わない、という一つの約束が、なぜ地球をひとめぐりしたのか」
+       ・中心の見せ方：年を進めると、FIFA 加盟211協会が、創立の年にひとつずつ灯る（協会の創立であって、最初の試合の年ではない）
+       ・光源5つ（規則・伝わる・大会・女子・影）。点けたら「何を影に沈めたか」を名前で言う
+       ・確かさ3段：確定（塗り）／幅（輪）／伝承（破線）
+       ・12月の8日間：日付のついた固定の記録。ライブではない
+     原則：年カーソル ≠ 年代バーの表示幅 ≠ カメラ。カメラは「地点を見る」「ヨーロッパを見る」「ひとめぐり」を押した時だけ動く（ひとめぐりの途中で地球を手で回したら、そこからは動かさない）。 -->
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>History OS｜サッカー SOCCER Focus</title>
+<meta name="description" content="手を使わない、という一つの約束が、なぜ地球をひとめぐりしたのか。211の協会の灯り、規則、ワールドカップ、女子、影の歴史を地球と年代バーでたどる History OS のサッカー Focus。">
+<link rel="canonical" href="https://historyos.org/soccer/">
+<link rel="alternate" hreflang="ja" href="focusShell.html">
+<link rel="alternate" hreflang="en" href="focusShell.html?lang=en">
+<style>
+  :root{
+    --grass:#35d461; --grass-soft:#b6f2c8; --gold:#e6b93d; --est:#e0b45f;
+    --bg:#050d0a; --panel:rgba(6,17,12,.64); --rule:rgba(255,255,255,.09);
+    --ink:#eef6f0; --sub:#a3bdac; --dim:rgba(238,246,240,.46); --link:#9becff;
+    --sans:"Noto Sans JP",-apple-system,BlinkMacSystemFont,"Segoe UI","Yu Gothic UI",Meiryo,sans-serif;
+    --serif:"Hiragino Mincho ProN","Yu Mincho",serif; --mono:"SFMono-Regular",Consolas,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+  #globeViz{position:fixed;inset:0;z-index:1}
+  .veil{position:fixed;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(5,13,10,.82) 0,rgba(5,13,10,.5) 70px,rgba(5,13,10,0) 130px,rgba(5,13,10,0) calc(100% - 60px),rgba(5,13,10,.85) 100%)} /* 地面を拡大しても題字と凡例が読めるように */
+  [hidden]{display:none!important}
+  button{font-family:inherit}
+  button:focus-visible,.item:focus-visible{outline:1.5px solid var(--grass);outline-offset:1px}
+  /* 送りのバー：背景を付けない（OSシリーズの画面の規律） */
+  ::-webkit-scrollbar{width:6px;height:6px;background:transparent}
+  ::-webkit-scrollbar-thumb{background:rgba(53,212,97,.28);border-radius:3px}
+  ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+  ::-webkit-scrollbar-button{display:none;width:0;height:0}
+
+  .title{position:absolute;top:20px;left:50%;transform:translateX(-50%);z-index:10;text-align:center;pointer-events:none;white-space:nowrap} /* 題字は北斎・万次郎・合氣道・小麦とパンと同じ組み */
+  .title h1{margin:0;font-family:var(--serif);font-size:23px;font-weight:700;letter-spacing:.5em;text-indent:.5em}
+  .title p{margin:7px 0 0;font-size:10.5px;letter-spacing:.42em;text-indent:.42em;color:var(--grass-soft)}
+  html[lang="en"] .title h1{letter-spacing:.2em;text-indent:.2em}
+  #shadeLine{position:absolute;top:83px;left:50%;transform:translateX(-50%);z-index:10;font-size:11px;color:var(--sub);white-space:nowrap;pointer-events:none}
+  #shadeLine b{color:var(--ink);font-weight:600}
+
+  .panel{position:absolute;z-index:20;border:1px solid var(--rule);background:var(--panel);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);border-radius:5px;overflow:auto}
+  .sec{font-size:10px;letter-spacing:.24em;color:var(--dim);padding:13px 16px 6px}
+  .sec .secsub{letter-spacing:.06em;margin-left:8px;font-size:9.5px}
+  .left-col{position:absolute;left:24px;top:100px;width:272px;z-index:20;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 330px);overflow:auto}
+  .left-col>.panel{position:relative;flex:none}
+  .lenses{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px}
+  .lens{display:inline-flex;align-items:center;gap:6px;background:rgba(6,17,12,.55);border:1px solid var(--lc);color:var(--ink);border-radius:4px;padding:3px 9px;font-size:11.5px;cursor:pointer}
+  .lens::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--lc)}
+  .lens small{color:var(--sub);font-size:9.5px}
+  .lens.on{box-shadow:0 0 0 1px var(--lc) inset;background:rgba(255,255,255,.08);font-weight:700}
+  .note{padding:0 16px 12px;font-size:10.5px;color:var(--dim);line-height:1.65}
+  /* 灯った協会：数と、積み上がりの線 */
+  .lit{padding:0 16px 8px;display:flex;align-items:baseline;gap:8px}
+  .lit b{font-family:var(--serif);font-size:38px;font-weight:500;line-height:1;color:var(--grass-soft);font-variant-numeric:tabular-nums}
+  .lit span{font-size:11px;color:var(--sub)}
+  #litChart{display:block;width:calc(100% - 32px);height:46px;margin:0 16px 8px}
+  #litNames{padding:0 16px 8px;font-size:11px;line-height:1.6;color:var(--ink);min-height:36px}
+  #litNames em{font-style:normal;color:var(--dim);font-size:10px;margin-right:5px}
+
+  .right-panel{right:24px;top:100px;width:350px;max-height:calc(100% - 330px);display:flex;flex-direction:column;overflow:hidden}
+  .tabs{display:flex;gap:2px;padding:10px 10px 0;border-bottom:1px solid var(--rule)}
+  .tab{flex:1 1 auto;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--sub);font-size:11.5px;padding:6px 4px 7px;cursor:pointer;white-space:nowrap}
+  .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--grass)}
+  .scroll{overflow:auto;flex:1 1 auto;min-height:0;position:relative}
+  .chap-head{padding:12px 16px 4px}
+  .chap-head .n{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.08em}
+  .chap-head .s{font-size:10.5px;color:var(--sub);margin-top:2px}
+  .item{display:block;width:100%;text-align:left;background:transparent;color:inherit;border:0;padding:8px 16px 9px;border-bottom:1px solid var(--rule);cursor:pointer;border-left:2px solid transparent}
+  .item:hover{background:rgba(255,255,255,.05)}
+  .item.sel{background:rgba(53,212,97,.10);border-left-color:var(--grass)}
+  .item.future{opacity:.42} .item.shade{opacity:.3}
+  .item .y{font-family:var(--mono);font-size:10.5px;color:var(--lc,var(--grass-soft))}
+  .item .t{font-size:12.5px;line-height:1.5;margin-top:1px}
+  .conf{display:inline-block;font-size:9px;border-radius:3px;padding:0 5px;margin-left:6px;vertical-align:1px;border:1px solid currentColor;line-height:1.5;font-family:var(--sans)}
+  .conf.confirmed{color:#cfe8d0} .conf.range{color:var(--est);border-style:dashed} .conf.narrative{color:#d8b4f0;border-style:dotted}
+  .empty{padding:12px 16px;font-size:11px;color:var(--sub);line-height:1.7}
+  .sub-tabs{display:flex;gap:6px;padding:10px 16px 4px;flex-wrap:wrap}
+  .seg{background:rgba(6,17,12,.55);border:1px solid rgba(238,246,240,.25);color:var(--sub);border-radius:4px;padding:3px 9px;font-size:11px;cursor:pointer}
+  .seg[aria-pressed="true"]{color:var(--ink);border-color:var(--grass);background:rgba(53,212,97,.14)}
+  /* 大会の一覧：左に年、右に対戦、下に出場チーム数の棒 */
+  .cup-row{display:grid;grid-template-columns:40px 1fr auto;gap:2px 8px;align-items:baseline}
+  .cup-row .yy{font-family:var(--mono);font-size:11px;color:var(--lc)}
+  .cup-row .mt{font-size:12.5px} .cup-row .mt b{font-weight:700}
+  .cup-row .hs{font-size:10px;color:var(--sub);text-align:right}
+  .cup-row .bar{grid-column:2/4;height:3px;border-radius:2px;background:rgba(255,255,255,.07);margin-top:3px}
+  .cup-row .bar i{display:block;height:100%;border-radius:2px;background:var(--lc);opacity:.75}
+  /* 協会：十年ごとに名前を並べる */
+  .dec{padding:9px 16px 8px;border-bottom:1px solid var(--rule)}
+  .dec .h{display:flex;align-items:baseline;gap:8px;font-size:11px;color:var(--sub)} .dec .h b{font-family:var(--mono);font-size:12px;color:var(--grass-soft);font-weight:500}
+  .asc{background:none;border:0;border-bottom:1px solid transparent;color:var(--ink);font-size:11.5px;line-height:1.9;padding:0;margin:0 9px 0 0;cursor:pointer}
+  .asc:hover{border-bottom-color:var(--grass)} .asc.range{color:#e9d3a2} .asc.off{opacity:.38}
+  /* 12月の8日間 */
+  .mrow{display:grid;grid-template-columns:22px 1fr 40px 1fr 22px;gap:6px;align-items:center;font-size:11.5px;line-height:1.35}
+  .mrow .a{text-align:right} .mrow .sc{text-align:center;font-family:var(--mono);font-size:12px;white-space:nowrap;color:var(--grass-soft)}
+  .mrow svg{display:block}
+  .cmp{padding:11px 16px 3px;font-size:10px;letter-spacing:.1em;color:var(--gold)}
+
+  #topCtl{position:absolute;right:24px;top:60px;z-index:22;display:flex;gap:6px}
+  .tgl{background:rgba(6,17,12,.55);border:1px solid rgba(238,246,240,.25);color:var(--sub);border-radius:4px;padding:3px 9px;font-size:11px;cursor:pointer}
+  .tgl[aria-pressed="true"]{color:var(--ink);border-color:var(--grass);background:rgba(53,212,97,.12)}
+  #listBtn{display:none} a.tgl{text-decoration:none}
+
+  #timelineBar{position:absolute;left:24px;right:24px;bottom:28px;z-index:20;background:var(--panel);border:1px solid var(--rule);border-radius:5px;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);padding:10px 12px 8px}
+  .tl-top{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+  #tlYear{font-family:var(--serif);font-size:24px;color:var(--grass-soft);line-height:1;white-space:nowrap;min-width:92px;font-variant-numeric:tabular-nums}
+  .tl-btns{display:flex;gap:4px}
+  .zb{background:rgba(6,17,12,.7);border:1px solid var(--rule);color:var(--ink);border-radius:6px;width:28px;height:26px;cursor:pointer;font-size:15px;line-height:1;padding:0}
+  #playBtn{width:auto;padding:0 11px;font-size:11px;border-color:rgba(53,212,97,.55);white-space:nowrap}
+  #tlChap{font-family:var(--serif);font-size:14px;font-weight:700;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tlScale{font-size:10px;color:var(--sub);margin-top:2px}
+  .tl-hint{margin-left:auto;font-size:9.5px;color:var(--dim);max-width:250px;line-height:1.5}
+  #tl{display:block;width:100%;height:118px;cursor:ew-resize;touch-action:none}
+  #tl text{user-select:none}
+  #tl .sname{cursor:pointer;font-size:10.5px;fill:var(--ink);font-family:var(--serif);font-weight:700}
+  #tl .sscale{font-size:8.5px;fill:var(--sub)}
+  #tl .segm rect.bg{fill:rgba(255,255,255,.025)} #tl .segm.cur rect.bg{fill:rgba(53,212,97,.07)}
+  #tl .tick{stroke:rgba(238,246,240,.22)} #tl .tlab{font-size:8px;fill:var(--dim);font-family:var(--mono)}
+  #tl .cur-line{stroke:var(--grass);stroke-width:1.5} #tl .cur-head{fill:var(--grass)}
+  #tl .past{opacity:.6} #tl .future{opacity:.22} #tl .mk{cursor:pointer} #tl .lane{font-size:8px;fill:var(--dim)}
+  #tl .fold{stroke:rgba(182,242,200,.5);stroke-dasharray:2 3}
+  .legend{position:absolute;left:24px;bottom:6px;z-index:20;font-size:9.5px;color:var(--sub);display:flex;gap:14px;white-space:nowrap}
+  .legend b{font-weight:400}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+  .attrib{position:absolute;right:24px;bottom:7px;z-index:12;font-size:9.5px;color:var(--dim);text-align:right}
+
+  /* 地球の印。協会の灯りは光る点、出来事は縁のある丸、決勝の地はひし形、12月の試合はホームクラブの印 */
+  .gm{pointer-events:auto;cursor:pointer;border-radius:50%;padding:0}
+  .gm.ev{width:11px;height:11px;background:var(--c);box-shadow:0 0 0 1.5px rgba(5,13,10,.9),0 0 10px var(--c)}
+  .gm.ev.range{background:rgba(5,13,10,.85);border:2px solid var(--c)}
+  .gm.ev.narrative{background:rgba(5,13,10,.85);border:2px dashed var(--c)}
+  .gm.ev.region{width:44px;height:44px;border:1.3px dashed var(--c);background:rgba(192,168,230,.07);box-shadow:none}
+  .gm.cup{width:10px;height:10px;border-radius:1px;background:var(--c);box-shadow:0 0 0 1.5px rgba(5,13,10,.9)} .gm.cup::before{content:none}
+  .al{width:14px;height:14px;display:grid;place-items:center;pointer-events:auto;cursor:pointer}
+  .al::before{content:'';width:5px;height:5px;border-radius:50%;background:#9dffb9;box-shadow:0 0 3px 1px rgba(53,212,97,.95),0 0 9px 3px rgba(53,212,97,.45);transition:width .8s,height .8s}
+  .al.range::before{background:#fff0b8;box-shadow:0 0 3px 1px rgba(224,190,95,.95),0 0 9px 3px rgba(224,190,95,.4)}
+  .al.new::before{width:11px;height:11px;transition-duration:.15s}
+  .al.dim{opacity:.35} .al.sel::before{width:10px;height:10px;background:#fff}
+  .gm.past{opacity:.55} .gm.shade{opacity:.13;box-shadow:none} .gm.sel{opacity:1;box-shadow:0 0 0 2px #fff,0 0 14px rgba(255,255,255,.7)}
+  .gm.club{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))} .gm.club svg{display:block} .gm.club.sel{box-shadow:0 0 0 2px #fff}
+  .glabel{pointer-events:none;white-space:nowrap;font-weight:500;font-size:11px;text-shadow:0 0 2px #000,0 0 5px rgba(0,0,0,.9)}
+  .glabel span{display:block;transform:translate(calc(50% + 11px),0)}
+  .gtip{font:11.5px/1.5 var(--sans);background:rgba(5,14,10,.92);border:1px solid rgba(53,212,97,.4);border-radius:4px;padding:3px 8px;color:var(--ink)}
+  .float-tooltip-kap,.scene-tooltip{background:transparent!important}
+
+  .dcard{position:absolute;z-index:30;right:390px;top:100px;width:370px;max-height:calc(100% - 300px);overflow:auto;background:rgba(5,14,10,.9);border:1px solid rgba(53,212,97,.35);border-radius:6px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .dc-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;height:28px;padding:0 6px 0 12px;background:rgba(5,14,10,.95);border-bottom:1px solid var(--rule);cursor:grab;user-select:none;touch-action:none}
+  .dc-bar:active{cursor:grabbing}
+  .dc-grip{font-size:10px;letter-spacing:.12em;color:var(--dim)}
+  .dcard.moved{right:auto}
+  .dc-kind{font-size:10px;letter-spacing:.12em;color:var(--dim)}
+  .dc-x{margin-left:auto;background:transparent;border:0;color:var(--sub);font-size:15px;line-height:1;padding:4px 6px;cursor:pointer}
+  .dc-head{padding:12px 18px 8px;border-bottom:1px solid var(--rule)}
+  .dc-when{font-family:var(--mono);font-size:11px;color:var(--grass-soft)}
+  .dc-title{font-family:var(--serif);font-size:18px;font-weight:700;line-height:1.4;margin-top:3px;font-feature-settings:"palt"}
+  .dc-place{font-size:10.5px;color:var(--sub);margin-top:4px}
+  .dc-body{padding:12px 18px 14px;font-size:12.5px;line-height:1.85}
+  .dc-body p{margin:0 0 8px}
+  .rs h4{margin:12px 0 3px;font-size:9.5px;letter-spacing:.16em;color:var(--dim);font-weight:400}
+  .rs p,.rs li{font-size:11.5px;line-height:1.7;color:rgba(238,246,240,.88)}
+  .rs ul{margin:0;padding-left:16px}
+  .rs a,.dc-body a{color:var(--link);overflow-wrap:anywhere}
+  .dc-act{margin:0 18px 14px;background:rgba(6,17,12,.6);border:1px solid rgba(53,212,97,.5);color:var(--ink);border-radius:4px;padding:4px 10px;font-size:11px;cursor:pointer}
+  .score{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:2px 0 10px;text-align:center}
+  .score .tm{font-size:13px;font-weight:700;line-height:1.4} .score .tm small{display:block;font-size:9.5px;font-weight:400;color:var(--sub)} .score .tm svg{display:block;margin:0 auto 4px}
+  .score .sc{font-family:var(--serif);font-size:28px;line-height:1.1;color:var(--lc,var(--gold));white-space:nowrap} .score .sc small{display:block;font-family:var(--sans);font-size:10px;color:var(--sub);margin-top:3px}
+  .facts{display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:7px 0;margin:0 0 10px;font-size:10px;color:var(--sub)}
+  .facts b{display:block;font-family:var(--mono);font-size:13px;color:var(--ink);font-weight:500}
+  .grow{display:flex;align-items:flex-end;gap:2px;height:44px;margin-top:4px}
+  .grow i{flex:1 1 0;background:rgba(238,246,240,.2);border-radius:1px 1px 0 0} .grow i.on{background:var(--lc)}
+
+  @media (max-height:780px) and (min-width:761px){ #litNames{min-height:0} #lensPanel .note{display:none} }
+  /* スマホ：地球を消さない。光源は1行の帯、一覧は「一覧」ボタンで下から開く */
+  @media (max-width:760px){
+    .title{top:10px} .title h1{font-size:18px;letter-spacing:.3em;text-indent:.3em} .title p{font-size:9px}
+    #shadeLine{top:62px;font-size:10px;white-space:normal;width:92vw;text-align:center;line-height:1.5}
+    .left-col{left:8px;right:8px;width:auto;top:auto;bottom:204px;max-height:none;gap:5px;overflow:visible}
+    .left-col .sec,.left-col .note,#litChart{display:none}
+    .lenses{flex-wrap:nowrap;overflow-x:auto;padding:6px 8px}
+    .lens{flex:0 0 auto;white-space:nowrap;min-height:28px} .lens small{display:none}
+    #litPanel{display:flex;align-items:center;gap:10px;padding:5px 10px}
+    .lit{padding:0;flex:none} .lit b{font-size:22px} .lit span{font-size:10px}
+    #litNames{padding:0;min-height:0;font-size:10px;line-height:1.4;max-height:28px;overflow:hidden}
+    #topCtl{top:92px;right:8px} .tgl{min-height:28px} #listBtn{display:block}
+    .right-panel{display:none}
+    .right-panel.open{display:flex;left:8px;right:8px;width:auto;top:128px;max-height:none;bottom:204px;z-index:26;background:rgba(5,14,10,.94)}
+    #timelineBar{left:8px;right:8px;bottom:22px;padding:6px 8px}
+    .tl-hint{display:none} #tlYear{font-size:16px;min-width:52px;flex:0 0 auto}
+    .tl-top{gap:7px} .tl-top>div:last-of-type{min-width:0;flex:1 1 auto}
+    #tlChap{font-size:12px} #tlScale{display:none}
+    .legend{display:none} .attrib{right:10px;left:10px;font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .dcard{left:8px;right:8px;width:auto;top:128px;max-height:calc(100% - 128px - 292px)}
+  }
+</style>
+</head><body>
+<div id="globeViz"></div>
+<div class="veil"></div>
+<div class="title"><h1 data-en="Soccer">サッカー</h1><p>SOCCER FOCUS</p></div>
+<div id="shadeLine" aria-live="polite"></div>
+
+<div id="topCtl">
+  <button class="tgl" id="listBtn" type="button" aria-pressed="false" data-en="List">一覧</button>
+  <button class="tgl" id="infoBtn" type="button" data-en="Sources · About">出典・この Focus について</button>
+  <a class="tgl" id="langBtn" href="?lang=en" hreflang="en" title="English">EN</a>
+</div>
+
+<div class="left-col">
+  <div class="panel" id="lensPanel">
+    <div class="sec"><span data-en="LIGHT">光源</span><span class="secsub" data-en="which history to light up">どの歴史を照らすか</span></div>
+    <div class="lenses" id="lenses"></div>
+    <div class="note" data-en="Press one to light up only its events. Press it again to see everything.">押すと、その出来事だけが光ります。もう一度押すと、全体に戻ります。</div>
+  </div>
+  <div class="panel" id="litPanel">
+    <div class="sec"><span data-en="LIGHTS">灯り</span><span class="secsub" data-en="associations founded so far">その年までに生まれた協会</span></div>
+    <div class="lit"><b id="litN">0</b><span data-en="/ 211 associations">／ 211協会</span></div>
+    <svg id="litChart" aria-hidden="true"></svg>
+    <div id="litNames"></div>
+    <div class="note" data-en="Today’s 211 FIFA members light up in the year each association was founded, not the year a ball was first kicked there.">いま FIFA に加盟する211の協会が、創立の年に灯ります。その土地で最初に球が蹴られた年ではありません。</div>
+  </div>
+</div>
+
+<div class="panel right-panel" id="rightPanel">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="events" aria-selected="true" data-en="Timeline">年表</button>
+    <button class="tab" role="tab" data-tab="cups" aria-selected="false" data-en="World Cups">ワールドカップ</button>
+    <button class="tab" role="tab" data-tab="assoc" aria-selected="false" data-en="Associations">協会</button>
+    <button class="tab" role="tab" data-tab="week" aria-selected="false" data-en="8 days in Dec.">12月の8日間</button>
+  </div>
+  <div class="scroll" id="rpBody"></div>
+</div>
+
+<div id="detailCard" class="dcard" hidden>
+  <div class="dc-bar" id="dcBar" title="つかんで動かせます（二度押しで元の位置へ）" data-en-title="Drag to move (double-click to put it back)"><span class="dc-grip">⠿</span><span class="dc-kind" id="dcKind"></span><button class="dc-x" id="dcClose" type="button" aria-label="閉じる" data-en-label="Close">✕</button></div>
+  <div class="dc-head"><div class="dc-when" id="dcWhen"></div><div class="dc-title" id="dcTitle"></div><div class="dc-place" id="dcPlace"></div></div>
+  <div class="dc-body" id="dcBody"></div>
+  <button class="dc-act" id="dcAct" type="button" hidden data-en="See the place">地点を見る</button>
+</div>
+
+<div id="timelineBar">
+  <div class="tl-top">
+    <div id="tlYear">—</div>
+    <div class="tl-btns">
+      <button class="zb" id="prevE" type="button" title="前の出来事へ" aria-label="前の出来事へ" data-en-title="Previous event" data-en-label="Previous event">‹</button>
+      <button class="zb" id="nextE" type="button" title="次の出来事へ" aria-label="次の出来事へ" data-en-title="Next event" data-en-label="Next event">›</button>
+      <button class="zb" id="playBtn" type="button" title="1863年から今まで、年を自動で進めます" data-en-title="Runs the years from 1863 to today" data-en="▶ Go round">▶ ひとめぐり</button>
+    </div>
+    <div style="min-width:0"><div id="tlChap"></div><div id="tlScale"></div></div>
+    <div class="tl-hint" data-en="Drag left and right to light the lights up to that year. Press a chapter name to widen it. Dotted lines mark a change of scale.">左右になぞると、その年まで灯りがともります。章の名を押すとその章を広げます。点線は縮尺が変わる所です。</div>
+  </div>
+  <svg id="tl"></svg>
+</div>
+<div class="legend">
+  <span><i style="background:#35d461"></i><b data-en="Association (year confirmed)">協会（創立年が確定）</b></span>
+  <span><i style="background:#d9c777"></i><b data-en="Association (year uncertain)">協会（年に幅）</b></span>
+  <span><i style="background:#eef6f0"></i><b data-en="Event: confirmed">出来事：確定</b></span>
+  <span><i style="border:1.5px solid #eef6f0"></i><b data-en="uncertain">幅</b></span>
+  <span><i style="border:1.5px dashed #eef6f0"></i><b data-en="handed down">伝承</b></span>
+  <span><i style="background:#e6b93d;border-radius:1px"></i><b data-en="Site of a final (gold: men, pink: women)">決勝の地（金＝男子・桃＝女子）</b></span>
+</div>
+<div class="attrib" data-en="Globe image: NASA Blue Marble">地球の画像：NASA Blue Marble</div>
+
+<script type="module">
+import Globe from 'https://esm.sh/globe.gl@2.46.2?deps=three-globe@2.45.2'; // 他の Focus と同じ固定版
+import { soccerEvents } from '../data/soccer_events.js?v=20261224b';
+import { soccerCups as CUPS } from '../data/soccer_cups.js?v=20261224a';
+import { soccerAssociations as ASSOC } from '../data/soccer_associations.js?v=20261224a';
+import { soccerMatches as MATCHES, soccerWeekSources as WEEKSRC } from '../data/soccer_week.js?v=20261224a';
+import { soccerBadges as BADGES } from '../data/soccer_badges.js?v=20261224a';
+import { soccerChapters as CHAPTERS, soccerLenses as LENSES } from '../data/soccer_config.js?v=20261224b';
+
+const $ = id => document.getElementById(id);
+/* ── 言語：?lang=en で英語。英語の文は data/soccer_en.js にあり、読み込んだ日本語のデータに上書きする ── */
+const isEn = new URLSearchParams(location.search).get('lang') === 'en';
+const tr = (ja, en) => isEn ? en : ja;
+const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const cupDate = c => { const [m, d] = c.date.split('/'); return tr(`${c.year}年${m}月${d}日`, `${d} ${MON[m - 1]} ${c.year}`); };
+const srcTitle = s => isEn ? s.replace(/^Wikipedia（英語版）「(.+)」$/, 'Wikipedia: “$1”').replace(/^日本サッカー協会「沿革・歴史」$/, 'Japan Football Association, “History” (in Japanese)') : s;
+if (isEn) {
+  const E = await import('../data/soccer_en.js?v=20261224b'), nm = s => E.names[s] || s;
+  CHAPTERS.forEach((c, i) => { [c.name, c.sub, c.tickLabel] = E.chapters[i]; });
+  LENSES.forEach(l => { [l.name, l.sub] = E.lenses[l.id]; });
+  soccerEvents.forEach(e => { const x = E.events[e.id]; [e.title_ja, e.when.label, e.place.name_ja, e.fact_ja, e.unknown_ja] = x; });
+  CUPS.forEach(c => { [c.title_ja, c.fact_ja] = E.cups[c.id]; for (const k of ['host', 'win', 'lose', 'note', 'city']) c[k] = nm(c[k]); });
+  ASSOC.forEach(a => { a.name_ja = nm(a.name_ja); });
+  MATCHES.forEach(m => { m.comp = nm(m.comp); m.country = nm(m.country); });
+  document.documentElement.lang = 'en'; document.title = 'History OS | Soccer Focus';
+  document.querySelector('link[rel="canonical"]').href = 'https://historyos.org/soccer/?lang=en';
+  document.querySelector('meta[name="description"]').content = 'One agreement, “no hands”: why did it travel all the way around the globe? Follow the lights of 211 associations, the rules, the World Cups, the women’s game and the shadows on a globe and timeline.';
+  document.querySelectorAll('[data-en]').forEach(el => { el.textContent = el.dataset.en; });
+  document.querySelectorAll('[data-en-title]').forEach(el => { el.title = el.dataset.enTitle; });
+  document.querySelectorAll('[data-en-label]').forEach(el => { el.setAttribute('aria-label', el.dataset.enLabel); });
+}
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const LENS = Object.fromEntries(LENSES.map(l => [l.id, l]));
+const CONF_JA = isEn ? { confirmed: 'confirmed', range: 'uncertain', narrative: 'handed down' } : { confirmed: '確定', range: '幅', narrative: '伝承' };
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DAYS = Object.keys(WEEKSRC);
+const S = { lens: null, sel: null, assoc: null, match: null, chapter: null, year: 1863, tab: 'events', cupSex: 'men', day: DAYS[0], playing: false };
+
+// 出来事と決勝を、年代バーと「前へ・次へ」では同じ列に並べる
+const cupAsItem = c => ({ id: c.id, cup: c, title_ja: tr(`${c.women ? '女子' : ''}ワールドカップ ${c.year}　${c.title_ja}`, `${c.women ? 'Women’s ' : ''}World Cup ${c.year}: ${c.title_ja}`), when: { from: c.year, to: c.year, label: cupDate(c) },
+  place: { name_ja: c.city, lat: c.lat, lng: c.lng, precision: 'site' }, lenses: c.women ? ['women', 'cup'] : ['cup'], confidence: 'confirmed' });
+const ITEMS = [...soccerEvents, ...CUPS.map(cupAsItem)].sort((a, b) => a.when.from - b.when.from || a.when.to - b.when.to);
+const BYID = Object.fromEntries(ITEMS.map(e => [e.id, e]));
+const chapOf = y => (CHAPTERS.find(c => c.from <= y && y < c.to) || (y < CHAPTERS[0].from ? CHAPTERS[0] : CHAPTERS[CHAPTERS.length - 1]));
+const colorOf = e => S.lens && e.lenses.includes(S.lens) ? LENS[S.lens].color : LENS[e.lenses[0]].color;
+const lensOn = e => !S.lens || e.lenses.includes(S.lens);
+const isFuture = e => e.when.from > S.year;
+const litCount = y => { let n = 0; for (const a of ASSOC) { if (a.year > y) break; n++; } return n; };
+const place = p => p.name_ja;
+
+/* クラブの印（maru の図案。公式のエンブレムではない） */
+let uid = 0;
+function badge(team, size) {
+  const b = BADGES[team]; if (!b) return '';
+  const id = 'bc' + (++uid);
+  const base = b.stripes
+    ? `<defs><clipPath id="${id}"><circle cx="48" cy="48" r="44"/></clipPath></defs><g clip-path="url(#${id})">${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${i * 16}" y="0" width="16" height="96" fill="${i % 2 ? b.secondary : b.primary}"/>`).join('')}</g>`
+    : `<circle cx="48" cy="48" r="44" fill="${b.primary}"/><path d="M4 48a44 44 0 0 0 88 0z" fill="${b.secondary}" opacity=".28"/>`;
+  return `<svg viewBox="0 0 96 96" width="${size}" height="${size}" aria-hidden="true">${base}<circle cx="48" cy="48" r="44" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3"/><text x="48" y="58" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="29" font-weight="700" fill="${b.text}" stroke="${b.stripes ? b.secondary : 'rgba(0,0,0,.25)'}" stroke-width="${b.stripes ? 5 : .6}" paint-order="stroke">${esc(b.code)}</text></svg>`;
+}
+
+/* ── 地球 ── */
+const world = Globe()($('globeViz'))
+  .globeImageUrl('https://unpkg.com/three-globe@2.45.2/example/img/earth-blue-marble.jpg')
+  .backgroundColor('#050d0a').atmosphereColor('#7fe0a0').atmosphereAltitude(0.15)
+  .htmlLat(d => d.lat).htmlLng(d => d.lng).htmlAltitude(0.012).htmlTransitionDuration(0).htmlElement(d => d.el)
+  .ringLat(d => d.lat).ringLng(d => d.lng).ringColor(() => t => `rgba(120,255,160,${1 - t})`).ringMaxRadius(5).ringPropagationSpeed(5).ringRepeatPeriod(0)
+  .arcStartLat(d => d.a.lat).arcStartLng(d => d.a.lng).arcEndLat(d => d.b.lat).arcEndLng(d => d.b.lng).arcColor(d => d.col).arcStroke(0.32).arcAltitudeAutoScale(0.42).arcsTransitionDuration(0)
+  .arcLabel(d => `<div class="gtip">${d.a.year} ${esc(d.a.city)} → ${d.b.year} ${esc(d.b.city)}</div>`);
+world.pointOfView({ lat: 38, lng: 4, altitude: innerWidth <= 760 ? 3.1 : 2.2 }, 0);
+world.controls().autoRotate = false;
+world.globeMaterial().color.set('#7d8f88'); // 地球を少し沈めて、灯りを主役にする
+let globeReady = false;
+const markReady = () => { if (globeReady) return; globeReady = true; drawGlobe();
+  if (new URLSearchParams(location.search).get('play') === '1') play(); }; // 表紙の「ひとめぐり」
+world.onGlobeReady(markReady);
+setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(markReady)), 4000); // 予備（早すぎると three-globe の isBehindGlobe が落ちる）
+
+// 印は、見た目が同じなら同じ物を渡し直す（年をなぞる間に作り直さない）
+const cache = new Map();
+function mark(key, make) { if (!cache.has(key)) cache.set(key, make()); return cache.get(key); }
+function dot(key, lat, lng, cls, color, title, onClick, inner) {
+  return mark(`${key}|${cls}|${color}`, () => { const w = document.createElement('div'); const el = document.createElement('div'); el.className = cls; el.style.setProperty('--c', color); el.title = title; if (inner) el.innerHTML = inner;
+    w.appendChild(el); w.style.pointerEvents = 'none'; el.addEventListener('pointerdown', ev => ev.stopPropagation()); el.addEventListener('click', ev => { ev.stopPropagation(); onClick(); }); return { lat, lng, el: w }; });
+}
+function label(lat, lng, text) { return mark(`label|${lat}|${lng}|${text}`, () => { const el = document.createElement('div'); el.className = 'glabel'; const s = document.createElement('span'); s.textContent = text; el.appendChild(s); return { lat, lng, el }; }); }
+// 協会の灯り：一つの協会に一つの要素。作り直さず、見え方だけを変える
+const LIGHTS = ASSOC.map(a => { const w = document.createElement('div'), el = document.createElement('div'); w.style.pointerEvents = 'none'; el.title = tr(`${a.name_ja}　${a.year}年${a.confidence === 'range' ? '（幅）' : ''}`, `${a.name_ja}, ${a.year}${a.confidence === 'range' ? ' (uncertain)' : ''}`); w.appendChild(el);
+  el.addEventListener('pointerdown', ev => ev.stopPropagation()); el.addEventListener('click', ev => { ev.stopPropagation(); openAssoc(a.id); }); return { lat: a.lat, lng: a.lng, el: w, in: el, a }; });
+function drawGlobe() {
+  if (!globeReady) return;
+  const els = [], week = S.tab === 'week';
+  if (!week) for (const l of LIGHTS.slice(0, litCount(S.year))) { l.in.className = `al ${l.a.confidence}${S.lens && S.lens !== 'carry' ? ' dim' : ''}${l.a.year === S.year ? ' new' : ''}${S.assoc === l.a.id ? ' sel' : ''}`; els.push(l); }
+  if (week) {
+    for (const m of MATCHES.filter(m => m.date === S.day)) {
+      const on = S.match === m.id;
+      els.push(dot(m.id, m.lat, m.lng, `gm club ${on ? 'sel' : ''}`, '#fff', `${m.home} ${m.score || tr('延期', 'postponed')} ${m.away}`, () => openMatch(m.id), badge(m.home, on ? 26 : 20)));
+    }
+  } else for (const e of ITEMS) {
+    if (isFuture(e)) continue;
+    const now = S.year - e.when.to <= 5, on = lensOn(e), sel = S.sel === e.id;
+    const cls = ['gm', e.cup ? 'cup' : 'ev', e.confidence, e.place.precision === 'region' ? 'region' : '', now ? '' : 'past', on ? '' : 'shade', sel ? 'sel' : ''].join(' ');
+    els.push(dot(e.id, e.place.lat, e.place.lng, cls, colorOf(e), tr(`${e.title_ja}（${e.when.label}）`, `${e.title_ja} (${e.when.label})`), () => select(e.id)));
+    if (sel) els.push(label(e.place.lat, e.place.lng, place(e.place)));
+  }
+  if (S.assoc) { const a = ASSOC.find(x => x.id === S.assoc); els.push(label(a.lat, a.lng, a.name_ja)); }
+  world.htmlElementsData(els);
+  // 決勝の地の旅：光源「大会」「女子」か、右の「ワールドカップ」を開いた時だけ
+  const arcs = [], trail = (women, col) => { const L = CUPS.filter(c => c.women === women && c.year <= S.year); for (let i = 1; i < L.length; i++) if (L[i].lat !== L[i - 1].lat) arcs.push(mark(`arc|${L[i].id}`, () => ({ a: L[i - 1], b: L[i], col }))); };
+  if (!week) { const t = S.tab === 'cups';
+    if (S.lens === 'cup' || (t && S.cupSex === 'men' && S.lens !== 'women')) trail(false, ['rgba(230,185,61,.35)', 'rgba(255,222,130,.95)']);
+    if (S.lens === 'women' || (t && S.cupSex === 'women' && S.lens !== 'cup')) trail(true, ['rgba(255,156,192,.35)', 'rgba(255,190,214,.95)']); }
+  world.arcsData(arcs);
+}
+let ringT = 0;
+function flash(from, to) { // いま灯った協会から、輪がひろがる
+  if (calm || !globeReady || S.tab === 'week' || to <= from) return;
+  const n = ASSOC.filter(a => a.year > from && a.year <= to); if (!n.length || n.length > 40) return;
+  world.ringsData(n); clearTimeout(ringT); ringT = setTimeout(() => world.ringsData([]), 1100);
+}
+
+/* ── 光源 ── */
+function drawLenses() {
+  $('lenses').innerHTML = LENSES.map(l => `<button class="lens ${S.lens === l.id ? 'on' : ''}" type="button" aria-pressed="${S.lens === l.id}" data-l="${l.id}" style="--lc:${l.color}">${l.name}<small>${l.sub}</small></button>`).join('');
+  $('lenses').querySelectorAll('[data-l]').forEach(b => b.onclick = () => setLens(S.lens === b.dataset.l ? null : b.dataset.l));
+  drawShade();
+}
+function drawShade() {
+  const el = $('shadeLine');
+  if (S.tab === 'week') { el.innerHTML = tr('<b>2026年12月2〜9日の記録</b>（ライブではありません）', '<b>A record of 2–9 December 2026</b> (not live)'); return; }
+  if (!S.lens) { el.innerHTML = ''; return; }
+  const on = `<b style="color:${LENS[S.lens].color}">${LENS[S.lens].name}</b>`, off = LENSES.filter(l => l.id !== S.lens).map(l => l.name);
+  el.innerHTML = tr(`${on}を照らし、${off.join('・')}を影に沈めています`, `Lighting up ${on}; ${off.join(', ')} are left in the dark`);
+}
+function setLens(id) { S.lens = id; if (id && S.tab === 'week') setTab('events'); refresh(); }
+
+/* ── 灯った協会 ── */
+const Y0 = 1860, Y1 = 2026;
+function drawLit() {
+  const n = litCount(S.year); $('litN').textContent = n;
+  const here = ASSOC.filter(a => a.year === S.year), last = here.length ? here : (n ? ASSOC.filter(a => a.year === ASSOC[n - 1].year) : []);
+  $('litNames').innerHTML = last.length ? `<em>${here.length ? tr('この年', 'This year') : tr(`直前 ${last[0].year}年`, `Last lit, ${last[0].year}`)}</em>${last.slice(0, 5).map(a => esc(a.name_ja)).join(tr('、', ', '))}${last.length > 5 ? tr(` ほか${last.length - 5}`, ` and ${last.length - 5} more`) : ''}` : `<em>${tr('まだ、ひとつも灯っていません', 'Not one light yet')}</em>`;
+  const svg = $('litChart'), W = 240, H = 46, X = y => (y - Y0) / (Y1 - Y0) * W, Y = c => H - 1 - c / 211 * (H - 6);
+  let p = `M0 ${H - 1}`, q = '', c = 0; for (let y = Y0; y <= Y1; y++) { const k = litCount(y); if (k !== c) { p += `H${X(y).toFixed(1)}V${Y(k).toFixed(1)}`; c = k; } if (y === Math.min(S.year, Y1)) q = p + `H${X(y).toFixed(1)}`; } p += `H${W}`;
+  const cx = Math.max(0, X(Math.min(S.year, Y1)));
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none');
+  svg.innerHTML = `<path d="${p}" fill="none" stroke="rgba(238,246,240,.25)" vector-effect="non-scaling-stroke"/>${S.year >= Y0 ? `<path d="${q}V${H}H0Z" fill="rgba(53,212,97,.22)"/><path d="${q}" fill="none" stroke="#35d461" stroke-width="1.5" vector-effect="non-scaling-stroke"/>` : ''}<line x1="${cx}" x2="${cx}" y1="0" y2="${H}" stroke="#b6f2c8" vector-effect="non-scaling-stroke"/>`;
+}
+
+/* ── カード ── */
+function openCard(kind, when, title, where, body, act) {
+  $('dcKind').textContent = kind; $('dcWhen').textContent = when; $('dcTitle').textContent = title; $('dcPlace').textContent = where; $('dcBody').innerHTML = body;
+  $('dcAct').hidden = !act; if (act) $('dcAct').onclick = act;
+  $('detailCard').hidden = false; $('detailCard').scrollTop = 0;
+  closeList();
+}
+const srcList = L => `<h4>${tr('出典', 'Sources')}</h4><ul>${L.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(srcTitle(s.title))}</a>${s.checked ? `<span style="color:var(--dim);font-size:10px;white-space:nowrap">${tr(`　${s.checked} に確認`, ` checked ${s.checked}`)}</span>` : ''}</li>`).join('')}</ul>`;
+const fly = (lat, lng, altitude) => () => world.pointOfView({ lat, lng, altitude }, calm ? 0 : 1000);
+function clearSel() { S.sel = S.assoc = S.match = null; }
+function select(id) {
+  const e = BYID[id]; stop(); clearSel(); S.sel = id;
+  if (S.tab === 'week' || S.tab === 'assoc') setTab('events', true);
+  if (e.cup) S.cupSex = e.cup.women ? 'women' : 'men';
+  if (S.lens && !lensOn(e)) S.lens = null;
+  const prev = S.year; S.year = e.when.from; if (S.chapter !== null && chapOf(S.year).id !== S.chapter) S.chapter = null;
+  if (e.cup) openCup(e.cup); else openCard(tr('出来事・', 'EVENT · ') + LENS[e.lenses[0]].name, e.when.label, e.title_ja, place(e.place),
+    `<p>${esc(e.fact_ja)}</p><div class="rs"><h4>${tr('確かさ', 'How sure')}</h4><p><span class="conf ${e.confidence}" style="margin-left:0">${CONF_JA[e.confidence]}</span></p>${e.unknown_ja ? `<h4>${tr('わかっていないこと・注意', 'What we do not know; cautions')}</h4><p>${esc(e.unknown_ja)}</p>` : ''}${srcList(e.sources)}</div>`, fly(e.place.lat, e.place.lng, 1.1));
+  refresh(); flash(prev, S.year);
+}
+function openCup(c) {
+  const L = CUPS.filter(x => x.women === c.women), max = Math.max(...L.map(x => x.teams)), col = c.women ? '#ff9cc0' : '#e6b93d';
+  openCard(c.women ? tr('女子ワールドカップ', 'WOMEN’S WORLD CUP') : tr('ワールドカップ', 'WORLD CUP'), cupDate(c), c.title_ja, tr(`決勝：${c.city}　／　開催国：${c.host}`, `Final: ${c.city} · Host: ${c.host}`),
+    `<div class="score" style="--lc:${col}"><div class="tm">${esc(c.win)}<small>${tr('優勝', 'Champions')}</small></div><div class="sc">${c.score.replace('-', '–')}${c.note ? `<small>${esc(c.note)}</small>` : ''}</div><div class="tm">${esc(c.lose)}<small>${tr('準優勝', 'Runners-up')}</small></div></div>
+     <p>${esc(c.fact_ja)}</p>
+     <div class="facts"><span><b>${c.att.toLocaleString()}</b>${c.year === 1950 && !c.women ? tr('最終戦の観衆（人）', 'crowd, last match') : tr('決勝の観衆（人）', 'crowd at the final')}</span><span><b>${c.teams}</b>${tr('出場チーム', 'teams')}</span>${c.goals ? `<span><b>${c.goals}</b>${tr(`総得点（${c.matches}試合）`, `goals in ${c.matches} matches`)}</span>` : ''}</div>
+     <div class="rs"><h4>${tr('出場チームの数　', 'Number of teams, ')}${L[0].year}${tr('〜', '–')}${L[L.length - 1].year}</h4><div class="grow" style="--lc:${col}">${L.map(x => `<i class="${x.id === c.id ? 'on' : ''}" style="height:${x.teams / max * 100}%" title="${x.year}: ${x.teams}"></i>`).join('')}</div>
+     ${srcList(c.sources)}</div>`, fly(c.lat, c.lng, 1.1));
+}
+function openAssoc(id) {
+  const a = ASSOC.find(x => x.id === id), i = ASSOC.indexOf(a); stop(); clearSel(); S.assoc = id; const prev = S.year; if (a.year > S.year) S.year = a.year;
+  const altEn = a.alt && isEn ? `<h4>Why the year is uncertain</h4><p>${a.alt.wikidata.length && a.alt.wikipedia.length ? `Wikidata gives ${a.alt.wikidata.join(' and ')}; the English Wikipedia gives ${a.alt.wikipedia.join(' and ')}. The light is placed at ${!a.fifa ? 'the later year' : a.fifa < a.year ? 'the earlier year' : 'the latest of these years that is not after the association joined FIFA'}.` : `Only one source could be confirmed (${a.alt.wikidata.length ? 'Wikidata' : 'the English Wikipedia'}).`}</p>` : '';
+  const alt = isEn ? altEn : a.alt ? `<h4>年が一つに決まらない理由</h4><p>${a.alt.wikidata.length && a.alt.wikipedia.length ? `Wikidata は ${a.alt.wikidata.join('・')}年、英語版 Wikipedia は ${a.alt.wikipedia.join('・')}年としています。灯りは、${!a.fifa ? '遅い方の年に置きました' : a.fifa < a.year ? '早い方の年に置きました' : 'FIFA への加盟より前の年のうち、遅い方に置きました'}。` : `確かめられた出典が一つだけです（${a.alt.wikidata.length ? 'Wikidata' : '英語版 Wikipedia'}）。`}</p>` : '';
+  const same = ASSOC.filter(x => x.year < a.year).length;
+  openCard(tr('協会', 'ASSOCIATION'), tr(`${a.year}年創立`, `Founded ${a.year}`), a.name_ja, a.assoc,
+    `<p>${isEn ? `${same === 0 ? 'The very first light. Another 210 associations would follow.' : `Associations already lit before this year: ${same}.`}${!a.fifa ? '' : a.fifa > a.year ? ` It joined FIFA in ${a.fifa}, ${a.fifa - a.year} year${a.fifa - a.year > 1 ? 's' : ''} after it was founded.` : a.fifa === a.year ? ' It joined FIFA the same year.' : ` Its FIFA membership dates from ${a.fifa}, before this founding year; it seems to have been carried over from an earlier body.`}` : `${same === 0 ? 'いちばん最初の灯り。この後に、210の協会が続きます。' : `この年より前に灯っていた協会は、${same}。`}${a.fifa ? (a.fifa - a.year >= 1 ? `FIFA に加わったのは${a.fifa}年で、創立から${a.fifa - a.year}年後です。` : a.fifa === a.year ? '同じ年に FIFA へ加わりました。' : `FIFA への加盟年は${a.fifa}年で、この創立年より前です。前身の団体の加盟が引き継がれているとみられます。`) : ''}`}</p>
+     <div class="rs"><h4>${tr('確かさ', 'How sure')}</h4><p><span class="conf ${a.confidence}" style="margin-left:0">${CONF_JA[a.confidence]}</span>　${a.confidence === 'confirmed' ? tr('二つの出典（Wikidata と英語版 Wikipedia）の年が一致しています。', 'Two sources (Wikidata and the English Wikipedia) give the same year.') : ''}</p>${alt}
+     <h4>${tr('注意', 'Please note')}</h4><p>${tr('協会ができた年で、その土地で最初にサッカーが行われた年ではありません。位置は、協会のある都市か、その国・地域の代表点です。', 'This is the year the association was founded, not the year soccer was first played there. The point marks the association’s city or a point standing for the country or territory.')}</p>
+     ${srcList([{ title: tr(`Wikidata「${a.assoc}」`, `Wikidata: “${a.assoc}”`), url: `https://www.wikidata.org/wiki/${a.id}`, checked: '2026-12-24' }, ...(a.wp ? [{ title: `Wikipedia（英語版）「${a.wp}」`, url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(a.wp.replace(/ /g, '_')), checked: '2026-12-24' }] : [])])}</div>`, fly(a.lat, a.lng, 1.1));
+  refresh(); flash(prev, S.year);
+}
+const dayJa = d => tr(`2026年${+d.slice(5, 7)}月${+d.slice(8)}日（現地の日付）`, `${+d.slice(8)} December 2026 (local date)`);
+function openMatch(id) {
+  const m = MATCHES.find(x => x.id === id); stop(); clearSel(); S.match = id;
+  openCard(tr('12月の8日間', '8 DAYS IN DECEMBER'), dayJa(m.date), m.comp, tr(`${m.home} の本拠地（${m.country}）${m.approx ? '・町の代表点' : ''}`, `Home of ${m.home} (${m.country})${m.approx ? ', a point standing for the town' : ''}`),
+    `<div class="score"><div class="tm">${badge(m.home, 40)}${esc(m.home)}<small>${tr('ホーム', 'Home')}</small></div><div class="sc">${m.score ? m.score.replace('-', '–') : `<span style="font-size:18px">${tr('延期', 'Postponed')}</span>`}</div><div class="tm">${badge(m.away, 40)}${esc(m.away)}<small>${tr('アウェイ', 'Away')}</small></div></div>
+     <div class="rs"><h4>${tr('この記録について', 'About this record')}</h4><p>${tr('結果は、maru（Muse の AI）がその日の報道で確かめたものです。αが全試合を記事に当たり直したわけではありません。印の位置はホームクラブの本拠地で、その試合の会場の記録ではありません。', 'The result was checked against that day’s news reports by maru (the AI of Muse). α (Claude) has not gone back to the reports for every match. The badge is placed at the home club’s ground and is not a record of where the match was played.')}</p>
+     <p>${tr('丸い印は、クラブの色と3文字で作った図案です。公式のエンブレムではなく、色は近似です。', 'The round badge is a design made from the club’s colours and three letters. It is not the official crest, and the colours are approximate.')}</p>
+     <h4>${tr('この日の主な報道', 'News reports of the day')}</h4><ul>${WEEKSRC[m.date].map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ul></div>`, fly(m.lat, m.lng, 0.5));
+  drawGlobe(); markRight();
+}
+/* カードを動かす：帯をつかんで移動。スマホの幅では動かさない */
+(() => {
+  const card = $('detailCard'), bar = $('dcBar'); let d = null;
+  bar.addEventListener('pointerdown', ev => {
+    if (ev.target.closest('.dc-x') || innerWidth <= 760) return;
+    const r = card.getBoundingClientRect(); d = { dx: ev.clientX - r.left, dy: ev.clientY - r.top }; card.style.width = r.width + 'px';
+    bar.setPointerCapture(ev.pointerId); ev.preventDefault();
+  });
+  bar.addEventListener('pointermove', ev => {
+    if (!d) return;
+    const w = card.offsetWidth, x = Math.max(0, Math.min(innerWidth - w, ev.clientX - d.dx)), y = Math.max(0, Math.min(innerHeight - 60, ev.clientY - d.dy));
+    card.classList.add('moved'); card.style.left = x + 'px'; card.style.top = y + 'px';
+  });
+  bar.addEventListener('pointerup', () => { d = null; });
+  bar.addEventListener('dblclick', ev => { if (ev.target.closest('.dc-x')) return; card.classList.remove('moved'); card.style.left = card.style.top = card.style.width = ''; });
+})();
+$('dcClose').onclick = () => { clearSel(); $('detailCard').hidden = true; refresh(); };
+
+/* ── 右の一覧 ── */
+function setTab(t, quiet) { S.tab = t; if (t === 'week') { S.lens = null; S.year = Y1; } if (t === 'cups' && S.year < 1934) S.year = Y1; /* 決勝の地の旅は、全部つながった姿から見せる */ document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', String(x.dataset.tab === t))); if (!quiet) { $('rpBody').scrollTop = 0; } }
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { stop(); setTab(t.dataset.tab); clearSel(); $('detailCard').hidden = true; refresh(); });
+function drawRight() {
+  const b = $('rpBody');
+  if (S.tab === 'events') {
+    b.innerHTML = CHAPTERS.filter(c => S.chapter === null || c.id === S.chapter).map(c => `<div class="chap-head"><div class="n">${tr(`第${c.id}章　`, `${c.id}. `)}${esc(c.name)}</div><div class="s">${esc(c.sub)}</div></div>` +
+      ITEMS.filter(e => chapOf(e.when.from).id === c.id).map(e => `<button type="button" class="item" data-id="${e.id}" data-y="${e.when.from}" style="--lc:${colorOf(e)}"><div class="y">${esc(e.when.label)}${e.confidence === 'confirmed' ? '' : `<span class="conf ${e.confidence}">${CONF_JA[e.confidence]}</span>`}</div><div class="t">${esc(e.title_ja)}</div></button>`).join('')).join('');
+    b.querySelectorAll('.item').forEach(x => x.onclick = () => select(x.dataset.id));
+  } else if (S.tab === 'cups') {
+    const w = S.cupSex === 'women', L = CUPS.filter(c => c.women === w), col = w ? '#ff9cc0' : '#e6b93d', max = Math.max(...L.map(c => c.teams));
+    b.innerHTML = `<div class="sub-tabs"><button class="seg" type="button" data-s="men" aria-pressed="${!w}">${tr('男子 23大会', 'Men, 23')}</button><button class="seg" type="button" data-s="women" aria-pressed="${w}">${tr('女子 9大会', 'Women, 9')}</button></div>
+      <div class="empty">${tr('線は、決勝の地を順につないだ旅です。棒は出場チームの数', 'The lines trace a journey from one final to the next. Bars show the number of teams ')}${tr('（', '(')}${L[0].teams}→${L[L.length - 1].teams}${tr('）。', ').')}${w ? tr('公式の大会は、男子の61年後に始まりました。', ' The official tournament began 61 years after the men’s.') : ''}</div>` +
+      L.map(c => `<button type="button" class="item" data-id="${c.id}" data-y="${c.year}" style="--lc:${col}"><div class="cup-row"><span class="yy">${c.year}</span><span class="mt"><b>${esc(c.win)}</b> ${c.score.replace('-', '–')} ${esc(c.lose)}</span><span class="hs">${esc(c.host)}</span><span class="bar"><i style="width:${c.teams / max * 100}%"></i></span></div></button>`).join('');
+    b.querySelectorAll('[data-s]').forEach(x => x.onclick = () => { S.cupSex = x.dataset.s; if (S.lens) S.lens = S.cupSex === 'women' ? 'women' : 'cup'; refresh(); });
+    b.querySelectorAll('.item').forEach(x => x.onclick = () => select(x.dataset.id));
+  } else if (S.tab === 'assoc') {
+    const g = new Map(); for (const a of ASSOC) { const d = Math.floor(a.year / 10) * 10; if (!g.has(d)) g.set(d, []); g.get(d).push(a); }
+    b.innerHTML = `<div class="empty">${tr(`FIFA に加盟する211の協会を、創立の年代で並べました。黄みがかった名は、出典で年が割れるか、出典が一つだけのもの（${ASSOC.filter(a => a.confidence === 'range').length}協会）です。`, `The 211 member associations of FIFA by the decade they were founded. Yellowish names (${ASSOC.filter(a => a.confidence === 'range').length}) are those whose sources disagree on the year, or that have only one source.`)}</div>` +
+      [...g].map(([d, L]) => `<div class="dec"><div class="h"><b>${tr(`${d}年代`, `${d}s`)}</b>${tr(`${L.length}協会`, L.length)}</div>${L.map(a => `<button type="button" class="asc ${a.confidence}" data-a="${a.id}" data-y="${a.year}" title="${a.year}">${esc(a.name_ja)}</button>`).join('')}</div>`).join('');
+    b.querySelectorAll('[data-a]').forEach(x => x.onclick = () => openAssoc(x.dataset.a));
+  } else {
+    const L = MATCHES.filter(m => m.date === S.day), comps = [...new Set(L.map(m => m.comp))];
+    b.innerHTML = `<div class="empty">${isEn ? `The newest edge of 163 years: ${MATCHES.filter(m => m.score).length} matches played on <b style="color:var(--ink)">2–9 December 2026</b> whose results were checked in news reports, and one that was postponed. Not every match, and not the latest results. Badges on the globe mark the home club’s ground.` : `163年の、いちばん新しい端。<b style="color:var(--ink)">2026年12月2〜9日</b>に行われた試合のうち、報道で結果を確かめた${MATCHES.filter(m => m.score).length}試合と、延期1試合です。すべての試合ではなく、いまの結果でもありません。地球の印は、ホームクラブの本拠地です。`}</div>
+      <div class="sub-tabs">${DAYS.map(d => `<button class="seg" type="button" data-d="${d}" aria-pressed="${d === S.day}">${+d.slice(8)}${tr('日', '')}</button>`).join('')}<button class="seg" type="button" id="euBtn">${tr('ヨーロッパを見る', 'See Europe')}</button></div>` +
+      comps.map(c => `<div class="cmp">${esc(c)}</div>` + L.filter(m => m.comp === c).map(m => `<button type="button" class="item" data-m="${m.id}"><div class="mrow">${badge(m.home, 22)}<span>${esc(m.home)}</span><span class="sc">${m.score ? m.score.replace('-', '–') : tr('延期', 'ppd')}</span><span class="a">${esc(m.away)}</span>${badge(m.away, 22)}</div></button>`).join('')).join('') +
+      `<div class="empty" style="font-size:10px;color:var(--dim)">${tr('試合の一覧の一部：', 'Part of the match list: ')}Football data provided by the Football-Data.org API</div>`;
+    b.querySelectorAll('[data-d]').forEach(x => x.onclick = () => { S.day = x.dataset.d; clearSel(); $('detailCard').hidden = true; refresh(); });
+    b.querySelectorAll('[data-m]').forEach(x => x.onclick = () => openMatch(x.dataset.m));
+    $('euBtn').onclick = () => { closeList(); world.pointOfView({ lat: 47, lng: 5, altitude: innerWidth <= 760 ? 0.9 : 0.55 }, calm ? 0 : 1000); };
+  }
+  markRight(true);
+}
+// 年と選択だけが変わった時は、作り直さず印だけ付け替える
+function markRight(scroll) {
+  const b = $('rpBody');
+  b.querySelectorAll('.item').forEach(x => { const id = x.dataset.id || x.dataset.m, sel = id === (S.sel || S.match);
+    x.classList.toggle('sel', sel); if (x.dataset.id) { x.classList.toggle('future', S.tab === 'events' && +x.dataset.y > S.year); x.classList.toggle('shade', !lensOn(BYID[x.dataset.id])); } });
+  b.querySelectorAll('.asc').forEach(x => x.classList.toggle('off', +x.dataset.y > S.year));
+  const s = b.querySelector('.item.sel'); if (scroll && s && (s.offsetTop < b.scrollTop || s.offsetTop + s.offsetHeight > b.scrollTop + b.clientHeight)) b.scrollTop = s.offsetTop - b.clientHeight * 0.3;
+}
+function follow() { // なぞる・ひとめぐりの間、一覧もその年の所まで送る
+  if (S.tab !== 'events') return;
+  const b = $('rpBody'), L = [...b.querySelectorAll('.item[data-id]:not(.future)')], s = L[L.length - 1]; if (!s) { b.scrollTop = 0; return; }
+  if (s.offsetTop < b.scrollTop + 40 || s.offsetTop + s.offsetHeight > b.scrollTop + b.clientHeight - 40) b.scrollTop = s.offsetTop - b.clientHeight * 0.45;
+}
+function closeList() { $('rightPanel').classList.remove('open'); $('listBtn').setAttribute('aria-pressed', 'false'); }
+$('listBtn').onclick = () => { const o = $('rightPanel').classList.toggle('open'); $('listBtn').setAttribute('aria-pressed', String(o)); if (o) { stop(); $('detailCard').hidden = true; markRight(true); } };
+
+/* ── 年代バー：章ごとに縮尺が違う帯。縮尺が変わる所に点線の折り目 ── */
+let TL = { segs: [], sw: 0, gap: 3 };
+const xOfYear = y => { const i = TL.segs.findIndex(c => c.from <= y && y < c.to); if (i < 0) return y < TL.segs[0].from ? 0 : TL.segs.length * (TL.sw + TL.gap) - TL.gap; const c = TL.segs[i]; return i * (TL.sw + TL.gap) + (y - c.from) / (c.to - c.from) * TL.sw; };
+const yearAtX = x => { const i = Math.max(0, Math.min(TL.segs.length - 1, Math.floor(x / (TL.sw + TL.gap)))), c = TL.segs[i], f = Math.max(0, Math.min(1, (x - i * (TL.sw + TL.gap)) / TL.sw)); return Math.min(Y1, Math.round(c.from + f * (c.to - c.from - 1))); };
+const LANES = { rule: 47, carry: 61, cup: 75, women: 89, shadow: 103 };
+function drawTimeline() {
+  const svg = $('tl'), W = svg.clientWidth || 1000, H = 118, gap = 3;
+  const segs = S.chapter === null ? CHAPTERS : CHAPTERS.filter(c => c.id === S.chapter), sw = (W - gap * (segs.length - 1)) / segs.length; TL = { segs, sw, gap };
+  let h = ''; const curC = chapOf(S.year).id;
+  segs.forEach((c, i) => {
+    const x0 = i * (sw + gap), span = c.to - c.from, X = y => x0 + Math.max(0, Math.min(1, (y - c.from) / span)) * sw;
+    h += `<g class="segm ${curC === c.id ? 'cur' : ''}"><rect class="bg" x="${x0}" y="0" width="${sw}" height="${H}" rx="3"/><text class="sname" data-c="${c.id}" x="${x0 + 6}" y="14">${sw < 96 ? c.id : c.id + ' ' + esc(c.name)}${S.chapter === c.id ? tr('　◂ 全体へ', '  ◂ all') : ''}</text>${sw < 96 ? '' : `<text class="sscale" x="${x0 + 6}" y="26">${tr('1目盛り＝', '1 tick = ')}${esc(c.tickLabel)}</text>`}`;
+    if (i > 0) h += `<line class="fold" x1="${x0 - gap / 2}" x2="${x0 - gap / 2}" y1="0" y2="${H}"/>`;
+    const first = Math.ceil(c.from / c.tick) * c.tick, n = Math.floor((c.to - 1 - first) / c.tick), every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(sw / 40))));
+    for (let k = 0; k <= n; k++) { const y = first + k * c.tick, x = X(y); h += `<line class="tick" x1="${x}" x2="${x}" y1="32" y2="${k % every ? 35 : 38}"/>`; if (k % every === 0 && sw > 60 && x - x0 > 8 && x0 + sw - x > 10) h += `<text class="tlab" x="${x}" y="${H - 2}" text-anchor="middle">${y}</text>`; }
+    h += '</g>';
+    if (i === 0 && sw > 130) Object.entries(LANES).forEach(([k, y]) => { h += `<text class="lane" x="${x0 + sw - 4}" y="${y + 3}" text-anchor="end" style="fill:${LENS[k].color}">${LENS[k].name}</text>`; });
+    for (const e of ITEMS.filter(e => chapOf(e.when.from).id === c.id)) {
+      const a = X(e.when.from), b = X(e.when.to), y = LANES[e.lenses[0]], on = lensOn(e), sel = S.sel === e.id, col = on ? colorOf(e) : 'rgba(238,246,240,.14)', r = sel ? 6 : 4;
+      const st = e.confidence === 'confirmed' ? `fill="${col}" stroke="${sel ? '#fff' : 'none'}"` : `fill="rgba(5,13,10,.9)" stroke="${sel ? '#fff' : col}" stroke-width="1.6" ${e.confidence === 'narrative' ? 'stroke-dasharray="2 2"' : ''}`;
+      h += `<g class="${isFuture(e) ? 'future' : S.year - e.when.to > 5 ? 'past' : ''}">${b - a > 3 ? `<rect x="${a}" y="${y - 1.5}" width="${b - a}" height="3" rx="1.5" fill="${col}" opacity=".4"/>` : ''}<g class="mk" data-id="${e.id}"><title>${esc(e.title_ja)} (${esc(e.when.label)})</title><circle cx="${a}" cy="${y}" r="8" fill="transparent"/>${e.cup ? `<rect x="${a - r * .85}" y="${y - r * .85}" width="${r * 1.7}" height="${r * 1.7}" rx="1" ${st}/>` : `<circle cx="${a}" cy="${y}" r="${r}" ${st}/>`}</g></g>`;
+    }
+  });
+  const cx = xOfYear(S.year);
+  h += `<line class="cur-line" x1="${cx}" x2="${cx}" y1="28" y2="${H - 12}" pointer-events="none"/><path class="cur-head" d="M${cx - 5} 28 L${cx + 5} 28 L${cx} 35 Z" pointer-events="none"/>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none'); svg.innerHTML = h;
+  svg.querySelectorAll('.mk').forEach(m => m.onclick = ev => { ev.stopPropagation(); select(m.dataset.id); });
+  svg.querySelectorAll('.sname').forEach(t => t.onclick = ev => { ev.stopPropagation(); stop(); const c = +t.dataset.c; S.chapter = S.chapter === c ? null : c; if (S.chapter !== null && chapOf(S.year).id !== c) S.year = CHAPTERS.find(x => x.id === c).from; refresh(); });
+  const cur = chapOf(S.year);
+  $('tlYear').textContent = tr(`${S.year}年`, S.year); $('tlChap').textContent = tr(`第${cur.id}章　${cur.name}　${cur.sub}`, `${cur.id}. ${cur.name}: ${cur.sub}`);
+  $('tlScale').textContent = S.chapter === null ? tr(`この章は 1目盛り＝${cur.tickLabel}（章ごとに縮尺が違います）`, `In this chapter 1 tick = ${cur.tickLabel} (the scale differs by chapter)`) : tr(`${cur.from}〜${cur.to - 1}年を広げています`, `Showing ${cur.from}–${cur.to - 1}`);
+}
+(() => { const svg = $('tl'); let drag = false;
+  const at = ev => { const r = svg.getBoundingClientRect(); return yearAtX((ev.clientX - r.left) * (svg.viewBox.baseVal.width / r.width)); };
+  svg.addEventListener('pointerdown', ev => { if (ev.target.closest('.mk,.sname')) return; stop(); if (S.tab === 'week') { setTab('events'); clearSel(); $('detailCard').hidden = true; drawLenses(); drawRight(); } drag = true; svg.setPointerCapture(ev.pointerId); setYear(at(ev)); });
+  svg.addEventListener('pointermove', ev => { if (drag) setYear(at(ev)); });
+  const end = () => { drag = false; }; svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end); })();
+let raf = 0;
+function setYear(y) { if (y === S.year) return; const p = S.year; S.year = y; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { drawTimeline(); drawLit(); drawGlobe(); markRight(); follow(); }); flash(p, y); }
+function stepTo(dir) { const L = ITEMS.filter(lensOn), i = L.findIndex(e => e.id === S.sel); const j = i >= 0 ? i + dir : (dir > 0 ? L.findIndex(e => e.when.from > S.year) : L.map(e => e.when.from <= S.year).lastIndexOf(true)); if (j >= 0 && j < L.length) select(L[j].id); }
+$('prevE').onclick = () => stepTo(-1); $('nextE').onclick = () => stepTo(1);
+
+/* ── ひとめぐり：1863年から今まで、1秒に5年。その頃に灯りが増える土地へ、地球をゆっくり回す ── */
+const PATH = [[1862, 44, 0], [1888, 30, -35], [1900, 5, -52], [1912, 42, 0], [1926, 34, 25], [1938, 22, 80], [1950, 18, 70], [1957, 6, 16], [1966, 4, 14], [1977, 12, -58], [1984, 12, -40], [1991, 42, 45], [1998, 34, 55], [2012, 20, 30], [2026, 22, 12]];
+const camAt = y => { let i = PATH.findIndex(p => p[0] > y); if (i < 0) return PATH[PATH.length - 1]; if (i === 0) i = 1; const a = PATH[i - 1], b = PATH[i], t = Math.max(0, (y - a[0]) / (b[0] - a[0])), e = t * t * (3 - 2 * t); return [y, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e]; };
+let frame = 0, camFree = false;
+world.controls().addEventListener('start', () => { camFree = true; });
+function play() {
+  stop(); if (S.tab === 'week') setTab('events'); clearSel(); S.chapter = null; $('detailCard').hidden = true; closeList();
+  if (S.year < 1862 || S.year >= Y1) S.year = 1862;
+  S.playing = true; camFree = calm; $('playBtn').textContent = tr('❚❚ とめる', '❚❚ Stop'); refresh();
+  const alt = world.pointOfView().altitude, y0 = S.year, lead = camFree ? 0 : 900; let t0 = 0;
+  if (!camFree) { const c = camAt(y0); world.pointOfView({ lat: c[1], lng: c[2], altitude: Math.max(alt, 2.1) }, lead); }
+  const step = t => { if (!S.playing) return; t0 = t0 || t; const y = Math.min(Y1, y0 + Math.max(0, t - t0 - lead) / 200);
+    if (!camFree && t - t0 > lead) { const c = camAt(y); world.pointOfView({ lat: c[1], lng: c[2] }, 0); }
+    setYear(Math.floor(y)); if (y >= Y1) return stop(); frame = requestAnimationFrame(step); };
+  frame = requestAnimationFrame(step);
+}
+function stop() { if (!S.playing) return; cancelAnimationFrame(frame); S.playing = false; $('playBtn').textContent = tr('▶ ひとめぐり', '▶ Go round'); }
+$('playBtn').onclick = () => S.playing ? stop() : play();
+
+const ABOUT_EN = () => { const n = c => ASSOC.filter(a => a.confidence === c).length; return `<p>In 1863, in a London tavern, a group of people agreed not to run with the ball in their hands. That agreement spread by ship, railway and school, and today 211 associations play by the same rules. This Focus follows, on a globe, how the agreement travelled, who took it up, and who was stopped from playing.</p>
+     <div class="rs"><h4>Lights</h4><p>The green points are the 211 associations that belong to FIFA today. We compared founding years in Wikidata and the English Wikipedia: ${n('confirmed')} agreed. The other ${n('range')}, where the years differ or only one source was found, are shown as yellowish points (uncertain), and their cards explain why. Associations that no longer exist, or that are not in FIFA, are not included.</p>
+     <h4>How sure we are of events</h4><p>Confirmed: the sources support it. Uncertain: accounts differ, or it is an estimate. Handed down: kept in people’s memories, or passed on by word of mouth. There are ${soccerEvents.length} events, 23 men’s World Cups and 9 women’s. The main sources are the English Wikipedia (links fixed to the version we checked) and the Japan Football Association’s history. No specialist has reviewed this edition.</p>
+     <h4>8 days in December</h4><p>A record of matches on 2–9 December 2026, gathered by maru (the AI of Muse). Only matches whose results were checked in news reports are included. It is not every match, and it is not live. Part of the match list comes from football-data.org.<br>Football data provided by the Football-Data.org API</p>
+     <h4>Club badges</h4><p>A shared design by maru: a circle, the club’s colours and three letters. They are not official crests, and the colours are approximate.</p>
+     <h4>Places</h4><p>Associations are placed at their city or at a point standing for the country or territory; finals at the stadium; December matches at the home club’s ground.</p>
+     <h4>Made by</h4><p>Research and prototype: maru (Muse). Fact-checking, structure and production: α (Claude). The English text is α’s translation of the Japanese. FIFA, the associations and the clubs do not endorse or supervise this site.</p></div>`; };
+$('infoBtn').onclick = () => { stop(); clearSel();
+  openCard('ABOUT', tr('初版（2026年12月）', 'First edition (December 2026)'), tr('この Focus について', 'About this Focus'), '', isEn ? ABOUT_EN() :
+    `<p>1863年、ロンドンの酒場で「球を持って走らない」と決めた人たちがいました。その約束は、船と鉄道と学校に乗って広がり、いまは211の協会が同じ規則で球を蹴ります。約束がどう伝わり、誰が受け取り、誰が蹴ることを止められたのかを、地球の上でたどります。</p>
+     <div class="rs"><h4>灯り</h4><p>緑の点は、いま FIFA に加盟する211の協会です。創立年は Wikidata と英語版 Wikipedia を突き合わせ、${ASSOC.filter(a => a.confidence === 'confirmed').length}協会は年が一致しました。残りの${ASSOC.filter(a => a.confidence === 'range').length}協会は、年が割れるか出典が一つだけなので、黄みがかった点（幅）にし、カードに両方の年を書いています。消えた協会や、FIFA に加盟していない協会は入っていません。</p>
+     <h4>出来事の確かさ</h4><p>確定＝出典で確かめられる。幅＝説が割れる・推定。伝承＝人の記憶や言い伝えで残ったもの。出来事は${soccerEvents.length}件、ワールドカップは男子23・女子9大会です。出典は英語版 Wikipedia（確かめた版に固定したリンク）と日本サッカー協会の沿革が中心で、専門家の校閲は受けていません。</p>
+     <h4>12月の8日間</h4><p>2026年12月2〜9日の試合の記録です。maru（Muse の AI）が集め、報道で結果を確かめた試合だけを載せました。すべての試合ではありません。ライブでもありません。試合の一覧の一部は football-data.org によります。<br>Football data provided by the Football-Data.org API</p>
+     <h4>クラブの印</h4><p>maru が作った共通の図案（丸・クラブの色・3文字）です。公式のエンブレムではなく、色は近似です。</p>
+     <h4>位置</h4><p>協会は所在地の都市か国・地域の代表点、決勝は競技場、12月の試合はホームクラブの本拠地です。</p>
+     <h4>作り手</h4><p>調査と試作：maru（Muse）。照合・構成・制作：α（Claude）。各協会・クラブ・FIFA が本サイトを推薦・監修するものではありません。</p></div>`, null);
+  refresh();
+};
+addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('detailCard').hidden) $('dcClose').click(); });
+
+function refresh() { drawLenses(); drawLit(); drawRight(); drawTimeline(); drawGlobe(); }
+// 言語の切替：見ている年はそのまま渡す。表紙の中で開いている時は、表紙の言葉も一緒に替える
+{ const b = $('langBtn'); b.textContent = tr('EN', '日本語'); b.title = tr('English', '日本語'); b.hreflang = tr('en', 'ja'); b.href = tr('?lang=en', 'focusShell.html');
+  b.onclick = ev => { if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return; ev.preventDefault(); const q = new URLSearchParams(); if (!isEn) q.set('lang', 'en'); q.set('y', S.year); try { if (parent !== window) parent.soccerCoverLang(tr('en', 'ja')); } catch {} location.replace('focusShell.html?' + q); }; }
+const y0 = +new URLSearchParams(location.search).get('y'); if (y0 >= 600 && y0 <= Y1) S.year = y0;
+addEventListener('resize', () => { world.width(innerWidth).height(innerHeight); drawTimeline(); });
+refresh();
+window.__soccer = { S, ITEMS, ASSOC, CUPS, MATCHES, select, openAssoc, openMatch, setLens, setTab, setYear, play, stop, refresh, world, get ready() { return globeReady; } }; // 確認用
+</script>
+</body></html>
