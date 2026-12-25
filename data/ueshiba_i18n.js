@@ -80,6 +80,7 @@ export const UI = {
   dojoSite: { ja: '公式サイト ↗', en: 'Official website ↗' },
   dojoSrc: { ja: '出典', en: 'Source' },
   kvFounded: { ja: '創立', en: 'Founded' },
+  kvHistory: { ja: '歩み', en: 'History' },
   foundedSrc: { ja: '創立年の出典', en: 'Source for the year' },
   lgDojo: { ja: '合気会の道場（現在の場所）', en: 'Aikikai dojos (current locations)' },
   lgListed: { ja: '掲載の道場（押すと内容）', en: 'Listed dojos (click for details)' },
