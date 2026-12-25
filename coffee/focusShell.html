@@ -165,8 +165,9 @@
 
   @media (max-height:780px) and (min-width:761px){ #litNames{min-height:0} .left-col .note{display:none} }
   @media (max-width:1180px) and (min-width:761px){ .legend .opt{display:none} }
+  @media (max-width:1180px) and (min-width:1001px){ .left-col{width:222px} .right-panel{width:310px} html[lang="en"] .lens small{display:none} .tab{font-size:11px;padding:6px 2px 7px} }
   /* スマホ：地球を消さない。光源は1行の帯、一覧は「一覧」ボタンで下から開く */
-  @media (max-width:760px){
+  @media (max-width:760px), (max-width:1000px) and (min-height:560px){
     .title{top:10px} .title h1{font-size:18px;letter-spacing:.3em;text-indent:.3em} .title p{font-size:9px}
     #shadeLine{top:62px;font-size:10px;white-space:normal;width:92vw;text-align:center;line-height:1.5}
     .left-col{left:8px;right:8px;width:auto;top:auto;bottom:204px;max-height:none;gap:5px;overflow:visible}
@@ -186,6 +187,10 @@
     .legend{display:none} .attrib{right:10px;left:10px;font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .dcard,.dcard.wide{left:8px;right:8px;width:auto;top:128px;max-height:calc(100% - 128px - 204px)}
     .dc-photo{max-height:34vh}
+  }
+  /* 横のタブレットや小さな窓：一覧とカードは右に寄せ、左に地球を残す */
+  @media (min-width:761px) and (max-width:1000px) and (min-height:560px){
+    .right-panel.open,.dcard,.dcard.wide{left:auto;width:min(400px,calc(100% - 16px))}
   }
 </style>
 </head><body>
@@ -275,7 +280,7 @@ if (isEn) {
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LENS = Object.fromEntries(LENSES.map(l => [l.id, l]));
 const CONF = isEn ? { confirmed: 'confirmed', range: 'uncertain', narrative: 'handed down' } : { confirmed: '確定', range: '幅', narrative: '伝承' };
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = () => innerWidth <= 760;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = () => matchMedia('(max-width:760px), (max-width:1000px) and (min-height:560px)').matches;
 const ITEMS = [...EV].sort((a, b) => a.from - b.from || a.to - b.to);
 const BYID = Object.fromEntries(ITEMS.map(e => [e.id, e])), VAR = Object.fromEntries(VARS.map(v => [v.id, v])), BREW = Object.fromEntries(BREWS.map(b => [b.id, b])), PHOTO = Object.fromEntries(PHOTOS.map(p => [p.id, p]));
 const Y1 = 2026, START = 1720; // 開いた時は、木が大西洋を渡りはじめる頃

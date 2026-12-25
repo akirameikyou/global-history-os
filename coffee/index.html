@@ -100,7 +100,7 @@ html[lang="en"] .thesis-text{margin-right:0}
 .enter:hover,.enter:focus-visible{background:rgba(110,64,26,.5);border-color:rgba(224,163,90,.75);transform:translateY(-1px);outline:none}
 .enter:hover .arw{transform:translateX(4px)}
 .guide{
-  width:min(92vw,860px);margin:22px auto 0;display:grid;grid-template-columns:repeat(4,1fr);
+  width:min(92vw,860px);margin:22px 0 0;display:grid;grid-template-columns:repeat(4,1fr);
   border-top:1px solid rgba(248,241,232,.12);border-bottom:1px solid rgba(248,241,232,.12);
 }
 .guide button{
@@ -163,6 +163,13 @@ dialog::backdrop{background:rgba(2,4,8,.72);backdrop-filter:blur(4px)}
 .os-back:hover{border-color:rgba(224,163,90,.55);color:#fff}
 .os-loading{position:absolute;z-index:11;inset:0;display:none;align-items:center;justify-content:center;color:rgba(248,241,232,.55);font-size:11px;letter-spacing:.22em;pointer-events:none}
 .app.entered.loading .os-loading{display:flex}
+/* 横幅が狭い窓：写真を右へずらして、実が文に重ならないようにする。縦長では実を上に置く */
+@media (max-aspect-ratio:159/100){
+  .cover{background-position:0 0,0 0,60% 45%}
+}
+@media (max-aspect-ratio:1/1){
+  .cover{background:linear-gradient(180deg,rgba(10,6,4,.3) 0%,rgba(10,6,4,.45) 26%,rgba(10,6,4,.62) 46%,rgba(10,6,4,.8) 100%),url("cover-m.jpg") 50% 0/cover no-repeat,var(--bg)}
+}
 @media (max-width:640px){
   .header{top:max(17px,env(safe-area-inset-top));left:18px;right:18px}
   .brand{font-size:8px}.brand strong{font-size:9px}.edition{font-size:7px}
