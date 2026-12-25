@@ -33,6 +33,7 @@ BASE = 'https://historyos.org/aikido/'
 CITY_OVERRIDE = {
     'REQ-0001': 'Tosashimizu',  # 場所は「旧清水中学校格技館」。住所は高知県土佐清水市
     'REQ-0002': 'Melbourne',    # 場所は「Glen Huntly, Melbourne」
+    'REQ-0026': 'Siggiewi',     # 場所は「Malta」（道場の書き方）。住所は Siggiewi
 }
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September',
           'October', 'November', 'December']
@@ -119,7 +120,10 @@ def card(rid, d, city):
     if d.get('founded'):
         f = d['founded']
         m = d.get('foundedMonth')
-        rows.append(('Founded', f'{MONTHS[m - 1]} {f}' if m else str(f)))
+        if d.get('foundedTextEn'):
+            rows.append(('History', d['foundedTextEn']))
+        else:
+            rows.append(('Founded', f'{MONTHS[m - 1]} {f}' if m else str(f)))
     if d.get('scheduleEn'):
         rows.append(('Practice days', d['scheduleEn'] + '\n(Times may change. Please check the dojo\'s official website.)'))
     if d.get('scheduleUrl'):
@@ -146,7 +150,7 @@ def jsonld_dojo(d, city, url):
         o['address']['streetAddress'] = d['address']
     if d.get('url'):
         o['sameAs'] = d['url']
-    if d.get('founded'):
+    if d.get('founded') and not d.get('foundedTextEn'):  # 「1965年ごろ」などは創立の日付として出さない
         o['foundingDate'] = (f"{d['founded']}-{d['foundedMonth']:02d}" if d.get('foundedMonth') else str(d['founded']))
     o['url'] = url + '#' + slug(d.get('nameEn') or d['name'])
     return o

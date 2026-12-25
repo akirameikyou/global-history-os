@@ -19,7 +19,10 @@
   （場所が変わった道場の古い印を残さないため）。scope は jp か world。
   列：id,replaces_id,scope,name,name_en,place,place_en,place_url,address,schedule,schedule_en,url,lat,lng,
       founded_year,founded_month,founded_year_source,source,schedule_url（道場の時間割へのリンク。道場が載せてよいと言ったものだけ）,
-      social_url（道場の SNS。道場が載せてほしいと言ったものだけ）
+      social_url（道場の SNS。道場が載せてほしいと言ったものだけ）,
+      founded_text・founded_text_en（「n年創立」では正しく言えない時だけ、創立の欄に出す文。年の founded_year は印が出る年に使う）,
+      more_marks（同じ道場のほかの稽古場所の印。「lat,lng;lat,lng」。道場が複数の印を望んだ時だけ。lat・lng の列が主な場所）
+  replaces_id は、同じ道場が名簿に2行ある時は「;」で並べる（古い印を残さないため）。
 
 「道場を探す」の場所（2026-12-20 清水さん）：dojoPlaces＝[国, 都市, lat, lng, 道場の数, 広がり（度）]。
   印のある道場を国・都市でまとめたもの。道場名は入れない（掲載の了承が無い道場の名前は出さない約束）。
@@ -85,12 +88,17 @@ def is_detail(r):
 
 
 EXTRA = (('name_en', 'nameEn'), ('place', 'place'), ('place_en', 'placeEn'), ('place_url', 'placeUrl'),
-         ('schedule', 'schedule'), ('schedule_en', 'scheduleEn'), ('schedule_url', 'scheduleUrl'), ('social_url', 'socialUrl'))
+         ('schedule', 'schedule'), ('schedule_en', 'scheduleEn'), ('schedule_url', 'scheduleUrl'), ('social_url', 'socialUrl'),
+         ('founded_text', 'foundedText'), ('founded_text_en', 'foundedTextEn'))
+
+
+def replaced(q):
+    return [x.strip() for x in (q.get('replaces_id') or '').split(';') if x.strip()]
 
 
 def merge_requests(jp_rows, w_rows, reqs):
     """掲載のお申し出を名簿に重ねる。replaces_id の行は外し、お申し出の行を detail・許可として足す。"""
-    gone = {r.get('replaces_id', '').strip() for r in reqs} - {''}
+    gone = {x for r in reqs for x in replaced(r)}
     found = {r['id'].strip() for r in jp_rows + w_rows} & gone
     if gone - found:
         sys.exit(f'止めました：replaces_id が名簿に見つかりません {sorted(gone - found)}')
@@ -102,7 +110,7 @@ def merge_requests(jp_rows, w_rows, reqs):
         r = dict(q, detail_level='detail', link_permission_status='許可', website_url=q.get('url', ''),
                  address_source_url=q.get('source', ''), source_url=q.get('source', ''),
                  organization_or_dojo_name=q.get('name', ''),
-                 country=((q.get('country') or '').strip() or country_of.get(q.get('replaces_id', '').strip(), '')) if world else 'Japan')  # 名簿に無い道場は REQ の country 列（任意の列）で国を決める
+                 country=((q.get('country') or '').strip() or country_of.get((replaced(q) or [''])[0], '')) if world else 'Japan')  # 名簿に無い道場は REQ の country 列（任意の列）で国を決める
         if world and r['country'] == 'Japan':
             sys.exit(f"止めました：海外のお申し出 {q.get('id')} の国が Japan になっています")
         (w if q.get('scope', '').strip() == 'world' else jp).append(r)
@@ -137,6 +145,15 @@ def build(jp_rows, w_rows):
                     item[js_k] = v
             details[rid] = item
             d['ids'].append(rid)
+            more = [x for x in str(r.get('more_marks', '') or '').split(';') if x.strip()]
+            if more:
+                item['at'] = list(c)  # 主な場所（探した時に飛ぶ先）
+            for x in more:
+                p = x.split(',')
+                c2 = coord({'lat': p[0], 'lng': p[1]}) if len(p) == 2 else None
+                if c2 is None:
+                    sys.exit(f'止めました：{rid} の more_marks が読めません（{x}）')
+                marks[scope].setdefault(c2, {'plain': 0, 'ids': []})['ids'].append(rid)
         else:
             d['plain'] += 1
 

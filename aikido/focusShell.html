@@ -709,8 +709,8 @@ import { aikidoPersonFocus as PERSON0, aikidoChronology as CHRONO0, aikidoGlossa
 import { ueshibaPlaces as PLACES0, ueshibaStays as STAYS } from '../data/ueshiba_places.js?v=20261211d';
 import { ueshibaWorld as WORLD0 } from '../data/ueshiba_world.js?v=20261115g';
 import { aikidoDojos as NETWORK0, aikidoDojoFoundings as FOUND0, aikidoFirstContacts as FIRST0 } from '../data/ueshiba_spread.js?v=20261115g';
-import { UI } from '../data/ueshiba_i18n.js?v=20261224a';
-import { dojoMarksJP, dojoMarksWorld, dojoDetails, dojoPlaces } from '../data/ueshiba_dojo_marks.js?v=20261224c'; // 道場の印（scripts/build_ueshiba_dojo_marks.py で生成）
+import { UI } from '../data/ueshiba_i18n.js?v=20261225a';
+import { dojoMarksJP, dojoMarksWorld, dojoDetails, dojoPlaces } from '../data/ueshiba_dojo_marks.js?v=20261225a'; // 道場の印（scripts/build_ueshiba_dojo_marks.py で生成）
 import { EN } from '../data/ueshiba_en.js?v=20261211d';
 
 // ---------- 言語（?lang=en で英語。無ければ日本語）----------
@@ -794,7 +794,7 @@ if (DQS.get('dojoTest') === '1') {
   DOJO_JP = [...DOJO_JP, [35.68, 139.02, ['TEST-0001']]];
 }
 const DOJO_ALL = [...DOJO_JP, ...dojoMarksWorld];
-const DOJO_BY_ID = new Map(); DOJO_ALL.forEach(m => (m[2] || []).forEach(id => { if (DOJO_DETAILS[id]) DOJO_BY_ID.set(id, m); }));
+const DOJO_BY_ID = new Map(); DOJO_ALL.forEach(m => (m[2] || []).forEach(id => { const d = DOJO_DETAILS[id]; if (d && (!d.at || (d.at[0] === m[0] && d.at[1] === m[1]))) DOJO_BY_ID.set(id, m); })); // 印が複数ある道場（at）は、主な場所の印
 const Dojo = { show: DQS.get('dojo') === '1', view: 'WORLD' };
 let jmap = null, jmapReady = false;
 // 創立年と年代バーの同期（2026-12-11 清水さん）：掲載の希望がある道場は、創立年から印が出る。
@@ -1559,7 +1559,8 @@ function foundedHtml(d) { // 創立年と、今年で何周年か（海外の道
   const mo = d.foundedMonth >= 1 && d.foundedMonth <= 12 ? d.foundedMonth : 0;
   const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const main = isEn ? 'Founded ' + (mo ? MON[mo - 1] + ' ' : '') + d.founded + (n > 0 ? ' — ' + n + ' years in ' + Y : '') : d.founded + '年' + (mo ? mo + '月' : '') + '創立' + (n > 0 ? '（' + Y + '年で' + n + '周年）' : '');
-  return '<div class="kv"><div class="k">' + T('kvFounded') + '</div><div class="v">' + esc(main) + '</div></div>' +
+  const text = isEn ? d.foundedTextEn : d.foundedText; // 「n年創立」では正しく言えない道場（1965年ごろから・名前が変わった、など）
+  return '<div class="kv"><div class="k">' + T(text ? 'kvHistory' : 'kvFounded') + '</div><div class="v">' + esc(text || main) + '</div></div>' +
     (d.foundedSource ? '<p class="dc-para" style="font-size:11px;color:var(--sub)">' + T('foundedSrc') + (isEn ? ': ' : '：') + esc(d.foundedSource) + '</p>' : '');
 }
 function placeHtml(d) { // 稽古場所：施設名（あれば施設のページへのリンク）と住所
