@@ -11,8 +11,9 @@ export const FOCUSES = [
   { href: 'aikido/', p: 'x_ueshiba', yrs: '1883 — 1969', color: '#57c9c0', ja: '植芝盛平・合氣道', en: 'Morihei Ueshiba · Aikido', txJa: '開祖の生涯と、世界への広がり', txEn: 'The life of the Founder, and Aikido’s spread around the world', enLang: true },
   { href: 'bread/', yrs: '14,400年前 —', yrsEn: '14,400 years ago —', color: '#e8c27a', ja: '小麦とパン', en: 'Wheat and Bread', txJa: '野生の麦から、世界のパンへ', txEn: 'From wild wheat to the breads of the world (in Japanese)' },
   { href: 'ceramics/', yrs: '18,000年前 —', yrsEn: '18,000 years ago —', color: '#d9a77a', ja: '陶磁器', en: 'Ceramics', txJa: '土と火の器が、海を渡るまで', txEn: 'How vessels of earth and fire crossed the seas (in Japanese)' },
+  { href: 'coffee/', yrs: 'エチオピアの森 —', yrsEn: 'A forest in Ethiopia —', color: '#e0a35a', ja: 'コーヒー', en: 'Coffee', txJa: '一本の木と、世界の朝', txEn: 'One tree, and the world’s morning', enLang: true },
 ];
-export const focusHref = (h, root) => new URL(h, root).href + (EN && h === 'aikido/' ? '?lang=en' : '');
+export const focusHref = (h, root) => new URL(h, root).href + (EN && (h === 'aikido/' || h === 'coffee/') ? '?lang=en' : '');
 export const FOCUS_OF_EVENT = { hokusai: ['hokusai/', '北斎 Focus', 'Hokusai Focus'], manjiro: ['manjiro/', '万次郎 Focus', 'Manjiro Focus'], farming: ['bread/', '小麦とパン Focus', 'Wheat & Bread Focus'], aritaware: ['ceramics/', '陶磁器 Focus', 'Ceramics Focus'], jomon: ['ceramics/', '陶磁器 Focus', 'Ceramics Focus'] };
 export const PORTRAIT = { b0384: 'assets/portraits/hokusai-portrait.png', x_manjiro: 'assets/portraits/john-manjiro-portrait.jpg', x_ueshiba: 'assets/portraits/morihei-ueshiba-portrait.jpg', b0431: 'assets/portraits/katsu-kaishu-portrait.jpg', b0446: 'assets/portraits/sakamoto-ryoma-portrait.jpg', b0417: 'assets/portraits/shimazu-nariakira-portrait.jpg' };
 

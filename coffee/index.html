@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>History OS｜コーヒー COFFEE Focus</title>
+<meta name="description" content="エチオピアの森の一本の木が、なぜ世界の朝になったのか。苗の旅、品種と入れ方、働く手、いまの店の灯りを、地球と年代バーでたどる History OS のコーヒー Focus（個人制作）。" />
+<link rel="canonical" href="https://historyos.org/coffee/" />
+<link rel="alternate" hreflang="ja" href="https://historyos.org/coffee/" />
+<link rel="alternate" hreflang="en" href="https://historyos.org/coffee/?lang=en" />
+<link rel="alternate" hreflang="x-default" href="https://historyos.org/coffee/" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://historyos.org/coffee/" />
+<meta property="og:image" content="https://historyos.org/coffee/og-cover.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:title" content="History OS｜コーヒー COFFEE Focus" />
+<meta property="og:description" content="年を進めると、苗が旅をする。エチオピアの森からイエメンへ、アムステルダムのひとつの温室を通って、海の向こうへ。木・集う・淹れる・働く手・病と気候の光源でたどるコーヒーの歴史。" />
+<meta property="og:site_name" content="History OS" />
+<meta property="og:locale" content="ja_JP" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="History OS｜コーヒー COFFEE Focus" />
+<meta name="twitter:image" content="https://historyos.org/coffee/og-cover.jpg" />
+<!--
+  コーヒー Focus の表紙（2026-12-25 α）。骨組みは陶磁器・小麦とパン・サッカーの表紙と同じ。ENTER で本体（focusShell.html）を全画面の iframe で重ね、左上の「表紙へ」で戻る。
+  背景は、History OS の制作者が2015年2月にアンティグア（グアテマラ）周辺で撮った、熟したコーヒーの実。生成画像は使わない。
+-->
+<style>
+:root{
+  --bg:#0a0604;
+  --ink:#f8f1e8;
+  --acc:#e0a35a;
+  --acc-soft:#f3d9b1;
+  --border:rgba(248,241,232,.14);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP",sans-serif;
+  --serif:"Yu Mincho","Hiragino Mincho ProN","Hiragino Mincho Pro",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden}
+button{font:inherit}
+.app{position:relative;width:100%;height:100%;isolation:isolate;background:var(--bg)}
+/* 背景：熟したコーヒーの実（2015年2月、アンティグア周辺）。実は右に寄せ、題字の後ろは暗くぼかす */
+.cover{
+  position:absolute;inset:0;z-index:1;
+  background:
+    linear-gradient(90deg,rgba(10,6,4,.62) 0%,rgba(10,6,4,.62) 56%,rgba(10,6,4,.3) 72%,rgba(10,6,4,.02) 84%),
+    linear-gradient(180deg,rgba(10,6,4,.72) 0%,rgba(10,6,4,.3) 9%,rgba(10,6,4,0) 22%,rgba(10,6,4,.1) 62%,rgba(10,6,4,.7) 100%),
+    url("cover.jpg") 100% 45%/cover no-repeat,var(--bg);
+}
+.photo-badge{
+  position:absolute;z-index:6;right:clamp(20px,3vw,46px);bottom:max(40px,calc(env(safe-area-inset-bottom) + 34px));
+  font-size:9px;letter-spacing:.06em;color:rgba(248,241,232,.72);background:rgba(10,6,4,.6);border:1px solid rgba(248,241,232,.18);border-radius:3px;padding:3px 8px;
+  cursor:pointer;backdrop-filter:blur(6px)
+}
+.header{
+  position:absolute;z-index:5;top:max(24px,env(safe-area-inset-top));
+  left:clamp(20px,3vw,46px);right:clamp(20px,3vw,46px);
+  display:flex;justify-content:space-between;align-items:flex-start;
+}
+.brand{font-size:10px;line-height:1.65;letter-spacing:.21em;color:rgba(248,241,232,.55)}
+.brand strong{display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,.9);letter-spacing:.29em}
+.edition{font-size:9px;letter-spacing:.17em;color:rgba(248,241,232,.7);padding-top:2px}
+.lang{display:inline-block;margin-left:14px;font-size:10px;letter-spacing:.14em;color:rgba(248,241,232,.75);text-decoration:none;border:1px solid rgba(248,241,232,.24);border-radius:5px;padding:4px 10px;background:rgba(10,6,4,.4)}
+.lang:hover{border-color:rgba(224,163,90,.55);color:#fff}
+.hero{
+  position:absolute;z-index:4;left:50%;top:0;bottom:0;transform:translateX(-50%);
+  width:min(90vw,900px);text-align:center;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:clamp(48px,5.5vh,80px) 28px 48px;
+}
+.hero>*{flex:none}
+/* ── 題字の組み（小麦とパンの表紙と同じ規律）：題の大きさ T を基準に、黄金比 φ の段で大きさと間を決める ──
+   題 T ／ 主の問い T÷φ²（0.382T）を2行 ／ 副題 T÷φ³（0.236T）／ 上の小見出し T÷φ⁴（0.146T を下限 11px）
+   間：小見出し→題 0.236T、題→副題 0.18T、副題→問い 0.382T。字詰めは palt。題はかな4字で字面が小さいので、字間は漢字の題（.24em）より詰める（.1em）。 */
+.hero{--T:clamp(42px,min(5.4vw,11.4vh),104px)}
+.kicker{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:max(11px,calc(var(--T) * .2));letter-spacing:.14em;margin-right:-.14em;color:rgba(248,241,232,.68);margin-bottom:calc(var(--T) * .236);text-shadow:0 1px 10px rgba(0,0,0,.85)}
+h1{font-family:var(--serif);font-size:var(--T);font-weight:500;line-height:1;margin:0;text-shadow:0 2px 30px rgba(0,0,0,.7)}
+.title-text{display:inline-block;letter-spacing:.1em;margin-right:-.1em;font-feature-settings:"palt"} /* 最後の字の字間を打ち消して、目で見た中心を画面の中心に */
+html[lang="en"] .title-text{letter-spacing:.04em;margin-right:-.04em}
+html[lang="en"] .thesis-text,html[lang="en"] .lead{letter-spacing:.02em}
+html[lang="en"] .thesis-text{margin-right:0}
+.life{font-family:Georgia,"Times New Roman",var(--serif);font-size:calc(var(--T) * .236);letter-spacing:.2em;margin:calc(var(--T) * .18) 0 calc(var(--T) * .382) .2em;color:rgba(243,217,177,.9);text-shadow:0 2px 16px rgba(0,0,0,.8)}
+.motto{margin-top:20px;font-family:var(--serif);font-weight:600;font-size:clamp(11px,1.05vw,14px);letter-spacing:.36em;color:rgba(248,241,232,.82);text-shadow:0 2px 14px rgba(0,0,0,.9)}
+.thesis{font-family:var(--serif);font-weight:500;font-size:calc(var(--T) * .3);line-height:1.6;margin:0 0 calc(var(--T) * .236);text-shadow:0 2px 20px rgba(0,0,0,.85);font-feature-settings:"palt"}
+.thesis-text{display:inline-block;letter-spacing:.08em;margin-right:-.08em}
+.lead{
+  max-width:660px;margin:0 auto;color:rgba(248,241,232,.8);text-shadow:0 1px 14px rgba(0,0,0,.95);
+  font-family:var(--serif);font-size:clamp(12px,1.12vw,15px);line-height:1.95;letter-spacing:.05em;
+}
+.enter-wrap{margin-top:26px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.enter{
+  border:1px solid rgba(248,241,232,.28);background:rgba(10,6,4,.55);
+  color:#fffaf2;padding:13px 25px 13px 29px;font-size:10px;letter-spacing:.21em;
+  cursor:pointer;backdrop-filter:blur(9px);
+  transition:background .25s ease,border-color .25s ease,transform .25s ease;
+}
+.enter small{display:block;margin-top:5px;font-size:9px;letter-spacing:.12em;color:rgba(248,241,232,.55)}
+.enter .arw{display:inline-block;margin-left:13px;color:var(--acc);transition:transform .25s ease}
+.enter.primary{border-color:rgba(224,163,90,.55);background:rgba(84,46,18,.55)}
+.enter:hover,.enter:focus-visible{background:rgba(110,64,26,.5);border-color:rgba(224,163,90,.75);transform:translateY(-1px);outline:none}
+.enter:hover .arw{transform:translateX(4px)}
+.guide{
+  width:min(92vw,860px);margin:22px auto 0;display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid rgba(248,241,232,.12);border-bottom:1px solid rgba(248,241,232,.12);
+}
+.guide button{
+  appearance:none;border:0;border-right:1px solid rgba(248,241,232,.10);background:rgba(10,6,4,.55);
+  min-height:74px;color:var(--ink);padding:11px 15px 12px;text-align:left;cursor:pointer;backdrop-filter:blur(6px);
+}
+.guide button:last-child{border-right:0}
+.guide button:hover,.guide button:focus-visible{background:rgba(110,64,26,.4);outline:none}
+.g-num{display:block;font-size:8px;letter-spacing:.18em;color:rgba(224,163,90,.75);margin-bottom:6px}
+.g-title{display:block;font-size:10px;letter-spacing:.13em;color:rgba(248,241,232,.88);margin-bottom:5px}
+.g-copy{display:block;font-size:9px;line-height:1.45;letter-spacing:.04em;color:rgba(248,241,232,.5)}
+.foot{
+  position:absolute;z-index:4;left:clamp(20px,3vw,46px);right:clamp(20px,3vw,46px);
+  bottom:max(19px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;
+  font-size:8px;letter-spacing:.13em;color:rgba(248,241,232,.4)
+}
+dialog{
+  width:min(90vw,620px);border:1px solid var(--border);padding:0;
+  background:rgba(18,11,7,.97);color:var(--ink);
+  box-shadow:0 28px 90px rgba(0,0,0,.6);backdrop-filter:blur(16px);
+}
+dialog::backdrop{background:rgba(2,4,8,.72);backdrop-filter:blur(4px)}
+.dlg{padding:28px 30px 30px;max-height:82vh;overflow-y:auto}
+.d-kicker{font-size:9px;letter-spacing:.22em;color:rgba(224,163,90,.8);margin-bottom:12px}
+.dlg h2{font-family:var(--serif);font-size:24px;font-weight:500;letter-spacing:.06em;margin:0 0 18px}
+.dlg p{font-size:12px;line-height:1.95;color:rgba(248,241,232,.76);margin:0 0 12px}
+.steps{display:grid;gap:10px;margin:14px 0 0}
+.step{border-top:1px solid rgba(248,241,232,.09);padding-top:10px;display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:start}
+.step b{font-size:10px;color:rgba(224,163,90,.85);letter-spacing:.08em;font-weight:500;line-height:1.7}
+.step span{font-size:11px;line-height:1.75;color:rgba(248,241,232,.74)}
+.step strong{font-weight:500;color:rgba(248,241,232,.94)}
+.d-sub{font-size:9px;letter-spacing:.16em;color:rgba(248,241,232,.5);margin:22px 0 0}
+.d-sub+.steps{margin-top:8px}
+.btn-name{display:inline-block;border:1px solid rgba(248,241,232,.25);border-radius:5px;padding:1px 6px;font-size:10px;color:#fffaf2;letter-spacing:.04em;white-space:nowrap}
+.mk{display:inline-flex;align-items:center;gap:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.dot.fill{background:#f8f1e8} .dot.hollow{border:1.5px solid #f8f1e8} .dot.dash{border:1.5px dashed #f8f1e8}
+.sq{display:inline-block;width:9px;height:9px;border-radius:2px;background:#f0c860;transform:rotate(45deg);flex:none}
+.ln{display:inline-block;width:18px;border-top:2px solid var(--c);flex:none}
+.shop{display:inline-block;width:5px;height:5px;border-radius:50%;background:#6ff0ba;margin:0 6px;flex:none}
+.close{margin-top:20px;border:1px solid var(--border);background:none;color:rgba(248,241,232,.75);padding:8px 13px;font-size:9px;letter-spacing:.14em;cursor:pointer}
+.dlg .fine{font-size:10px;line-height:1.8;color:rgba(248,241,232,.5);margin:16px 0 0}
+.dlg a{color:#a6dcff}
+/* スクロールバーに背景・矢印ボタンを付けない（History OS UI原則） */
+.dlg::-webkit-scrollbar{width:6px;background:transparent}
+.dlg::-webkit-scrollbar-track{background:transparent}
+.dlg::-webkit-scrollbar-thumb{background:rgba(224,163,90,.28);border-radius:3px}
+.dlg::-webkit-scrollbar-button{display:none;width:0;height:0}
+/* ENTER 先：本体を全画面 iframe で重ねる */
+.os-frame{position:absolute;inset:0;z-index:10;border:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .6s ease;background:#0c0806}
+.app.entered .os-frame{opacity:1;pointer-events:auto}
+.app.entered .hero,.app.entered .header,.app.entered .foot,.app.entered .cover,.app.entered .photo-badge{opacity:0;pointer-events:none;transition:opacity .25s ease}
+.os-back{
+  position:absolute;z-index:11;top:max(14px,env(safe-area-inset-top));left:clamp(14px,2vw,22px);
+  display:none;align-items:center;
+  border:1px solid rgba(248,241,232,.24);background:rgba(10,6,4,.6);backdrop-filter:blur(8px);
+  color:rgba(248,241,232,.85);padding:7px 13px;font-size:9px;letter-spacing:.14em;cursor:pointer;border-radius:6px;
+}
+.app.entered .os-back{display:inline-flex}
+.os-back:hover{border-color:rgba(224,163,90,.55);color:#fff}
+.os-loading{position:absolute;z-index:11;inset:0;display:none;align-items:center;justify-content:center;color:rgba(248,241,232,.55);font-size:11px;letter-spacing:.22em;pointer-events:none}
+.app.entered.loading .os-loading{display:flex}
+@media (max-width:640px){
+  .header{top:max(17px,env(safe-area-inset-top));left:18px;right:18px}
+  .brand{font-size:8px}.brand strong{font-size:9px}.edition{font-size:7px}
+  .cover{background:linear-gradient(180deg,rgba(10,6,4,.3) 0%,rgba(10,6,4,.45) 26%,rgba(10,6,4,.62) 46%,rgba(10,6,4,.8) 100%),url("cover-m.jpg") 50% 0/cover no-repeat,var(--bg)} /* 縦長では実を上に */
+  .hero{width:100%;padding:96px 18px 56px}
+  .hero{--T:44px}
+  .kicker{font-size:10px}
+  .title-text{letter-spacing:.08em;margin-right:-.08em}
+  .motto{font-size:9px;letter-spacing:.24em;margin-top:12px}
+  .thesis{font-size:15px}
+  .thesis-text{letter-spacing:.03em;margin-right:-.03em}
+  .thesis{line-height:1.7}
+  .lead{font-size:11px;line-height:1.85;max-width:330px}
+  .lead br{display:none}
+  .enter-wrap{margin-top:18px;gap:8px}
+  .enter{font-size:9px;padding:11px 16px 11px 19px}
+  .guide{width:min(94vw,365px);margin-top:14px;grid-template-columns:repeat(2,1fr)}
+  .guide button{min-height:60px;padding:9px 8px 10px}
+  .guide button:nth-child(2){border-right:0}
+  .guide button:nth-child(-n+2){border-bottom:1px solid rgba(248,241,232,.09)}
+  .g-num{font-size:7px}.g-title{font-size:8px;letter-spacing:.10em}.g-copy{font-size:7.5px;line-height:1.4}
+  .lang{margin-left:8px;font-size:9px;padding:4px 8px}
+  .foot{left:18px;right:18px;font-size:7px}.foot>span:last-child{display:none}
+  .photo-badge{right:18px;bottom:36px;font-size:8px}
+  .step{grid-template-columns:70px 1fr}
+  .dlg{padding:24px 20px 24px}
+  .os-back{left:10px;top:calc(max(14px,env(safe-area-inset-top)) + 44px);padding:5px 10px}
+}
+@media (max-height:690px){
+  .lead{display:none}
+  .guide{margin-top:14px}
+  .guide button{min-height:58px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<!-- アクセス数（GoatCounter: Cookie なし・個人を特定しない。ほかの Focus と同じ） -->
+<script data-goatcounter="https://historyos.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="cover" role="img" aria-label="日を受けて赤く熟したコーヒーの実"></div>
+
+  <header class="header">
+    <div class="brand"><strong>HISTORY OS</strong>COFFEE FOCUS</div>
+    <div class="edition">FIRST EDITION 2026<a class="lang" id="langLink" href="?lang=en" hreflang="en">EN</a></div>
+  </header>
+
+  <main class="hero">
+    <div class="kicker" data-en="From a forest in Ethiopia">c. 1450 – 2026</div>
+    <h1><span class="title-text" data-en="Coffee">コーヒー</span></h1>
+    <div class="life" data-en="The Journey of One Tree">Coffee Focus</div>
+
+    <p class="thesis"><span class="thesis-text" data-k="thesis">エチオピアの森の一本の木が、<br>なぜ世界の朝になったのか。</span></p>
+
+    <p class="lead" data-k="lead">夜の祈りのための飲み物が、港を出て、都の店で語り合う一杯になった。<br>
+      年を進めると、苗が旅をする。ひとつの温室を通り、海の向こうへ。<br>
+      運んだ人、淹れた人、そして、選べないまま摘まされた人たちがいた。</p>
+
+    <div class="enter-wrap">
+      <button class="enter primary" id="enterBtn" type="button">ENTER HISTORY OS<span class="arw">→</span><small data-en="1720, as the tree crosses the ocean">1720年、木が海を渡る頃から</small></button>
+      <button class="enter" id="playEnter" type="button"><span data-en="GO ROUND THE GLOBE">ひとめぐりを見る</span><span class="arw">▶</span><small data-en="Six centuries in about 50 seconds">およそ600年を、約50秒で</small></button>
+    </div>
+
+    <div class="guide" aria-label="入口ガイド">
+      <button data-dialog="intro" type="button"><span class="g-num">01 / INTRO</span><span class="g-title" data-en="About this world">この世界について</span><span class="g-copy" data-en="One tree and the world’s morning.">一本の木と、世界の朝。</span></button>
+      <button data-dialog="view" type="button"><span class="g-num">02 / HOW TO VIEW</span><span class="g-title" data-en="How to view">見方</span><span class="g-copy" data-en="Journeys, varieties, brewing, the farms, shops now.">木の旅・品種・入れ方・産地の写真・いまの店。</span></button>
+      <button data-dialog="method" type="button"><span class="g-num">03 / METHOD</span><span class="g-title" data-en="How sure, and what is missing">確かさと、できないこと</span><span class="g-copy" data-en="Confirmed, uncertain, handed down, and the limits.">確定・幅・伝承を分け、限りも書く。</span></button>
+      <button data-dialog="sources" type="button"><span class="g-num">04 / SOURCES</span><span class="g-title" data-en="Sources and makers">出典と作り手</span><span class="g-copy" data-en="What we checked, and the photographs.">確かめた資料と、写真のこと。</span></button>
+    </div>
+    <div class="motto">TREE · GATHERING · BREWING · HANDS · RUST</div>
+  </main>
+
+  <footer class="foot"><span data-en="Background: ripe coffee cherries near Antigua, Guatemala (February 2015, by the maker of History OS)">背景：熟したコーヒーの実。グアテマラ、アンティグア周辺（2015年2月、History OS 制作者撮影）</span><span>HISTORY OS / THEME FOCUS</span></footer>
+
+  <iframe id="osFrame" class="os-frame" title="History OS / Coffee Focus" allow="fullscreen"></iframe>
+  <div class="os-loading" id="osLoading" data-en="Preparing the globe…">地球を準備しています…</div>
+  <button class="os-back" id="backBtn" type="button" aria-label="表紙へ戻る" data-en="← Cover">← 表紙へ</button>
+
+  <dialog id="intro"><div class="dlg" data-k="intro">
+    <div class="d-kicker">01 / INTRO</div><h2>一本の木と、世界の朝</h2>
+    <p>History OS は、歴史を年表だけでなく、時間・場所・同時代の世界を重ねて見るための試みです。コーヒー Focus の主役は、飲み物になる前の「木」です。</p>
+    <p>エチオピアの森で生まれた木が、イエメンで祈りの飲み物になり、港を出て、温室を通り、海を渡りました。<strong style="font-weight:500;color:#fff">エチオピアの森の一本の木が、なぜ世界の朝になったのか。</strong></p>
+    <p>その道には影もあります。奴隷にされた人たちの農園、強制された栽培、失われた村の土地。そして、よく似た木ばかりを植えたために、ひとつの病で島の畑が消えたこともありました。香りだけでなく、影もたどります。</p>
+    <p>年代バーは7つの章に分かれ、章ごとに縮尺が違います。<br>
+      1 森 ／ 2 夜の祈り ／ 3 港を出た木 ／ 4 海の向こうの農園 ／ 5 病と機械 ／ 6 どこでも同じ一杯 ／ 7 産地の名で飲む。</p>
+    <button class="close" type="button">CLOSE</button>
+  </div></dialog>
+
+  <dialog id="view"><div class="dlg" data-k="view">
+    <div class="d-kicker">02 / HOW TO VIEW</div><h2>見方</h2>
+    <div class="d-sub">二つの入口</div>
+    <div class="steps"><div class="step"><b>ENTER</b><span>木が大西洋を渡りはじめる1720年から始まります。下の年代バーを左右になぞると、その年まで苗が旅をします。<span class="btn-name">‹</span> <span class="btn-name">›</span> で前後の出来事へ。</span></div><div class="step"><b>ひとめぐり</b><span>1440年から今まで、年が自動で進みます。<strong>1706年のアムステルダム</strong>と、<strong>1893年のケニア</strong>に目を留めてみてください。本体の <span class="btn-name">▶ ひとめぐり</span> でも見られます。</span></div></div>
+    <div class="d-sub">画面の各部（PC の配置）</div>
+    <div class="steps"><div class="step"><b>左上：光源</b><span><strong>木・集う・淹れる・働く手・病と気候</strong>。押すと、その歴史の出来事だけが光り、何を影に沈めたかを一行で言います。</span></div><div class="step"><b>左下：木の旅</b><span>その年までに苗が渡った道の数と、いちばん新しい旅。</span></div><div class="step"><b>右</b><span>年表／品種（18）／入れ方（15）／産地の写真（15枚）／いまの店（スターバックスの場所）。</span></div><div class="step"><b>カード</b><span>「わかっていないこと」と出典を下に書いています。上の帯をつかんで動かせます。</span></div><div class="step"><b>スマホ</b><span>右上の <span class="btn-name">一覧</span> で、年表や品種の一覧が開きます。</span></div></div>
+    <div class="d-sub">地球の上の印</div>
+    <div class="steps"><div class="step"><b class="mk"><i class="ln" style="--c:#7fcf8a"></i><i class="ln" style="--c:#f28a6b"></i></b><span>木の旅。色は家系（緑＝ティピカ、赤＝ブルボン ほか）、破線は伝承。</span></div><div class="step"><b class="mk"><i class="dot fill"></i><i class="dot hollow"></i><i class="dot dash"></i></b><span>出来事。塗り＝確定、輪＝幅、破線＝伝承。色は光源の色です。</span></div><div class="step"><b class="mk"><i class="sq"></i></b><span>品種・入れ方の生まれた所。</span></div><div class="step"><b class="mk"><i class="shop"></i></b><span>いまのスターバックス（地図に載っているもの）。</span></div></div>
+    <button class="close" type="button">CLOSE</button>
+  </div></dialog>
+
+  <dialog id="method"><div class="dlg" data-k="method">
+    <div class="d-kicker">03 / METHOD</div><h2>確かさと、できないこと</h2>
+    <p>確かめられたことと、推測と、語り継がれた話を混ぜないことを原則にしています。</p>
+    <div class="steps"><div class="step"><b>確かさの3段</b><span><strong>確定</strong>＝出典で確かめられる。<strong>幅</strong>＝説が割れる・推定。<strong>伝承</strong>＝人の記憶や言い伝えで残ったもの。ヤギ飼いのカルディや、ひげに隠した七粒の種は伝承にしています。</span></div><div class="step"><b>木の旅</b><span>品種の研究で分かっている主な道のりだけを線にしました。実際の航路ではなく、省いた旅もたくさんあります。</span></div><div class="step"><b>品種と入れ方</b><span>数ある中から、歴史の節目になったものを選びました。時間と挽き目は一般的な目安です。</span></div><div class="step"><b>いまの店</b><span>みんなで作る地図 OpenStreetMap の、日付のついた写しです。載っていない店も、もう閉じた店もありえます。開店年が分からないので、年では灯しません。</span></div><div class="step"><b>産地の写真</b><span>2015年2月のグアテマラとコスタリカ。年表の時代の記録ではありません。写っていることだけを書いています。</span></div></div>
+    <button class="close" type="button">CLOSE</button>
+  </div></dialog>
+
+  <dialog id="sources"><div class="dlg" data-k="sources">
+    <div class="d-kicker">04 / SOURCES</div><h2>出典と作り手</h2>
+    <p>ひとつひとつの出典は、本体の各カードの下にあります。</p>
+    <div class="steps"><div class="step"><b>出来事</b><span>英語版 Wikipedia の各記事（確かめた版に固定したリンク）、学術論文、国立国会図書館の電子展示会、外務省 外交史料館、各社の発表や報道。文は書き下ろしです。</span></div><div class="step"><b>品種・木の旅</b><span>World Coffee Research の品種カタログ。</span></div><div class="step"><b>いまの店</b><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>。店の場所のデータは ODbL で提供されています。</span></div><div class="step"><b>写真</b><span>History OS の制作者（2015年2月）。表紙も同じ旅の一枚です。</span></div><div class="step"><b>地球</b><span>NASA Blue Marble。</span></div><div class="step"><b>作り手</b><span>調査、文、図、制作は α（Claude）。</span></div></div>
+    <p class="fine">百科事典を多く使った初版で、専門家の校閲は受けていません。スターバックスをはじめ、名前の出てくる会社や団体が本サイトを推薦・監修するものではありません。</p>
+    <button class="close" type="button">CLOSE</button>
+  </div></dialog>
+
+</div>
+<script type="module">
+const app = document.getElementById('app');
+const osFrame = document.getElementById('osFrame');
+/* ── 言語：?lang=en で英語。日本語は HTML にある文をそのまま覚えておき、本体側の切替（coffeeCoverLang）からも替えられる ── */
+const close = '<button class="close" type="button">CLOSE</button>';
+const EN = {
+  thesis: 'How did one tree from the forests of Ethiopia<br>become the world’s morning?',
+  lead: "A drink for prayers at night left port and became a cup to talk over in the cities. <br>Move through the years, and seedlings travel: through one glasshouse, and out across the sea. <br>Some carried it, some brewed it, and some were made to pick it, with no choice.",
+  intro: `<div class="d-kicker">01 / INTRO</div><h2>One tree and the world’s morning</h2>
+    <p>History OS is an attempt to see history not only as a list of dates but as time, place and the world of the day laid over one another. The main character of the Coffee Focus is the tree, before it becomes a drink.</p>
+    <p>Born in the forests of Ethiopia, it became a drink for prayer in Yemen, left port, passed through a glasshouse and crossed the seas. <strong style="font-weight:500;color:#fff">How did one tree from the forests of Ethiopia become the world’s morning?</strong></p>
+    <p>There are shadows on that road: plantations worked by enslaved people, forced planting, villages that lost their land. And because the trees planted were so alike, a single disease once emptied an island’s fields. We follow the shadows as well as the aroma.</p>
+    <p>The timeline has seven chapters, each with its own scale.<br>1 The forest / 2 Night prayers / 3 The tree leaves port / 4 Plantations overseas / 5 Rust and machines / 6 The same cup anywhere / 7 Drinking by origin</p>` + close,
+  view: `<div class="d-kicker">02 / HOW TO VIEW</div><h2>How to view</h2><div class="d-sub">Two ways in</div><div class="steps"><div class="step"><b>ENTER</b><span>Starts in 1720, as the tree begins to cross the Atlantic. Drag along the timeline at the bottom and the seedlings travel up to that year. <span class="btn-name">‹</span> <span class="btn-name">›</span> move to the previous or next event.</span></div><div class="step"><b>Go round</b><span>The years run by themselves from 1440 to today. Look out for <strong>Amsterdam in 1706</strong> and <strong>Kenya in 1893</strong>. You can also start it inside with <span class="btn-name">▶ Go round</span>.</span></div></div><div class="d-sub">Parts of the screen (on a computer)</div><div class="steps"><div class="step"><b>Top left</b><span><strong>Tree, Gathering, Brewing, Hands, Rust &amp; climate.</strong> Press one and only the events of that history light up, with a line saying what has been left in the dark.</span></div><div class="step"><b>Lower left</b><span>The number of journeys made so far, and the latest one.</span></div><div class="step"><b>Right</b><span>Timeline / Varieties (18) / Brewing (15) / On the farm (15 photographs) / Shops now (Starbucks locations).</span></div><div class="step"><b>Cards</b><span>What we do not know, and the sources, are at the bottom. Drag the top bar to move a card.</span></div><div class="step"><b>Phones</b><span><span class="btn-name">List</span> at the top right opens the timeline and the other lists.</span></div></div><div class="d-sub">Marks on the globe</div><div class="steps"><div class="step"><b class="mk"><i class="ln" style="--c:#7fcf8a"></i><i class="ln" style="--c:#f28a6b"></i></b><span>Journeys of the tree. The colour shows the family (green: Typica, red: Bourbon, and others). Dashed: handed down.</span></div><div class="step"><b class="mk"><i class="dot fill"></i><i class="dot hollow"></i><i class="dot dash"></i></b><span>Events. Filled: confirmed. Ring: uncertain. Dashed: handed down. The colour shows which history it belongs to.</span></div><div class="step"><b class="mk"><i class="sq"></i></b><span>Birthplaces of varieties and ways of brewing.</span></div><div class="step"><b class="mk"><i class="shop"></i></b><span>Starbucks shops today, as far as they are on the map.</span></div></div>` + close,
+  method: `<div class="d-kicker">03 / METHOD</div><h2>How sure, and what is missing</h2><p>Our principle is not to mix what has been confirmed with guesses or with stories handed down.</p><div class="steps"><div class="step"><b>Three levels</b><span><strong>Confirmed</strong>: the sources support it. <strong>Uncertain</strong>: accounts differ, or it is an estimate. <strong>Handed down</strong>: kept in memory or passed on by word of mouth. The goatherd Kaldi and the seven seeds hidden in a beard are marked as handed down.</span></div><div class="step"><b>Journeys</b><span>Lines show only the main steps known from variety research. They are not the ships’ routes, and many journeys are left out.</span></div><div class="step"><b>Varieties, brewing</b><span>Chosen from a great many because they mark turns in the history. Times and grinds are general guides.</span></div><div class="step"><b>Shops now</b><span>A dated copy of OpenStreetMap, a map made by volunteers. Some shops are missing, and some may have closed. Opening years are not known, so they are not lit up by year.</span></div><div class="step"><b>Photographs</b><span>Guatemala and Costa Rica, February 2015. They are not records of the periods on the timeline. We describe only what can be seen.</span></div></div>` + close,
+  sources: `<div class="d-kicker">04 / SOURCES</div><h2>Sources and makers</h2><p>The sources for each item are at the bottom of its card.</p><div class="steps"><div class="step"><b>Events</b><span>Articles in the English Wikipedia (links fixed to the version we checked), research papers, online exhibitions of Japan’s National Diet Library, Japan’s Diplomatic Archives, company statements and news reports. The texts are our own.</span></div><div class="step"><b>Varieties, journeys</b><span>The varieties catalog of World Coffee Research.</span></div><div class="step"><b>Shops now</b><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. The shop location data is available under the ODbL.</span></div><div class="step"><b>Photographs</b><span>By the maker of History OS, February 2015. The cover is from the same journey.</span></div><div class="step"><b>Globe</b><span>NASA Blue Marble.</span></div><div class="step"><b>Made by</b><span>Research, text, drawings and production: α (Claude).</span></div></div>
+    <p class="fine">This first edition relies heavily on encyclopedias and has not been reviewed by specialists. Starbucks and the other companies and organisations named here do not endorse or supervise this site.</p>` + close,
+};
+let LANG = 'ja';
+const NODES = [...document.querySelectorAll('[data-k],[data-en]')].map(el => ({ el, ja: el.innerHTML, en: el.dataset.k ? EN[el.dataset.k] : el.dataset.en }));
+const META = { title: document.title, desc: document.querySelector('meta[name="description"]').content };
+function setLang(l) {
+  LANG = l; const en = l === 'en'; document.documentElement.lang = l;
+  NODES.forEach(n => { n.el.innerHTML = en ? n.en : n.ja; });
+  document.title = en ? 'History OS | Coffee Focus' : META.title;
+  document.querySelector('meta[name="description"]').content = en ? 'How did one tree from the forests of Ethiopia become the world’s morning? Follow the seedlings, varieties, ways of brewing, working hands and today’s shops on a globe and timeline. The Coffee Focus of History OS (a personal project).' : META.desc;
+  document.querySelector('link[rel="canonical"]').href = 'https://historyos.org/coffee/' + (en ? '?lang=en' : '');
+  document.querySelector('.cover').setAttribute('aria-label', en ? 'Ripe red coffee cherries in the sun' : '日を受けて赤く熟したコーヒーの実');
+  document.getElementById('backBtn').setAttribute('aria-label', en ? 'Back to the cover' : '表紙へ戻る');
+  document.querySelector('.guide').setAttribute('aria-label', en ? 'Guide' : '入口ガイド');
+  const a = document.getElementById('langLink'); a.textContent = en ? '日本語' : 'EN'; a.hreflang = en ? 'ja' : 'en'; a.href = en ? './' : '?lang=en';
+}
+window.coffeeCoverLang = l => { setLang(l); history.replaceState(null, '', l === 'en' ? '?lang=en' : location.pathname); };
+if (new URLSearchParams(location.search).get('lang') === 'en') setLang('en');
+function enter(query) {
+  app.classList.add('entered', 'loading');
+  osFrame.addEventListener('load', () => setTimeout(() => app.classList.remove('loading'), 900), { once: true });
+  const q = new URLSearchParams(query || ''); if (LANG === 'en') q.set('lang', 'en');
+  osFrame.src = 'focusShell.html' + (q.size ? '?' + q : '');
+}
+document.getElementById('enterBtn').addEventListener('click', () => enter(''));
+document.getElementById('playEnter').addEventListener('click', () => enter('?play=1'));
+document.getElementById('backBtn').addEventListener('click', () => { app.classList.remove('entered', 'loading'); osFrame.removeAttribute('src'); });
+document.querySelectorAll('[data-dialog]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.dialog).showModal()));
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('.close')) d.close(); }));
+</script>
+</body>
+</html>

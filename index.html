@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- History OS 全体の表紙（historyos.org の入口）。人物地球は /globe/、各 Focus は /manjiro/ /hokusai/ /aikido/ /bread/ /ceramics/ /soccer/。
+<!-- History OS 全体の表紙（historyos.org の入口）。人物地球は /globe/、各 Focus は /manjiro/ /hokusai/ /aikido/ /bread/ /ceramics/ /coffee/ /soccer/。
      英語は ?lang=en：data-en の文に差し替える。地球は飾りなので、読み込めなくても表紙は使える。 -->
 <html lang="ja">
 <head>
@@ -29,8 +29,8 @@ main{margin:auto 0;padding:34px 0;max-width:600px}h1{font:500 clamp(32px,4.3vw,6
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin-top:32px}.main{border:1px solid var(--focus);border-radius:8px;background:rgba(102,224,255,.13);color:#dff8ff;padding:12px 30px;font-size:16px;letter-spacing:.05em}.main:hover{background:rgba(102,224,255,.26)}
 .sub{border-bottom:1px solid var(--rule);padding:3px 0;color:var(--sub)}.sub:hover{color:#fff;border-color:var(--focus)}
 h2{font:500 12px var(--sans);letter-spacing:.24em;margin:0 0 10px;color:var(--sub)}h2 small{font-size:12px;letter-spacing:.04em;margin-left:14px;color:var(--dim)}
-.foc{display:grid;grid-template-columns:1.12fr repeat(5,1fr);border-top:1px solid var(--rule)}.foc a{padding:14px 18px 14px 0;position:relative}.foc a::before{content:"";position:absolute;top:-4px;left:0;width:7px;height:7px;border-radius:50%;background:var(--c)}
-.foc i{display:block;font:11px/1.6 Consolas,Menlo,monospace;color:var(--dim)}.foc b{display:block;font:500 19px/1.6 var(--serif);letter-spacing:.04em}.foc span{display:block;font-size:12px;line-height:1.65;color:var(--sub)}.foc a:hover b{color:var(--c)}
+.foc{display:grid;grid-template-columns:1.12fr repeat(6,1fr);border-top:1px solid var(--rule)}.foc a{padding:14px 14px 14px 0;position:relative}.foc a::before{content:"";position:absolute;top:-4px;left:0;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.foc i{display:block;font:11px/1.6 Consolas,Menlo,monospace;color:var(--dim)}.foc b{display:block;font:500 clamp(15px,1.3vw,19px)/1.6 var(--serif);letter-spacing:.04em}.foc span{display:block;font-size:12px;line-height:1.65;color:var(--sub)}.foc a:hover b{color:var(--c)}
 footer{margin-top:16px;font-size:11.5px;color:var(--dim);line-height:1.75}footer a{text-decoration:underline;text-underline-offset:3px}
 a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 @media(max-width:1000px){.foc{grid-template-columns:repeat(2,1fr);column-gap:20px}.foc a{border-bottom:1px solid var(--rule)}.foc a:nth-child(n+3)::before{top:16px;left:auto;right:0}}
@@ -54,6 +54,7 @@ a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
       <a href="aikido/" data-l="1" style="--c:#57c9c0"><i>1883 — 1969</i><b data-en="Morihei Ueshiba">植芝盛平・合氣道</b><span data-en="The Founder’s life, and Aikido around the world">開祖の生涯と、世界への広がり</span></a>
       <a href="bread/" style="--c:#e8c27a"><i data-en="14,400 years ago —">14,400年前 —</i><b data-en="Wheat and Bread">小麦とパン</b><span data-en="From wild wheat to the breads of the world (in Japanese)">野生の麦から、世界のパンへ</span></a>
       <a href="ceramics/" style="--c:#d9a77a"><i data-en="18,000 years ago —">18,000年前 —</i><b data-en="Ceramics">陶磁器</b><span data-en="How vessels of earth and fire crossed the seas (in Japanese)">土と火の器が、海を渡るまで</span></a>
+      <a href="coffee/" data-l="1" style="--c:#e0a35a"><i data-en="Ethiopia —">エチオピアの森 —</i><b data-en="Coffee">コーヒー</b><span data-en="One tree, and the world’s morning">一本の木と、世界の朝</span></a>
       <a href="soccer/" data-l="1" style="--c:#5fe08a"><i>1863 — 2026</i><b data-en="Soccer">サッカー</b><span data-en="One agreement, and 211 lights around the globe">ひとつの約束と、211の灯り</span></a>
     </nav></section>
   <footer><span data-en="A personal project. The event texts on the globe were written, and translated into English, by AI and have not been reviewed by specialists.">個人製作のサイトです。地球の出来事の文は AI が書いたもので、専門家の監査はまだです。</span>　<a href="globe/#src" data-en="Sources and certainty">出典と、確かさ</a>　<span data-en="Globe: NASA Blue Marble">地球：NASA Blue Marble</span></footer>
