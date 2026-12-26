@@ -1,0 +1,9 @@
+// data/manjiro_media.js — 万次郎版のカードに添える画像（e.media の形）。自動生成：tools/event_images/build.py。手で直さない。
+export const MANJIRO_MEDIA = {
+  black_ships: [{"type":"image","title":"ペリーと士官を描いた日本の刷り物","src":"../assets/manjiro/black_ships.jpg","credit":"1854年ごろ、作者不明。アメリカ議会図書館蔵","rights":"パブリックドメイン","sourceUrl":"https://commons.wikimedia.org/wiki/File:Gasshukoku_suishi_teitoku_k%C5%8Dj%C5%8Dgaki_(Oral_statement_by_the_American_Navy_admiral).png","w":900,"h":672}],
+  treaty_kanagawa: [{"type":"image","title":"横浜に上陸するペリーの一行","src":"../assets/manjiro/treaty_kanagawa.jpg","credit":"1854年3月8日の場面。ヴィルヘルム・ハイネ画（アメリカ側の絵）","rights":"パブリックドメイン","sourceUrl":"https://commons.wikimedia.org/wiki/File:Commodore-Perry-Visit-Kanagawa-1854.jpg","w":900,"h":652}],
+  manjiro_sanfrancisco_arrival: [{"type":"image","title":"1850年ごろのサンフランシスコ","src":"../assets/manjiro/manjiro_sanfrancisco_arrival.jpg","credit":"銀板写真。メトロポリタン美術館 37.14.42","rights":"CC0","sourceUrl":"https://www.metmuseum.org/art/collection/search/268342","w":599,"h":461}],
+  gold_rush: [{"type":"image","title":"船で埋まるサンフランシスコの港","src":"../assets/manjiro/gold_rush.jpg","credit":"1850〜51年の銀板写真。アメリカ議会図書館蔵","rights":"パブリックドメイン","sourceUrl":"https://commons.wikimedia.org/wiki/File:SanFranciscoharbor1851c_sharp.jpg","w":900,"h":604}],
+  opium_war: [{"type":"image","title":"清の船を撃つ蒸気船ネメシス号","src":"../assets/manjiro/opium_war.jpg","credit":"1841年1月の場面。1843年、エドワード・ダンカン画（イギリス側の絵）","rights":"パブリックドメイン","sourceUrl":"https://commons.wikimedia.org/wiki/File:Destroying_Chinese_war_junks,_by_E._Duncan_(1843).jpg","w":900,"h":590}],
+  manjiro_kanrin: [{"type":"image","title":"嵐の中の咸臨丸","src":"../assets/manjiro/manjiro_kanrin.jpg","credit":"鈴藤勇次郎画。咸臨丸に乗り組んだ人の絵","rights":"パブリックドメイン","sourceUrl":"https://commons.wikimedia.org/wiki/File:KanrinMaru.jpg","w":900,"h":637}]
+};
