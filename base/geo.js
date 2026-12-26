@@ -25,7 +25,7 @@ export function mountGeo(world, { on, credit, changed }) {
     } catch (e) { console.error(e); busy = _('層を読み込めませんでした', 'The layer could not be loaded'); load = null; return changed(); }
     busy = ''; world.pathsData([...(has('g') ? grid : []), ...(has('b') ? borders : [])]); world.labelsData(has('g') ? labels : []);
     if (G) { const s = G.state; s.month = month; s.ground = has('d') ? 'relief' : 'none'; s.flow = has('c') ? 'current' : null; s.wind = has('w'); G.apply(); }
-    credit(['NASA Blue Marble', has('d') && 'GEBCO', has('c') && 'OSCAR (ESR / NOAA)', has('w') && 'NCEP/NCAR Reanalysis 1 (NOAA PSL)', has('b') && 'world.geo.json'].filter(Boolean).join(' / ')); changed();
+    credit(['NASA Blue Marble: Next Generation', has('d') && 'GEBCO', has('c') && 'OSCAR (ESR / NOAA)', has('w') && 'NCEP/NCAR Reanalysis 1 (NOAA PSL)', has('b') && 'world.geo.json'].filter(Boolean).join(' / ')); changed();
   }
   const note = () => busy || [on.includes('d') && _('深さと高さは、年が変わっても同じ図です。青が濃いほど深い海です。', 'Depth and height are the same picture in every year. Darker blue is deeper sea.'), on.includes('c') && _('海流は2011〜2014年の平均です。', 'Currents are a 2011–2014 average.'), on.includes('w') && _(`風は1991〜2020年の${month}月の平均です。`, `Winds are the 1991–2020 average for month ${month}.`), (on.includes('c') || on.includes('w')) && _('選んだ年の海や風ではありません。', 'They are not the sea or wind of the chosen year.'),
     on.includes('g') && _('橙の線は、北回帰線・南回帰線と、北極圏・南極圏です。', 'The orange lines are the tropics and the polar circles.'), on.includes('b') && _('国境はいまのもので、選んだ年のものではありません。主張が分かれる所もあり、これは一つの描き方です。', 'Borders are today’s, not those of the chosen year. Some are disputed; this is one way of drawing them.')].filter(Boolean).join(_('', ' '));

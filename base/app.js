@@ -423,6 +423,7 @@ async function globe() {
     let last = 0; world.controls().addEventListener('change', () => { const t = performance.now(); if (t - last > 120) { last = t; tidy(); } clearTimeout(globe.t); globe.t = setTimeout(tidy, 160); });
     world.enablePointerInteraction(false); geo = mountGeo(world, { on: S.geo, credit: s => { if (S.view !== 'JAPAN') $('#credit').textContent = _('地球：', 'Globe: ') + s; globe.credit = s; }, changed: drawGeo }); geo.apply();
     $('#gmsg').remove(); drawGlobe(); [1200, 2600, 5000].forEach(t => setTimeout(tidy, t)); // 読み込みが遅いと、名前が置かれる前に一度目が走る
+    import('../assets/earth/fine_earth.js?v=20261227b').then(m => m.fineOnGlobe(world, { paused: () => S.view === 'JAPAN' })).then(f => { window.__fine = f; }).catch(e => console.error('細かい地球を読めませんでした（元の地球のまま）', e)); // 寄った所だけ細かい画像
     window.__world = world;
   } catch (e) { console.error(e); $('#gmsg').textContent = '地球を読み込めませんでした。年代バーと左右の欄は、そのまま使えます'; }
 }
