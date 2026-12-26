@@ -2,7 +2,8 @@
 // 状態は五つ：年（S.y）・主軸の人（S.p）・選んだ人（S.o）・開いているもの（S.k）・見る窓（S.win）。
 // 年を動かしても地球は回らない。地球が回るのは「地点を見る」・主軸を替えたとき・歩いているときだけ（北斎・合氣道 Focus と同じ原則）。
 import { makeWorld, LANES, THEMES, yearText, spanText, tol, THIS_YEAR, FIRST } from '../world/core.js';
-import { basePersons } from '../data/base_persons.js';
+import { basePersons as people } from '../data/base_persons.js';
+import { painters, STANCE } from '../data/painters.js';
 import { baseEvents } from '../data/base_events.js';
 import { makeMovable, setTopZ } from './move.js';
 import { EXTRA, FOCUSES, PROFILES, FOCUS_OF_EVENT, PORTRAIT, focusHref } from './config.js';
@@ -16,6 +17,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const small = matchMedia('(max-width:820px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
 const root = new URL('../', import.meta.url);
+const basePersons = [...people, ...painters];
 const data = await (await fetch(new URL('world/data/world.json', root))).json();
 if (EN) await (await import('./i18n_en.js')).english(root, data, basePersons, EXTRA, baseEvents, LANES, THEMES);
 EXTRA.forEach(x => (x.events || []).forEach(id => data.events.find(e => e.id === id)?.p.push(x.id)));
@@ -43,7 +45,7 @@ const nick = p => EN ? (p.ja.length > 19 ? p.ja.split(' ').pop() : p.ja) : p.ja.
 const lifeText = p => p.born == null && p.died == null ? _('生没年は分かっていません', 'Dates unknown') : [[p.born, p.bp], [p.died, p.dp]].map(([y, q]) => y == null ? '?' : (q ?? 9) < 9 ? _(Y4(y) + 'ごろ', 'c. ' + Y4(y)) : Y4(y)).join(' — ');
 
 // ── 状態 ──
-const S = { y: 1831, p: 'b0384', o: '', k: '', win: [1740, 1870], view: 'WORLD', rows: false, mode: 'people', kk: 1, pick: '', gen: 'same', all: false, pins: [], mark: null, step: 0, lk: 'p', geo: [] };
+const S = { y: 1831, p: 'b0384', o: '', k: '', win: [1740, 1870], view: 'WORLD', rows: false, mode: 'people', kk: 1, pick: '', who: '', gen: 'same', all: false, pins: [], mark: null, step: 0, lk: 'p', geo: [] };
 const KEY = 'hos.world.v1'; let D = {}; try { D = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* 初めから */ }
 D.notes ||= {}; D.rects ||= {}; D.lay ||= {}; S.pins = (D.pins || []).filter(has);
 const keep = () => { D.pins = S.pins; try { localStorage.setItem(KEY, JSON.stringify(D)); } catch { /* 残せなくても使える */ } };
@@ -54,7 +56,7 @@ let walk = null; // 歩いているもの { kind, title, lead, L:[{k,y,note,item
 let hashT, lastHash = location.hash;
 function writeHash() {
   clearTimeout(hashT); hashT = setTimeout(() => {
-    const h = '#' + [`y=${S.y}`, S.p && 'p=' + S.p, S.o && 'o=' + S.o, S.k && 's=' + S.k, walk?.id && 't=' + walk.id, walk?.to && `from=${walk.from}&to=${walk.to}`, walk && walk.i && 'n=' + walk.i, S.rows && 'b=' + S.mode, S.geo.length && 'g=' + S.geo.join(''), S.view === 'JAPAN' && 'v=jp'].filter(Boolean).join('&');
+    const h = '#' + [`y=${S.y}`, S.p && 'p=' + S.p, S.o && 'o=' + S.o, S.k && 's=' + S.k, walk?.id && 't=' + walk.id, walk?.to && `from=${walk.from}&to=${walk.to}`, walk && walk.i && 'n=' + walk.i, S.rows && 'b=' + S.mode, S.who in WHO && S.who && 'w=' + S.who, S.geo.length && 'g=' + S.geo.join(''), S.view === 'JAPAN' && 'v=jp'].filter(Boolean).join('&');
     if (h !== location.hash) history.replaceState(null, '', location.pathname + location.search.replace(/^\?(?!lang=).*/, '') + h); lastHash = h;
   }, 250);
 }
@@ -67,7 +69,7 @@ function readURL() { // #p=b0384&y=1831（人物地球の ?p=&y= も同じに読
   if (sel[0] === 'p') sel = '';
   S.p = p; S.o = W.pe.has(q.get('o')) ? q.get('o') : ''; S.k = has(sel) ? sel : '';
   if (!y) y = S.k ? obj(S.k).y : S.p ? yearOf(P()) : 0; if (y) S.y = clampY(y);
-  S.rows = ['people', 'flow'].includes(q.get('b')); if (S.rows) S.mode = q.get('b'); S.view = q.get('v') === 'jp' ? 'JAPAN' : 'WORLD'; S.geo.splice(0, 9, ...[...(q.get('g') || '')].filter((k, i, a) => LAYERS[k] && a.indexOf(k) === i));
+  S.rows = ['people', 'flow'].includes(q.get('b')); if (S.rows) S.mode = q.get('b'); S.who = q.get('w') in WHO ? q.get('w') : ''; S.view = q.get('v') === 'jp' ? 'JAPAN' : 'WORLD'; S.geo.splice(0, 9, ...[...(q.get('g') || '')].filter((k, i, a) => LAYERS[k] && a.indexOf(k) === i));
   walk = null; if (W.st.has(q.get('t'))) strandWalk(q.get('t'), Number(q.get('n')) || 0, true); else if (has(q.get('from')) && has(q.get('to'))) pathWalk(q.get('from'), q.get('to'), Number(q.get('n')) || 0, true);
 }
 // 人物を開いたときの年：書いてある出来事があれば、いちばん重い出来事の年
@@ -129,11 +131,16 @@ function drawBar() {
 function drawHead() {
   const p = P(), o = O(); $('#tlYear').textContent = $('#miniYear').textContent = yearText(S.y);
   const era = W.agesAt(S.y).filter(g => g.lane === 'jp').sort((a, b) => a.w - b.w)[0];
-  $('#tlEra').textContent = [era && `日本は${era.short}`, p && `${nick(p)} ${ageShort(p, S.y)}`, o && `${nick(o)} ${ageShort(o, S.y)}`].filter(Boolean).join(' ／ ');
+  $('#tlEra').textContent = [era && `日本は${era.short}`, p && `${nick(p)} ${ageShort(p, S.y)}`, o && `${nick(o)} ${ageShort(o, S.y)}`, S.who && _(`${whoName()}だけ表示`, `${whoName()} only`)].filter(Boolean).join(' ／ ');
 }
 
 // ── 帯：同時代の人を一生の長さで並べる／出来事を地域ごとに流す ──
 const domains = [...new Set(basePersons.flatMap(p => p.domain || []))];
+// ── 人の篩：帯・地球の点・同時代の人に、同じ篩をかける。主軸の人と選んだ人は、いつも残す ──
+const WHO = { '': _('すべての人', 'Everyone'), j: _('日本の人', 'People of Japan'), x: _('日本の外の人', 'People outside Japan'), a: _('画家', 'Painters'), aj: _('日本の画家', 'Painters of Japan'), ax: _('日本の外の画家', 'Painters outside Japan') };
+const who = p => { const w = S.who; if (!w) return true; if (!(w in WHO)) return (p.domain || []).includes(w); return (w[0] !== 'a' || !!STANCE[p.id]) && (!w.includes('j') || jp(p)) && (!w.includes('x') || !jp(p)); };
+const whoName = () => WHO[S.who] ?? S.who, whoOpts = () => { const o = ([a, b]) => `<option value="${a}" ${a === S.who ? 'selected' : ''}>${b}</option>`; return Object.entries(WHO).map(o).join('') + `<optgroup label="${_('分野', 'Field')}">${domains.map(d => o([d, d])).join('')}</optgroup>`; };
+const stance = p => STANCE[p.id] ? `<p class="stance"><b>${_('画家として', 'As a painter')}</b>${esc(STANCE[p.id][EN ? 1 : 0])}</p>` : '';
 const relOf = id => { // 関係の記録：同じ出来事にかかわった人＋特化データの P-LINK
   const m = new Map(); W.eventsOf(id).forEach(e => e.p.forEach(q => { if (q !== id) (m.get(q) || m.set(q, []).get(q)).push(e); })); return m;
 };
@@ -146,12 +153,12 @@ function rowBar(p, i, cls, always) {
   return `<g class="b ${cls} ${rough(p) ? 'fz' : ''} ${al ? 'al' : ''}" data-go="p:${p.id}"><title>${esc(n)}　${yr}　${esc(p.desc)}</title><rect class="life" x="${a}" y="${y}" width="${Math.max(3, z - a)}" height="15" rx="2"/>${tk.map(e => `<rect class="tk" x="${X(e.y) - 1}" y="${y + 1}" width="2" height="13"><title>${yearText(e.y)}　${esc(e.t)}</title></rect>`).join('')}<text class="halo" x="${tx}" y="${y + 12}" ${!inside && tx < a ? 'text-anchor="end"' : ''}>${esc(n)}${inw > nw + tw(yr) + 60 ? `<tspan class="yr" dx="8">${yr}</tspan>` : ''}</text>${ag}</g>`;
 }
 function drawPeople() {
-  const f = P(), o = O(), rel = f ? relOf(f.id) : new Map(), ok = p => !S.pick || (p.domain || []).includes(S.pick) || S.pick === '日本' && jp(p) || S.pick === '日本の外' && !jp(p);
-  const l = persons.filter(p => p !== f && p !== o && full(p) && ok(p) && (full(f) ? p.born <= f.died && p.died >= f.born : W.alive(p, S.y))).sort((a, b) => a.born - b.born || a.died - b.died);
+  const f = P(), o = O(), rel = f ? relOf(f.id) : new Map();
+  const l = persons.filter(p => p !== f && p !== o && full(p) && who(p) && (full(f) ? p.born <= f.died && p.died >= f.born : W.alive(p, S.y))).sort((a, b) => a.born - b.born || a.died - b.died);
   const head = [full(f) && [f, 'foc'], full(o) && [o, 'two']].filter(Boolean), hh = head.length * 19 + (head.length ? 7 : 0);
   $('#plot').innerHTML = (hh ? `<svg class="keep" height="${hh}">${head.map(([p, c], i) => rowBar(p, i, c, true)).join('')}</svg>` : '') + `<svg height="${l.length * 19 + 14}">${l.map((p, i) => rowBar(p, i, rel.has(p.id) ? 'rl' : '')).join('')}</svg>`;
   drawPeople.first = Math.max(0, l.findIndex(p => W.alive(p, S.y))) * 19;
-  $('#cap').textContent = full(f) ? `${f.ja}と同じ時代を生きた ${l.length} 人。紫は同じ出来事にかかわった人、橙の印は本人の出来事` : `${yearText(S.y)}に生きていた ${l.length} 人`;
+  $('#cap').textContent = EN && S.who ? `${whoName()}: ${l.length} ${full(f) ? 'whose lives overlapped with ' + f.ja : 'alive in ' + yearText(S.y)}` : full(f) ? `${S.who ? whoName() + '：' : ''}${f.ja}と同じ時代を生きた ${l.length} 人。紫は同じ出来事にかかわった人、橙の印は本人の出来事` : `${S.who ? whoName() + '：' : ''}${yearText(S.y)}に生きていた ${l.length} 人`;
 }
 function drawFlow() {
   const w = wide(), out = [], pos = new Map(), L = new Set(), s = S.k[0] === 'e' ? S.k.slice(2) : '', [a, z] = S.win, wl = (walk?.L || []).map(x => x.k).filter(k => k?.[0] === 'e').map(k => k.slice(2));
@@ -228,7 +235,7 @@ function drawFocus() {
     L.innerHTML = '<div class="g">この年にあった国と時代</div>' + W.agesAt(S.y).filter(g => g.w < 3).map(g => row('a:' + g.id, '', g.name, spanText(g), LANES[g.lane], S.k === 'a:' + g.id ? 'sel' : '')).join('') + `<p class="note">この年に生きていた基本人物は ${al.length} 人です。</p>`; if (drawFocus.at !== 'none') { drawFocus.at = 'none'; $('#fpBody').scrollTop = 0; } return;
   }
   const nm = SP?.nameAt?.(S.y), img = PORTRAIT[p.id];
-  H.innerHTML = `<div class="fp">${img ? `<img src="${new URL(img, root)}" alt="${esc(p.ja)}の肖像">` : ''}<div><div class="nm" ${p.ja.length > 9 ? 'style="font-size:16px"' : ''}>${esc(p.ja)}</div><div class="yrs">${lifeText(p)}</div><div class="agel">${yearText(S.y)}　<b>${ageShort(p, S.y)}</b>${nm ? `<br><small>${_('このころの名：', 'Name at this time: ')}${esc(nm)}</small>` : ''}</div>${img ? '' : `<p class="desc">${esc(p.desc)}</p>`}</div></div>${img ? `<p class="desc">${esc(p.desc)}</p>` : ''}<dl class="facts"><dt>地域</dt><dd>${esc(p.region)}</dd><dt>分野</dt><dd>${esc((p.domain || []).join(_('・', ', ')))}</dd></dl>${PROFILES[p.id]?.deep ? `<a class="deep" href="${focusHref(PROFILES[p.id].deep[0], root)}">${_(PROFILES[p.id].deep[1] + ' で詳しく見る', 'Open the ' + PROFILES[p.id].deep[2])} →</a>` : ''}<div class="acts">${placeB(p, 'b', 1)}${placeB(p, 'd', 1)}<button class="b" data-pin="p:${p.id}">${S.pins.includes('p:' + p.id) ? '机から外す' : '机に留める'}</button><button class="b" data-route="p:${p.id}">辿る</button><button class="b" data-main="" title="主軸の人を外して、年だけで見る">主軸を外す</button></div>`;
+  H.innerHTML = `<div class="fp">${img ? `<img src="${new URL(img, root)}" alt="${esc(p.ja)}の肖像">` : ''}<div><div class="nm" ${p.ja.length > 9 ? 'style="font-size:16px"' : ''}>${esc(p.ja)}</div><div class="yrs">${lifeText(p)}</div><div class="agel">${yearText(S.y)}　<b>${ageShort(p, S.y)}</b>${nm ? `<br><small>${_('このころの名：', 'Name at this time: ')}${esc(nm)}</small>` : ''}</div>${img ? '' : `<p class="desc">${esc(p.desc)}</p>`}</div></div>${img ? `<p class="desc">${esc(p.desc)}</p>` : ''}${stance(p)}<dl class="facts"><dt>地域</dt><dd>${esc(p.region)}</dd><dt>分野</dt><dd>${esc((p.domain || []).join(_('・', ', ')))}</dd></dl>${PROFILES[p.id]?.deep ? `<a class="deep" href="${focusHref(PROFILES[p.id].deep[0], root)}">${_(PROFILES[p.id].deep[1] + ' で詳しく見る', 'Open the ' + PROFILES[p.id].deep[2])} →</a>` : ''}<div class="acts">${placeB(p, 'b', 1)}${placeB(p, 'd', 1)}<button class="b" data-pin="p:${p.id}">${S.pins.includes('p:' + p.id) ? '机から外す' : '机に留める'}</button><button class="b" data-route="p:${p.id}">辿る</button><button class="b" data-main="" title="主軸の人を外して、年だけで見る">主軸を外す</button></div>`;
   const l = life(p); let last = -1; l.forEach((x, i) => { if (x.y <= S.y) last = i; });
   const wo = full(p) ? W.worldOf(p) : [];
   L.innerHTML = '<div class="g">LIFE　この人の年表</div>' + l.map((x, i) => `<button class="r c ${i === last ? 'near' : x.y > S.y ? 'fut' : ''}" ${x.e ? `data-go="e:${x.e}"` : `data-year="${x.y}" data-li="${i}"`}><i>${Y4(x.y)}</i><span>${esc(x.t)}${x.tag ? `<span class="k" style="border-color:var(--focus);color:var(--focusL)">${x.tag}</span>` : ''}</span><small>${W.exact(p) && x.y > p.born && x.y <= (p.died ?? x.y) ? _(gap(p.born, x.y) + '歳', gap(p.born, x.y)) : ''}</small></button>`).join('')
@@ -246,9 +253,9 @@ function drawPLink() {
       + sp.sort((a, b) => a.birth - b.birth).map(l => l.base ? `<button class="r ${cls({ id: l.base }, 1)}" data-go="p:${l.base}"><span><b>${esc(l.name)}</b><em>${l.rel ? esc(l.rel) + '　' : ''}${l.from === l.to ? l.from : l.from + '–' + l.to}${l.cert === 'documented' ? '' : _('（概略）', ' (approx.)')}</em></span><small>${ageShort(W.pe.get(l.base), y)}</small></button>` : `<div class="r p rel"><span><b>${esc(l.name)}</b><em>${l.rel ? esc(l.rel) + '　' : ''}${l.from === l.to ? l.from : l.from + '–' + l.to}${l.cert === 'documented' ? '' : _('（概略）', ' (approx.)')}　${esc(l.note || '')}</em></span><small>${ageShort({ born: l.birth, died: l.death, b: [l.birth, l.birth], d: [l.death, l.death] }, y)}</small></div>`).join('');
   }
   const near = q => p && (q.domain || []).some(d => (p.domain || []).includes(d)); // 同じ分野の人を先に
-  let l = persons.filter(q => q !== p && (G === 'same' ? status(q, y) === 'alive' : p?.born != null && q.born != null && (G === 'prev' ? p.born - q.born >= 20 && p.born - q.born <= 50 : q.born - p.born >= 20 && q.born - p.born <= 50)));
+  let l = persons.filter(q => q !== p && who(q) && (G === 'same' ? status(q, y) === 'alive' : p?.born != null && q.born != null && (G === 'prev' ? p.born - q.born >= 20 && p.born - q.born <= 50 : q.born - p.born >= 20 && q.born - p.born <= 50)));
   l = l.sort((a, b) => near(b) - near(a) || a.born - b.born);
-  const uns = G === 'same' ? persons.filter(q => q !== p && status(q, y) === 'unsure') : [], pr = q => `<button class="r ${cls(q, 0)}" data-go="p:${q.id}"><span><b>${esc(q.ja)}</b><em>${esc((q.domain || []).join('・'))}　${lifeText(q)}</em></span><small>${ageShort(q, y)}</small></button>`;
+  const uns = G === 'same' ? persons.filter(q => q !== p && who(q) && status(q, y) === 'unsure') : [], pr = q => `<button class="r ${cls(q, 0)}" data-go="p:${q.id}"><span><b>${esc(q.ja)}</b><em>${esc((q.domain || []).join('・'))}　${lifeText(q)}</em></span><small>${ageShort(q, y)}</small></button>`;
   $('#plSub').innerHTML = `<b>${l.length}</b>${_('人', '')}${uns.length ? `　<small>${_(`${uns.length}人は判定できない`, `${uns.length} uncertain`)}</small>` : ''}`;
   h += `<div class="g">${G === 'same' ? _(`${yearText(y)}に生きていた人`, `Alive in ${yearText(y)}`) : G === 'prev' ? '20〜50年 前に生まれた人' : '20〜50年 後に生まれた人'}</div><p class="note">${G === 'same' ? '同じ年に生きていたことは、関係を意味しません。' : '世代の近さで並べたもので、関係を意味しません。'}${near.length && p ? '同じ分野の人を先に出しています。' : ''}</p>`;
   const lim = S.all ? 999 : 6; [[_('日本', 'Japan'), l.filter(jp)], [_('日本の外', 'Outside Japan'), l.filter(q => !jp(q))]].forEach(([t, a]) => { if (a.length) h += `<div class="g">${t}　${a.length}</div>` + a.slice(0, lim).map(pr).join(''); });
@@ -281,11 +288,11 @@ function cardHTML(k) {
     body = `${figure(o.id)}<p class="txt">${esc(o.text)}</p><div class="acts"><button class="b main" data-fly="${k}" ${o.lat == null ? 'disabled' : ''}>地点を見る</button>${pinB(k)}<button class="b" data-route="${k}">ここから辿る</button>${f ? `<a class="b main" href="${focusHref(f[0], root)}">${_(f[1], f[2])}</a>` : ''}</div>`
       + (pe.length ? '<h4>かかわった人</h4>' + pe.map(p => pRow(p, o.y)).join('') : '') + (B.length ? '<h4>ここへ来るまで</h4>' + B.map(l => evRow(W.ev.get(l.a), l.why, l.k, 'v')).join('') : '') + (A.length ? '<h4>ここから先へ</h4>' + A.map(l => evRow(W.ev.get(l.b), l.why, l.k, 'v')).join('') : '')
       + (T.length ? '<h4>この出来事を通る問い</h4>' + T.map(t => `<button class="r v" data-strand="${t.id}" data-n="${t.s.findIndex(s => s[0] === o.id)}"><span>${esc(t.q)}<em>${esc(t.t)}</em></span></button>`).join('') : '')
-      + `<p class="src">${chk(o)}文は AI が書き、別の AI 二つの指摘で直しました。専門家の監査はまだです。確かめる入口：${wiki(o)}</p>`;
+      + `<p class="src">${chk(o)}${o.nu === 2 ? _('文は AI が書き、別の AI 一つが見直しました。専門家の監査はまだです。', 'Text written by AI and reviewed by one other AI; not yet audited by experts. ') : o.nu ? _('文は AI が書きました。別の AI の見直しと、専門家の監査はまだです。', 'Text written by AI; not yet reviewed by another AI or audited by experts. ') : '文は AI が書き、別の AI 二つの指摘で直しました。専門家の監査はまだです。'}確かめる入口：${wiki(o)}</p>`;
   } else if (k[0] === 'p') {
     const f = P(), rel = f && f !== o ? (relOf(f.id).get(o.id) || []) : [], ov = full(f) && full(o) && f !== o ? Math.min(f.died, o.died) - Math.max(f.born, o.born) : null, evs = (baseEvents[o.id] || []).filter(e => e.y === S.y), E = W.eventsOf(o.id);
     tag = o === f ? 'FOCUS PERSON' : rel.length ? 'P-LINK　関係の記録がある人' : 'P-LINK　同じ時代の人'; title = o.ja; when = `${lifeText(o)}　${esc(o.region)}・${esc((o.domain || []).join('・'))}`;
-    body = `<p class="agel">${yearText(S.y)}　<b>${ageShort(o, S.y)}</b>${f && f !== o ? `<br>${esc(f.ja)}${_('は ', ': ')}${ageShort(f, S.y)}${ov != null ? ov >= 0 ? _(`。ともに生きた年は ${ov} 年${rough(f) || rough(o) ? 'ほど' : ''}`, `. Years in common: ${rough(f) || rough(o) ? 'about ' : ''}${ov}`) : _('。ともに生きた年はありません', '. No years in common') : ''}` : ''}</p>${PROFILES[o.id]?.deep ? `<a class="deep" href="${focusHref(PROFILES[o.id].deep[0], root)}">${_(PROFILES[o.id].deep[1] + ' で詳しく見る', 'Open the ' + PROFILES[o.id].deep[2])} →</a>` : ''}<p class="txt">${esc(o.desc)}</p>${evs.map(e => `<p class="txt" style="color:var(--worldL)">${yearText(S.y)}　${esc(e.ja || e.en)}${_('（', ' (')}${KIND[e.k]}${_('）', ')')}</p>`).join('')}
+    body = `<p class="agel">${yearText(S.y)}　<b>${ageShort(o, S.y)}</b>${f && f !== o ? `<br>${esc(f.ja)}${_('は ', ': ')}${ageShort(f, S.y)}${ov != null ? ov >= 0 ? _(`。ともに生きた年は ${ov} 年${rough(f) || rough(o) ? 'ほど' : ''}`, `. Years in common: ${rough(f) || rough(o) ? 'about ' : ''}${ov}`) : _('。ともに生きた年はありません', '. No years in common') : ''}` : ''}</p>${PROFILES[o.id]?.deep ? `<a class="deep" href="${focusHref(PROFILES[o.id].deep[0], root)}">${_(PROFILES[o.id].deep[1] + ' で詳しく見る', 'Open the ' + PROFILES[o.id].deep[2])} →</a>` : ''}<p class="txt">${esc(o.desc)}</p>${stance(o)}${evs.map(e => `<p class="txt" style="color:var(--worldL)">${yearText(S.y)}　${esc(e.ja || e.en)}${_('（', ' (')}${KIND[e.k]}${_('）', ')')}</p>`).join('')}
     <div class="acts">${o !== f ? `<button class="b main" data-main="${o.id}">主軸にする</button>` : ''}${placeB(o, 'b')}${placeB(o, 'd')}${pinB(k)}${f && f !== o && E.length ? `<button class="b" data-path="p:${f.id},p:${o.id}">${_(`${esc(f.ja)}からの道`, `Path from ${esc(f.ja)}`)}</button>` : ''}</div>`
       + (rel.length ? '<h4>ともにかかわった出来事</h4>' + rel.map(e => evRow(e, '', '', 'v')).join('') : '') + (E.length > rel.length ? '<h4>この人の出来事</h4>' + E.filter(e => !rel.includes(e)).sort((a, b) => a.y - b.y).map(e => evRow(e)).join('') : '')
       + `<p class="src">${rel.length || o === f ? '' : '同じ時代に生きていたことは、関係を意味しません。'}生没年・場所・説明は ${o.qid ? `<a href="https://www.wikidata.org/wiki/${o.qid}" target="_blank" rel="noopener">Wikidata</a>` : 'History OS の各 Focus'} から。</p>`;
@@ -362,12 +369,12 @@ function markers() {
   const show = new Map(W.around(S.y, S.kk).slice(0, 24).map(e => [e.id, e])); L.forEach(i => show.set(i, W.ev.get(i))); [cur, ...S.pins].forEach(k => k[0] === 'e' && show.set(k.slice(2), obj(k)));
   show.forEach(e => { if (e.lat == null) return; const me = cur === 'e:' + e.id, l = L.has(e.id); out.push({ id: 'e:' + e.id, lat: e.lat, lng: e.lng, pr: me ? 0 : l ? 2 : 3 + e.w + W.dist(e, S.y) / (t + 1), t: e.name, cls: `ev ${me ? 'on' : l ? 'lk' : W.dist(e, S.y) > t / 2 ? 'far' : ''}` }); });
   W.agesAt(S.y).forEach(g => out.push({ id: 'a:' + g.id, lat: g.lat, lng: g.lng, pr: cur === 'a:' + g.id ? .5 : 4 + g.w * 1.2, t: g.short, cls: `age w${g.w}` }));
-  persons.forEach(q => { if (q.bpl?.lat == null) return; const me = q === p, two = q === o; if (!me && !two && status(q, S.y) !== 'alive') return; out.push({ id: 'p:' + q.id, lat: q.bpl.lat, lng: q.bpl.lng, pr: me ? 1 : two ? .5 : 9, t: q.ja + (me || two ? _('　生まれた所', ' (born here)') : ''), cls: `per ${me ? 'foc' : two ? 'two' : rel.has(q.id) ? 'rl' : ''}` }); });
+  persons.forEach(q => { if (q.bpl?.lat == null) return; const me = q === p, two = q === o; if (!me && !two && (status(q, S.y) !== 'alive' || !who(q))) return; out.push({ id: 'p:' + q.id, lat: q.bpl.lat, lng: q.bpl.lng, pr: me ? 1 : two ? .5 : 9, t: q.ja + (me || two ? _('　生まれた所', ' (born here)') : ''), cls: `per ${me ? 'foc' : two ? 'two' : rel.has(q.id) ? 'rl' : ''} ${S.who[0] === 'a' ? 'nm' : ''}` }); });
   if (S.mark) out.push({ id: '', lat: S.mark.lat, lng: S.mark.lng, pr: .2, t: S.mark.t, cls: 'mark on' });
   return out;
 }
 const face = m => { const el = document.createElement('div'); el.innerHTML = '<span class="d"></span><span class="l"></span>'; el.addEventListener('click', ev => { ev.stopPropagation(); if (el.dataset.go) go(el.dataset.go); }); return el; };
-const paint = (el, m) => { el.className = el.className.replace(/\b(mk|ev|on|lk|far|age|w1|w2|w3|per|foc|two|rl|mark|mute|flip|gone)\b/g, '').trim() + ' mk ' + m.cls; el.dataset.go = m.id; el.lastChild.textContent = m.t; el.pr = m.pr; };
+const paint = (el, m) => { el.className = el.className.replace(/\b(mk|ev|on|lk|far|age|w1|w2|w3|per|nm|foc|two|rl|mark|mute|flip|gone)\b/g, '').trim() + ' mk ' + m.cls; el.dataset.go = m.id; el.lastChild.textContent = m.t; el.pr = m.pr; };
 function drawGlobe() {
   const M = markers();
   if (S.view === 'JAPAN') { if (!mapReady) return; jm.splice(0).forEach(m => m.remove()); M.filter(m => m.lat > 23 && m.lat < 47 && m.lng > 121 && m.lng < 150 && !(m.cls.startsWith('age') && m.t.length > 9)).forEach(m => { const el = face(m); paint(el, m); jm.push(new maplibregl.Marker({ element: el, anchor: 'top-left' }).setLngLat([m.lng, m.lat]).addTo(map)); }); return tidy(); }
@@ -384,7 +391,7 @@ function tidy() { // 名前が重なったら大事なものを残して隠す�
     const B = $('#tlBar').getBoundingClientRect(), tb = $('.title').getBoundingClientRect(), gone = els.map(e => { const r = e.getBoundingClientRect(); return r.top > B.top - 4 && r.top < B.bottom && r.left > B.left - 6 && r.left < B.right || r.top < tb.bottom && r.left > tb.left - 8 && r.left < tb.right + 8; }); // 年代バーに重なる印は、バーの点と見まちがえるので出さない
     els.forEach((e, i) => { e.classList.remove('mute', 'flip'); e.classList.toggle('gone', gone[i]); e.lastChild.style.marginTop = ''; });
     const box = [...$$('.panel,.card,#walk,#tlBar,.title h1,#find,#tools,#mini')].filter(n => n.offsetParent !== null || getComputedStyle(n).position === 'fixed').map(n => n.getBoundingClientRect()).filter(r => r.width), hit = (r, q, g = 0) => r.left < q.right + g && r.right > q.left - g && r.top < q.bottom && r.bottom > q.top;
-    const R = els.filter((e, i) => !gone[i]).filter(e => !/\bper\b/.test(e.className) || /foc|two/.test(e.className)).map(e => ({ e, r: e.lastChild.getBoundingClientRect() })).filter(({ r }) => r.right > 0 && r.left < W0 && r.bottom > 0 && r.top < innerHeight).sort((a, b) => a.e.pr - b.e.pr), done = [], act = [];
+    const R = els.filter((e, i) => !gone[i]).filter(e => !/\bper\b/.test(e.className) || /foc|two|\bnm\b/.test(e.className)).map(e => ({ e, r: e.lastChild.getBoundingClientRect() })).filter(({ r }) => r.right > 0 && r.left < W0 && r.bottom > 0 && r.top < innerHeight).sort((a, b) => a.e.pr - b.e.pr), done = [], act = [];
     for (const { e, r } of R) { const age = e.classList.contains('age'), c = [{ x: 0, y: 0 }], fx = -r.width - 18; if (!age) c.push({ x: 0, y: 17 }, { x: 0, y: -17 }, { x: fx, y: 0, f: 1 }, { x: fx, y: 17, f: 1 }, { x: fx, y: -17, f: 1 }, { x: 0, y: 34 }, { x: 0, y: -34 });
       const ok = c.find(d => { const q = { left: r.left + d.x, right: r.right + d.x, top: r.top + d.y, bottom: r.bottom + d.y }; return q.right < W0 && q.left > 0 && !box.some(b => hit(q, b, 4)) && !done.some(b => hit(q, b, 3)) && done.push(q); });
       act.push(() => { if (!ok) e.classList.add('mute'); else { if (ok.f) e.classList.add('flip'); if (ok.y) e.lastChild.style.marginTop = ok.y + 'px'; } }); }
@@ -447,7 +454,8 @@ function all() {
   $('#tName').textContent = t; $('#tName').classList.toggle('long', t.length > (EN ? 15 : 7)); $('#tSub').textContent = walk && !walk.trip ? 'HISTORY OS ・ WALK' : p && !EN ? [...p.en].join('').toUpperCase().slice(0, 28) : ''; $('#tSub').hidden = !$('#tSub').textContent;
   document.title = `${p || walk ? t + ' — ' : ''}${_('人物地球', 'Person Globe')} — History OS`;
   document.body.classList.toggle('rows', S.rows); measure(); $('#rowsBtn').textContent = S.rows ? '帯を閉じる ▼' : '帯で並べる ▲'; $('#rowsBtn').setAttribute('aria-expanded', S.rows); $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
-  const opt = S.mode === 'people' ? [['', 'すべての人'], ['日本', _('日本の人', 'People of Japan')], ['日本の外', _('日本の外の人', 'People outside Japan')], ...domains.map(d => [d, d])] : [['', 'すべての主題'], ...Object.entries(THEMES)]; if (!opt.some(o => o[0] === S.pick)) S.pick = ''; $('#pick').innerHTML = opt.map(([a, b]) => `<option value="${a}" ${a === S.pick ? 'selected' : ''}>${b}</option>`).join('');
+  if (S.mode === 'people') $('#pick').innerHTML = whoOpts(); else { const opt = [['', 'すべての主題'], ...Object.entries(THEMES)]; if (!opt.some(o => o[0] === S.pick)) S.pick = ''; $('#pick').innerHTML = opt.map(([a, b]) => `<option value="${a}" ${a === S.pick ? 'selected' : ''}>${b}</option>`).join(''); }
+  $('#who').innerHTML = whoOpts(); $('#who').classList.toggle('on', !!S.who); $('#pick').classList.toggle('on', S.mode === 'people' ? !!S.who : !!S.pick);
   $('#pinN').textContent = S.pins.length || ''; drawHead(); drawEvents(); drawLinks(); drawFocus(); drawPLink(); drawWalk(); drawGeo(); [...cards.keys()].forEach(refresh); drawTime(); drawGlobe(); writeHash();
 }
 async function setMain(id, o = {}) { // 主軸を替える
@@ -495,7 +503,8 @@ $('#rowsBtn').onclick = () => { S.rows = !S.rows; lastRows = ''; all(); globe.fi
 const rowsH = h => document.body.style.setProperty('--rowsMax', Math.max(120, Math.min(innerHeight - 330, h)) + 'px'); if (D.rh) rowsH(D.rh);
 $('#tlGrip').addEventListener('pointerdown', e => { e.preventDefault(); const g = $('#tlGrip'), y0 = e.clientY, h0 = S.rows ? $('#rows').offsetHeight + 30 : 0; g.setPointerCapture(e.pointerId); // 上の縁を引いて、帯の高さを変える
   g.onpointermove = m => { const h = h0 + y0 - m.clientY; if (!S.rows && h > 40) { S.rows = true; lastRows = ''; all(); } else if (S.rows && h < 60) { S.rows = false; all(); } if (S.rows) { rowsH(h); D.rh = Math.max(120, h); } }; g.onpointerup = g.onpointercancel = () => { g.onpointermove = null; keep(); globe.fit?.(); TB.apply(); }; });
-$('#pick').onchange = e => { S.pick = e.target.value; drawTime(); };
+const setWho = v => { S.who = v; all(); }; $('#who').onchange = e => setWho(e.target.value);
+$('#pick').onchange = e => { if (S.mode === 'people') return setWho(e.target.value); S.pick = e.target.value; all(); };
 $('#era').onchange = e => { const x = e.target.value; e.target.value = ''; if (x === 'me') { if (P()) { stopWalk(); if (status(P(), S.y) === 'no') S.y = yearOf(P()); frame(true); all(); } else toast('主軸の人がいません'); } else if (x) { const [a, z] = x.split(',').map(Number); if (S.y < a || S.y > z) S.y = clampY(v((u(a) + u(z)) / 2)); setWin(a, z, true); all(); } };
 const nudge = d => { const n = tol(S.y) > 8 ? Math.max(1, Math.round(tol(S.y) / 4)) : 1, y = S.y + d * n; setYear(y === 0 || (S.y < 0) !== (y < 0) ? d : y); }; $('#prev').onclick = () => walk ? (play(false), step(-1)) : nudge(-1); $('#next').onclick = () => walk ? (play(false), step(1)) : nudge(1);
 $('#play').onclick = () => walk ? play(!play.on) : S.p ? trip() : toast('主軸の人を選ぶと、その一生を自動でたどれます');
@@ -528,7 +537,7 @@ addEventListener('popstate', () => { play(false); const p = S.p; readURL(); [...
 function cover(on, what) {
   menus(); const c = $('#cover'); if (!on && what === 'open') on = true; if (!on) { c.hidden = true; if (what === 'ask') $('#askBtn').click(); if (what === 'find') findIt(); if (what === 'play') trip(); return; }
   if (what === 'open') what = '';
-  c.innerHTML = what === 'src' ? `<p class="en">SOURCES</p><h2>出典と、確かさ</h2><p style="text-align:left"><b>人物</b>　${basePersons.length} 人の生没年・場所・説明は Wikidata（CC0、2026-11-04 取得）です。だれを載せるかは、三つの AI が挙げた候補を突き合わせて選びました。ほかに、各 Focus の主役 ${EXTRA.length} 人を加えています。</p><p style="text-align:left"><b>出来事</b>　${data.events.length} 件と、国と時代 ${data.ages.length}、つながり ${data.links.length} 本の文は、AI（Claude）が書きました。出来事の文は、別の AI 二つ（Codex・Gemini）の指摘を受けて直しています。つながりの理由と問いの文は、三つ（Codex・Gemini・GPT）の指摘を受けて直しました。</p><p style="text-align:left"><b>年の確かめ</b>　Wikidata と年が合ったもの ${data.events.filter(e => e.chk?.s === 'ok').length} 件、違いを画面に出しているもの ${data.events.filter(e => ['near', 'note'].includes(e.chk?.s)).length} 件。残りは機械で照らせていません。</p><p style="text-align:left"><b>画像</b>　出来事に添えた ${Object.keys(eventImages).length} 点は、美術館・図書館・NASA などの、自由に使えるもの（CC0・パブリックドメイン）です。画像を押すと、出どころが出ます。後の時代に描かれたものは、そう書いています。</p><p style="text-align:left"><b>まだのこと</b>　専門家の監査はまだです。何を載せ、どう結ぶかには、作った側の見方が入っています。</p><p class="sm">地球：NASA Blue Marble（three-globe）　深さ・高さ：GEBCO Compilation Group　海流：OSCAR（ESR / NOAA）　風：NCEP/NCAR Reanalysis 1（NOAA PSL）　日本地図：国土地理院 地理院タイル　描画：globe.gl・MapLibre GL JS</p><div class="go"><button class="b" data-cover="">閉じる</button></div>`
+  c.innerHTML = what === 'src' ? `<p class="en">SOURCES</p><h2>出典と、確かさ</h2><p style="text-align:left"><b>人物</b>　${people.length} 人の生没年・場所・説明は Wikidata（CC0、2026-11-04 取得）です。だれを載せるかは、三つの AI が挙げた候補を突き合わせて選びました。画家 ${painters.length} 人は、北斎の前後の時代を中心に、あとから足しました。生没年は Wikidata などと照らし、説明と「画家として」の一行は AI が書きました。ほかに、各 Focus の主役 ${EXTRA.length} 人を加えています。</p><p style="text-align:left"><b>出来事</b>　${data.events.length} 件と、国と時代 ${data.ages.length}、つながり ${data.links.length} 本の文は、AI（Claude）が書きました。出来事の文は、別の AI 二つ（Codex・Gemini）の指摘を受けて直しています。つながりの理由と問いの文は、三つ（Codex・Gemini・GPT）の指摘を受けて直しました。</p><p style="text-align:left">${_(`このうち、絵の流れの ${data.events.filter(e => e.nu).length} 件と、そのつながり、三つの問い（絵の流れ・祈りと絵・国と絵）、画家の一行を見直したのは、別の AI 一つ（Codex）だけです。指摘を受けて直したあとの文は、もう一度の見直しを受けていません。`, `The ${data.events.filter(e => e.nu).length} events on the stream of painting, their links, three questions (The stream of painting, Prayer and painting, The state and painting) and the lines about painters were reviewed by only one other AI (Codex). Texts corrected after that review have not been reviewed again.`)}</p><p style="text-align:left"><b>年の確かめ</b>　Wikidata と年が合ったもの ${data.events.filter(e => e.chk?.s === 'ok').length} 件、違いを画面に出しているもの ${data.events.filter(e => ['near', 'note'].includes(e.chk?.s)).length} 件。残りは機械で照らせていません。</p><p style="text-align:left"><b>画像</b>　出来事に添えた ${Object.keys(eventImages).length} 点は、美術館・図書館・NASA などの、自由に使えるもの（CC0・パブリックドメイン）です。画像を押すと、出どころが出ます。後の時代に描かれたものは、そう書いています。</p><p style="text-align:left"><b>まだのこと</b>　専門家の監査はまだです。何を載せ、どう結ぶかには、作った側の見方が入っています。</p><p class="sm">地球：NASA Blue Marble（three-globe）　深さ・高さ：GEBCO Compilation Group　海流：OSCAR（ESR / NOAA）　風：NCEP/NCAR Reanalysis 1（NOAA PSL）　日本地図：国土地理院 地理院タイル　描画：globe.gl・MapLibre GL JS</p><div class="go"><button class="b" data-cover="">閉じる</button></div>`
     : `<p class="en">PERSON GLOBE</p><h2>この画面の見方</h2><p>日本史と世界史を分けずに、同じ年の上に置きました。<br>人物を選ぶと、その一生を軸に、同じ年に生きていた人と、世界で起きていたことが見えます。</p><p class="sm">年代バーを引くと年が動き、地球の国の名前と、人の顔ぶれが変わります。<br>橙は出来事、紫はつながり、水色は主軸の人、白は選んだ人です。</p><p class="sm">左の印の列が道具箱です。押すと欄が開き、もう一度押すとしまわれます。<br>H のキーで、地球だけにできます。もう一度押すと戻ります。</p><p class="sm">欄とカードは、見出しをつかむと動き、右下の角を引くと大きさが変わります。A＋ と A− で文字の大きさを変えられます。<br>年代バーは、線の近くを引くと年が、背景を引くと年代が動きます。上の縁を引くと、人物の帯が広がります。</p><div class="go"><button class="b main" data-cover="">閉じて、地球を見る</button><button class="b" data-cover="find">人や年を探す</button><button class="b" data-cover="ask">問いから歩く</button><button class="b" data-cover="play" ${full(P()) ? '' : 'hidden'}>一生を自動でたどる</button></div><div class="foc"><span style="color:var(--sub)">深く見る</span>${FOCUSES.map(f => `<a href="${focusHref(f.href, root)}">${esc(_(f.ja, f.en))}</a>`).join('')}</div><p class="sm" style="margin-top:16px">個人製作のサイトです。出来事の文は AI が書いたもので、専門家の監査はまだです。</p>`;
   c.hidden = false; c.scrollTop = 0; if (what !== 'src') c.querySelector('.go .b')?.focus({ preventScroll: true });
 }

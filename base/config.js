@@ -21,7 +21,7 @@ export const PORTRAIT = { b0384: 'assets/portraits/hokusai-portrait.png', x_manj
 const words = async () => EN ? (await import('./i18n_en.js')).SPECIAL : null;
 export const PROFILES = {
   b0384: { deep: ['hokusai/', '北斎 Focus', 'Hokusai Focus'], load: async () => {
-    const m = await import('../data/hokusai_life.js'), T = await words(), BASE = { p_bakin: 'b0387', p_hiroshige: 'b0409' }, h = T?.hokusai;
+    const m = await import('../data/hokusai_life.js'), T = await words(), BASE = { p_bakin: 'b0387', p_hiroshige: 'b0409', p_shunsho: 'a_shunsho', p_oi: 'a_oi' }, h = T?.hokusai;
     return { nameAt: y => { const n = m.nameAt(y)?.name; return h ? h.names[n] || n : n; }, events: m.lifeEvents.map(e => ({ year: e.year, title: h ? h.life[e.year] || e.title : e.title })),
       links: m.personLinks.map(p => ({ name: h ? h.links[p.id][0] : p.name, birth: p.birth, death: p.death, rel: h ? h.links[p.id][1] : p.relationType, from: p.relationFrom ?? p.birth, to: p.relationTo ?? p.death, cert: p.relationCertainty, note: h ? h.links[p.id][2] : p.note, base: BASE[p.id] })),
       world: m.worldArt.map(w => ({ ...w, note: h ? 'A comparison of the same era; no direct contact is claimed.' : w.note })) }; } },
