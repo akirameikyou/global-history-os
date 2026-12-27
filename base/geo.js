@@ -16,7 +16,8 @@ export function mountGeo(world, { on, credit, changed }) {
   world.pathsData([]).pathPoints('pts').pathPointLat(p => p[0]).pathPointLng(p => p[1]).pathColor(d => d.color).pathStroke(d => d.w).pathPointAlt(.0025).pathTransitionDuration(0).pathResolution(4)
     .labelLat('lat').labelLng('lng').labelText('text').labelColor(() => 'rgba(210,235,248,.8)').labelSize(1.1).labelDotRadius(0).labelAltitude(.004).labelResolution(1).labelsTransitionDuration(0);
   const lib = () => load ||= import('../assets/geobase/geobase_globe.js?v=20261125b').then(m => { G = m.mountGeoBase(world, { ui: false }); G.meta = m; return G; });
-  const outline = () => borders ? Promise.resolve(borders) : fetch(new URL('../data/geo/countries.geojson', import.meta.url)).then(r => r.json()).then(j => borders = j.features.flatMap(f => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).flatMap(p => p.map(r => line(r.map(([x, y]) => [y, x]), 'rgba(255,226,150,.75)')))));
+  const outline = () => borders ? Promise.resolve(borders) : fetch(new URL('../data/geo/borders_land.json?v=20261227b', import.meta.url)).then(r => r.json()).then(j => { // 陸の国境だけ。海岸は地球の写真に写っているので、なぞらない
+    const pts = a => Array.from({ length: a.length / 2 }, (_, i) => [a[i * 2], a[i * 2 + 1]]); return borders = [...j.line.map(a => line(pts(a), 'rgba(255,226,150,.8)')), ...j.dash.map(a => line(pts(a), 'rgba(255,226,150,.8)'))]; });
   async function apply() {
     const has = k => on.includes(k); busy = '';
     try {
@@ -25,10 +26,10 @@ export function mountGeo(world, { on, credit, changed }) {
     } catch (e) { console.error(e); busy = _('層を読み込めませんでした', 'The layer could not be loaded'); load = null; return changed(); }
     busy = ''; world.pathsData([...(has('g') ? grid : []), ...(has('b') ? borders : [])]); world.labelsData(has('g') ? labels : []);
     if (G) { const s = G.state; s.month = month; s.ground = has('d') ? 'relief' : 'none'; s.flow = has('c') ? 'current' : null; s.wind = has('w'); G.apply(); }
-    credit(['NASA Blue Marble: Next Generation', has('d') && 'GEBCO', has('c') && 'OSCAR (ESR / NOAA)', has('w') && 'NCEP/NCAR Reanalysis 1 (NOAA PSL)', has('b') && 'world.geo.json'].filter(Boolean).join(' / ')); changed();
+    credit([_('NASA Blue Marble（2004年の衛星画像）', 'NASA Blue Marble (2004 satellite images)'), has('d') && 'GEBCO', has('c') && 'OSCAR (ESR / NOAA)', has('w') && 'NCEP/NCAR Reanalysis 1 (NOAA PSL)', has('b') && 'Natural Earth'].filter(Boolean).join(' / ')); changed();
   }
   const note = () => busy || [on.includes('d') && _('深さと高さは、年が変わっても同じ図です。青が濃いほど深い海です。', 'Depth and height are the same picture in every year. Darker blue is deeper sea.'), on.includes('c') && _('海流は2011〜2014年の平均です。', 'Currents are a 2011–2014 average.'), on.includes('w') && _(`風は1991〜2020年の${month}月の平均です。`, `Winds are the 1991–2020 average for month ${month}.`), (on.includes('c') || on.includes('w')) && _('選んだ年の海や風ではありません。', 'They are not the sea or wind of the chosen year.'),
-    on.includes('g') && _('橙の線は、北回帰線・南回帰線と、北極圏・南極圏です。', 'The orange lines are the tropics and the polar circles.'), on.includes('b') && _('国境はいまのもので、選んだ年のものではありません。主張が分かれる所もあり、これは一つの描き方です。', 'Borders are today’s, not those of the chosen year. Some are disputed; this is one way of drawing them.')].filter(Boolean).join(_('', ' '));
+    on.includes('g') && _('橙の線は、北回帰線・南回帰線と、北極圏・南極圏です。', 'The orange lines are the tropics and the polar circles.'), on.includes('b') && _('国境はいまのもので、選んだ年のものではありません。陸の国境だけを描いています。点線は、主張が分かれる境や停戦ラインなどです。どう描くかは資料によって違い、これは一つの描き方です。', 'Borders are today’s, not those of the chosen year. Only land borders are drawn. Dashed lines are disputed borders, ceasefire lines and the like. Sources differ; this is one way of drawing them.')].filter(Boolean).join(_('', ' '));
   function at(x, y) { // 指した所の緯度・経度と、出している流れの値
     const p = world.toGlobeCoords(x, y); if (!p) return ''; const { lat, lng } = p, out = [_(`${lat < 0 ? '南緯' : '北緯'}${Math.abs(lat).toFixed(1)}° ${lng < 0 ? '西経' : '東経'}${Math.abs(lng).toFixed(1)}°`, `${Math.abs(lat).toFixed(1)}°${lat < 0 ? 'S' : 'N'} ${Math.abs(lng).toFixed(1)}°${lng < 0 ? 'W' : 'E'}`)];
     const add = (n, v) => v && out.push(`${n} ${v.s.toFixed(1)} m/s ${EN ? 'to the ' + DIR[v.dir] : v.dir + 'へ'}`);
