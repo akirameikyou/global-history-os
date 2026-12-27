@@ -424,7 +424,7 @@
 <body>
 
 <div id="globeViz"></div>
-<div class="attrib">地球: NASA Blue Marble</div>
+<div class="attrib">地球: NASA Blue Marble（2004年の衛星画像）</div>
 
 <div class="title">
   <h1>中浜万次郎</h1>
@@ -1570,6 +1570,9 @@ if (GEOBASE_ON) import('../assets/geobase/geobase_globe.js?v=20261125b').then(m 
   getMonth: () => Math.floor((State.t - Math.floor(State.t)) * 12 + 1e-6) + 1, // 風は年代バーの月の平均を出す（State.t は 年＋(月−1)/12）
   attribBreak: true, // 出典の行を左の枠の幅で折り返す（下の端は今の位置に固定し、上へ伸ばす。WORLD EVENTS に重ねない） // 岩は使わない。操作は地球の上に置かず、CHAPTER の下の空き（右上）に一列で（2026-11-21 清水さん）
   style: 'left:auto;right:24px;width:330px;top:62px;transform:none;padding:0;background:transparent;border:0;backdrop-filter:none;justify-content:flex-start;flex-wrap:nowrap' }); }); // 左端を CHAPTER にそろえる（右の枠と同じ幅）
+// 寄った所だけ、細かい地球の画像に替える（人物地球と同じ部品）。水深などが地球の絵を替えている間は出ない。?fine=0 を付けると読まない（今までの表示）
+if (new URLSearchParams(location.search).get('fine') !== '0') import('../assets/earth/fine_earth.js?v=20261227b').then(m => m.fineOnGlobe(world)).then(f => { window.__fine = f; }).catch(e => console.error('細かい地球を読めませんでした（元の地球のまま）', e));
+window.__world = world; // 確かめ用
 const followBtn = document.getElementById('followBtn');
 followBtn.onclick = () => { if (State.auto) return; State.follow = !State.follow; followBtn.classList.toggle('on', State.follow); if (State.follow) followShip(); else resumeSpinAfter(4000); };
 
