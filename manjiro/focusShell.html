@@ -414,6 +414,19 @@
     .auto-cover{width:calc(100vw - 16px);padding:10px 14px 11px}
     .ac-en{font-size:18px;margin-top:3px} .ac-ja{font-size:14px} .ac-yr{font-size:11.5px;margin-top:3px}
     .ac-voy{font-size:10px;margin-top:4px;line-height:1.45} .ac-line{font-size:11.5px;line-height:1.6;margin-top:4px}
+    /* 航海が見えるように（2026-12-27 利用者「航海が人物カードにかくれて観えづらい」）：
+       自動鑑賞の間は人物カードと、使えない「追跡」をしまう。ふだん畳んでいる時は、名前と今の船だけの小さな札にする */
+    body.auto-on #focusPanel,body.auto-on #followBtn{display:none}
+    body.fp-folded .fp-head{padding:8px 12px 9px;position:relative}
+    body.fp-folded .fp-kicker{position:absolute;right:10px;top:8px;font-size:0;letter-spacing:0}
+    body.fp-folded .fp-fold{padding:4px 10px}
+    body.fp-folded .fp-top{margin-top:0}
+    body.fp-folded .fp-name{display:inline-block;font-size:16px;margin:0 8px 0 0}
+    body.fp-folded .fp-years{display:inline-block}
+    body.fp-folded .fp-cur{margin-top:5px;padding-top:5px}
+    body.fp-folded .fp-cur .lab,body.fp-folded .fp-cur .note{display:none}
+    body.fp-folded .fp-cur .val{font-size:13px;margin-top:0}
+    body.fp-folded .fp-cur .kind{margin-top:2px}
     body.auto-on #plinkPanel{display:none}
     body.auto-on .dcard{max-height:36dvh;padding:12px 14px 14px}
     body.auto-on .dcard .dc-title{font-size:16px}
@@ -1382,6 +1395,9 @@ const fpFold = document.getElementById('fpFold');
 function setFold(v) { document.body.classList.toggle('fp-folded', v); fpFold.textContent = v ? '開く' : '畳む'; }
 fpFold.onclick = () => setFold(!document.body.classList.contains('fp-folded'));
 if (innerWidth <= 640) setFold(true);
+// スマホ：凡例の行数は幅と文字の大きさで変わるので、年代バーを凡例の実際の高さの上に置く（年の数字が凡例と重なっていた）
+const seatTimeline = () => { document.getElementById('timelineBar').style.bottom = innerWidth <= 640 ? document.getElementById('legend').offsetHeight + 10 + 'px' : ''; };
+seatTimeline(); new ResizeObserver(seatTimeline).observe(document.getElementById('legend')); addEventListener('resize', seatTimeline);
 
 // ---------- 左上：WORLD EVENTS ----------
 const worldList = document.getElementById('worldList');
@@ -1989,6 +2005,16 @@ function autoStopCluster(A, s) {
   const spread = Math.max(...pts.map(p => angDeg(p, v) * Math.PI / 180 * 6371)) * 2;
   return spread > ZOOM.moveKm && spread < ZOOM.nearKm ? v : null;
 }
+// スマホの幅：船は毎月ひと跳びで進むので、今の位置を追うと、大きく進む月に船が画面の横へ出る（2026-12-27）。
+// 今月と来月の位置の真ん中へ向けると、ずれが半分になる。来月は航海していなければ、今の位置のまま
+function autoMidHead(A, head) {
+  for (const tr of A.tracks) {
+    const now = trackAt(tr, State.t); if (now.state !== 'sailing' || !now.head || angDeg(now.head, head) > 0.01) continue;
+    const next = trackAt(tr, State.t + 1 / 12).head; if (!next) return head;
+    const a = toVec(head.lat, head.lng), b = toVec(next.lat, next.lng); return fromVec(a.map((x, i) => (x + b[i]) / Math.hypot(...a.map((y, j) => y + b[j]))));
+  }
+  return head;
+}
 function autoFollow(opt = {}) {
   // 章に合わせる動き・高さを変える動きの途中は待つ。前の「寄せる」「ついていく」動きの途中なら、今の船の位置へ寄せ直す。戻り値＝動きの時間（ms。動かなければ 0）
   const A = State.auto; if (!A || A.camFree || A.phase === 'summary' || (camAnim && camAnimKind !== 'follow' && camAnimKind !== 'glide')) return 0;
@@ -2010,9 +2036,10 @@ function autoFollow(opt = {}) {
   if (Math.abs(want - pov.altitude) > ZOOM.tol * Math.max(want, pov.altitude)) { A.zooms = (A.zooms || 0) + 1; const ms = camMsFor(angDeg(pov, head), ZOOM.ms); autoFlyTo({ lat: head.lat, lng: head.lng, altitude: want }, ms, 'zoom'); return ms; }
   const deg = angDeg(pov, head);
   if (opt.glideMs) {
-    if (deg < GLIDE.deadDeg) return 0;
-    A.glides = (A.glides || 0) + 1; const ms = camMsFor(deg, opt.glideMs);
-    autoFlyTo({ lat: head.lat, lng: head.lng, altitude: pov.altitude }, ms, 'glide'); return ms;
+    const aim = innerWidth <= 640 ? autoMidHead(A, head) : head, d = angDeg(pov, aim);
+    if (d < GLIDE.deadDeg) return 0;
+    A.glides = (A.glides || 0) + 1; const ms = camMsFor(d, opt.glideMs);
+    autoFlyTo({ lat: aim.lat, lng: aim.lng, altitude: pov.altitude }, ms, 'glide'); return ms;
   }
   if (!followNeeded(pov, head, (cam && cam.fov) || 50, innerWidth / Math.max(1, innerHeight))) return 0;
   A.follows = (A.follows || 0) + 1; const ms = camMsFor(deg, AUTO.followMs);
