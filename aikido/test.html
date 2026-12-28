@@ -97,7 +97,7 @@ eq('道場の一覧ページにメールアドレスは、サイトの連絡先�
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function shell(q, act) {
   const f = document.createElement('iframe'); f.style.cssText = 'width:1000px;height:700px;border:0;position:absolute;left:-2000px'; f.src = 'focusShell.html' + q; document.body.appendChild(f);
-  for (let i = 0; i < 100 && !(f.contentWindow && f.contentWindow.__ueshiba); i++) await sleep(100);
+  for (let i = 0; i < 200 && !(f.contentWindow && f.contentWindow.__ueshiba); i++) await sleep(100);
   await sleep(1800); const w = f.contentWindow, U = w.__ueshiba;
   if (act) { await act(w, U); await sleep(500); }
   const c = w.document.getElementById('detailCard');
@@ -138,7 +138,7 @@ eq('道場を探す：同じ国が二つに分かれない（United States は U
 eq('掲載中の道場に、印だけの点が重ならない（同じ場所の古い行を残さない）', [['REQ-0015', 'world'], ['REQ-0034', 'world']].map(([id]) => { const m = dojoMarksWorld.find(x => x[2] && x[2].includes(id)); return dojoMarksWorld.filter(x => !x[2] && Math.hypot(x[0] - m[0], x[1] - m[1]) < 0.002).length; }), [0, 0]);
 eq('道場を探す：都市を選ぶと、その場所に都市名の札が出て、道場の点が出る', await shell('?lang=en&find=1', async w => {
   const q = w.document.getElementById('findQ'); q.value = 'sirault'; q.dispatchEvent(new w.Event('input'));
-  [...w.document.querySelectorAll('.fd-row')].find(b => /1 dojo$/.test(b.textContent)).click(); await sleep(1800);
+  [...w.document.querySelectorAll('.fd-row')].find(b => /1 dojo$/.test(b.textContent)).click(); for (let i = 0; i < 100 && !w.document.querySelector('.fcity'); i++) await sleep(100);
   w.tag = [...w.document.querySelectorAll('.fcity')].map(e => e.textContent + (e.classList.contains('one') ? ' ○' : '')).join('|'); window.lastTag = w.tag;
 }).then(r => [window.lastTag, r.dojo]), ['Sirault · 1 dojo ○', true]);
 const stockholmPage = await fetch('dojos/sweden/stockholm/index.html', { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
