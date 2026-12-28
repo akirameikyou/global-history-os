@@ -204,9 +204,15 @@ CITY_FIX = {'AR-0045': 'Coronel Suárez', 'US-0055': 'Portland, Oregon', 'US-038
 COUNTRY_FIX = {'AT-0021': 'Germany', 'CZ-0003': 'Serbia', 'BO-0008': 'Argentina'}
 COUNTRY_ALIAS = {'United States': 'U.S.A.'}  # 同じ国が二つに分かれないように
 
+# 名簿の住所が古く、公式サイトで今の稽古場所を確かめた行（id → 都市, lat, lng）。名簿が直ったら外してよい
+# US-0353：旧 206 Sugar Creek Rd., Weaverville → 今 370 N Louisiana Ave. Unit H4, Asheville（https://www.aikidonc.org/contact-us/ 2026-12-28 確認。座標は maru さん）
+PLACE_FIX = {'US-0353': ('Asheville', '35.5903662', '-82.5936308')}
+
 
 def fix_country(rows):
     for r in rows:
+        if r['id'].strip() in PLACE_FIX:
+            r['city'], r['lat'], r['lng'] = PLACE_FIX[r['id'].strip()]
         c = (r.get('country') or '').strip()
         r['country'] = COUNTRY_FIX.get(r['id'].strip()) or COUNTRY_ALIAS.get(c, c)
     return rows

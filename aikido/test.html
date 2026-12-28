@@ -133,6 +133,7 @@ eq('道場を探す：日本語の画面で、掲載の道場が日本語でも�
 eq('道場を探す：英語の画面で、掲載の道場が英語でも日本語でも見つかる', missEn, []);
 eq('道場を探す：同じ町が書き方の違いで二つに分かれない（London・Paris）', dojoPlaces.filter(p => /^(londra|london|paris)\b/i.test(p[1]) && ['United Kingdom', 'France'].includes(p[0])).map(p => p[1]), ['Paris', 'London']);
 eq('道場を探す：離れた町を一つにまとめない（広がりが2度を超えるのは、都市の分からない所だけ）', dojoPlaces.filter(p => p[0] !== 'Japan' && p[1] && p[5] > 2).map(p => p[1]), []);
+eq('Asheville は今の稽古場所に点がある（前の Weaverville の点は残さない）', [dojoPlaces.filter(p => p[1] === 'Asheville').map(p => [p[2], p[3], p[4]]), dojoPlaces.filter(p => p[1] === 'Weaverville').length, dojoMarksWorld.some(m => Math.hypot(m[0] - 35.76887, m[1] + 82.48261) < 0.002)], [[[35.5904, -82.5936, 1]], 0, false]);
 eq('道場を探す：同じ国が二つに分かれない（United States は U.S.A. に）', dojoPlaces.filter(p => p[0] === 'United States').length, 0);
 eq('掲載中の道場に、印だけの点が重ならない（同じ場所の古い行を残さない）', [['REQ-0015', 'world'], ['REQ-0034', 'world']].map(([id]) => { const m = dojoMarksWorld.find(x => x[2] && x[2].includes(id)); return dojoMarksWorld.filter(x => !x[2] && Math.hypot(x[0] - m[0], x[1] - m[1]) < 0.002).length; }), [0, 0]);
 eq('道場を探す：都市を選ぶと、その場所に都市名の札が出て、道場の点が出る', await shell('?lang=en&find=1', async w => {
