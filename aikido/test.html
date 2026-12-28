@@ -131,6 +131,13 @@ const missIn = lang => { const miss = []; return shell(lang, async w => {
 const [missJa, missEn] = await Promise.all([missIn(''), missIn('?lang=en')]);
 eq('道場を探す：日本語の画面で、掲載の道場が日本語でも英語でも見つかる', missJa, []);
 eq('道場を探す：英語の画面で、掲載の道場が英語でも日本語でも見つかる', missEn, []);
+eq('道場を探す：同じ町が書き方の違いで二つに分かれない（London・Paris）', dojoPlaces.filter(p => /^(londra|london|paris)\b/i.test(p[1]) && ['United Kingdom', 'France'].includes(p[0])).map(p => p[1]), ['Paris', 'London']);
+eq('道場を探す：離れた町を一つにまとめない（広がりが2度を超えるのは、都市の分からない所と、座標の誤りの分かっている Malmö だけ）', dojoPlaces.filter(p => p[0] !== 'Japan' && p[1] && p[5] > 2).map(p => p[1]), ['Malmö']);
+eq('道場を探す：都市を選ぶと、その場所に都市名の札が出て、道場の点が出る', await shell('?lang=en&find=1', async w => {
+  const q = w.document.getElementById('findQ'); q.value = 'sirault'; q.dispatchEvent(new w.Event('input'));
+  [...w.document.querySelectorAll('.fd-row')].find(b => /1 dojo$/.test(b.textContent)).click(); await sleep(1800);
+  w.tag = [...w.document.querySelectorAll('.fcity')].map(e => e.textContent + (e.classList.contains('one') ? ' ○' : '')).join('|'); window.lastTag = w.tag;
+}).then(r => [window.lastTag, r.dojo]), ['Sirault · 1 dojo ○', true]);
 const stockholmPage = await fetch('dojos/sweden/stockholm/index.html', { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
 eq('都市ページの地球儀へのリンクは、その道場を開いた状態の URL', stockholmPage.includes('href="../../../focusShell.html?lang=en&amp;d=REQ-0006"'), true);
 out.innerHTML += `\n${pass} 件合格、${fail} 件不合格\n`;

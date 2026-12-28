@@ -537,6 +537,11 @@
   .dj:hover .d{box-shadow:0 0 0 2px #fff,0 0 8px rgba(251,208,218,.9)}
   .dj.sel .d{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:#fff0f3;box-shadow:0 0 0 2px #fff,0 0 12px rgba(251,208,218,.95)}
   .mus.g .d{width:7px;height:7px;margin:-3.5px 0 0 -3.5px} /* 地球の上：生涯の拠点（6px）と同じくらいの大きさ。画面の上で一定 */
+  /* 「探す」で選んだ都市の札（2026-12-28）：どの点の辺りかが分かるように。道場が1つの都市は輪で囲む */
+  .fcity{position:relative;width:0;height:0;pointer-events:none}
+  .fcity .t{position:absolute;left:0;bottom:20px;transform:translateX(-50%);white-space:nowrap;padding:3px 9px;border-radius:5px;background:rgba(10,16,26,.86);border:1px solid rgba(251,208,218,.45);color:#fff0f3;font-size:12.5px;line-height:1.4}
+  .fcity:not(.one) .t{bottom:52px}
+  .fcity.one::before{content:'';position:absolute;left:-13px;top:-13px;width:24px;height:24px;border:1.5px solid rgba(255,240,243,.9);border-radius:50%;box-shadow:0 0 0 1px rgba(5,12,22,.5)}
   .lm.jlm.maplibregl-marker{position:absolute;top:0;left:0} /* .lm の position:relative に負けないように（負けると縮尺で印がずれる） */
   /* NOW（北斎版と同じ札）と、いまの行事（金。行事カレンダーと同じ色） */
   :root{ --c-event:#e0c27a; --c-event-br:#f2dcaa; }
@@ -710,7 +715,7 @@ import { ueshibaPlaces as PLACES0, ueshibaStays as STAYS } from '../data/ueshiba
 import { ueshibaWorld as WORLD0 } from '../data/ueshiba_world.js?v=20261115g';
 import { aikidoDojos as NETWORK0, aikidoDojoFoundings as FOUND0, aikidoFirstContacts as FIRST0 } from '../data/ueshiba_spread.js?v=20261115g';
 import { UI } from '../data/ueshiba_i18n.js?v=20261225a';
-import { dojoMarksJP, dojoMarksWorld, dojoDetails, dojoPlaces } from '../data/ueshiba_dojo_marks.js?v=20261228a'; // 道場の印（scripts/build_ueshiba_dojo_marks.py で生成）
+import { dojoMarksJP, dojoMarksWorld, dojoDetails, dojoPlaces } from '../data/ueshiba_dojo_marks.js?v=20261228b'; // 道場の印（scripts/build_ueshiba_dojo_marks.py で生成）
 import { EN } from '../data/ueshiba_en.js?v=20261211d';
 
 // ---------- 言語（?lang=en で英語。無ければ日本語）----------
@@ -808,6 +813,12 @@ const dojoTitleOf = ids => (ids || []).filter(dojoOpen).map(id => { const d = DO
 // 地球の上で押せる印＝詳細のある所だけ（詳細の無い印は particles で描き、押しても反応しない）。
 // 2026-12-18 清水さん「ほかの点も含みこむ」「かなり寄らないと選べない」：生涯の拠点と同じ HTML の印（画面の上で一定の大きさ・白い縁）
 const djCache = new Map();
+// 「探す」で選んだ都市の札（道場の点が出ている間だけ。別の所を選ぶと替わる）
+let foundCity = null;
+function cityTag() {
+  if (!foundCity || !Dojo.show || !dojoNowish()) return [];
+  return [foundCity];
+}
 function dojoHtml() {
   return DOJO_ALL.filter(m => m[2] && m[2].some(dojoOpen)).map(m => {
     let o = djCache.get(m);
@@ -879,6 +890,8 @@ function moveArcs(y) {
       dash: LINE_SOLID ? 1 : 0.012, gap: LINE_SOLID ? 0 : 0.012 }; });
 }
 world.controls().autoRotate = false;
+// 寄った所だけ、細かい地球の画像に替える（人物地球・万次郎と同じ部品。2026-12-28）。?fine=0 を付けると読まない（今までの表示）
+if (new URLSearchParams(location.search).get('fine') !== '0') import('../assets/earth/fine_earth.js?v=20261227b').then(m => m.fineOnGlobe(world)).catch(e => console.error('細かい地球を読めませんでした（元の地球のまま）', e));
 document.getElementById('globeViz').addEventListener('contextmenu', e => e.stopPropagation(), true);
 addEventListener('resize', () => { world.width(innerWidth).height(innerHeight); drawTL(); layoutLeftCol(); });
 function keyObj(key) {
@@ -901,7 +914,7 @@ function renderWorld() { // 描画だけ。カメラは触らない
 w => out.push({ key: 'world:' + w.id, lat: w.lat, lng: w.lng, label: w.year + ' ' + w.title, color: 'rgba(230,148,69,.9)', r: 0.3, alt: 0.01 }));
   SPREAD.filter(d => d.year <= y).forEach(d => out.push({ key: d.key, lat: d.lat, lng: d.lng, label: d.year + ' ' + d.name, color: d.kind === 'found' ? OS_COLORS.spread : 'rgba(87,201,192,.55)', r: d.kind === 'found' ? 0.28 : 0.22, alt: 0.009 }));
   // 記念館：年代バーが開館の年（2020年）まで来たら地球に出す（2026-12-18 清水さん。日本詳細ではいつも出す）。地球の点は寄ると町より大きくなるので、生涯の拠点と同じ HTML の印で一定の大きさに
-  setLifeHtml(lifeHtml(y).concat(y >= MUSEUM.opened ? [museumHtml()] : [], dojoHtml())); // 生涯の拠点：いまいる所は明るく、去った所は淡く（HTML の印）
+  setLifeHtml(lifeHtml(y).concat(y >= MUSEUM.opened ? [museumHtml()] : [], dojoHtml(), cityTag())); // 生涯の拠点：いまいる所は明るく、去った所は淡く（HTML の印）
   // 選んだ点（まだ先の年でも、選んだことが分かるように出す）
   const so = State.sel && keyObj(State.sel);
   if (so && Number.isFinite(so.lat) && !State.sel.startsWith('life:') && !State.sel.startsWith('mus:') && !State.sel.startsWith('dojo:') && !out.some(p => p.key === State.sel)) out.push({ key: State.sel, lat: so.lat, lng: so.lng, label: so.title || so.name || so.country, color: OS_COLORS.focus, r: 0.3, alt: 0.01 });
@@ -1679,10 +1692,12 @@ function showDojosNow() { // 道場の点を出し、地球にして今年へ（
 }
 const altFor = span => clamp(span / 38, 0.035, 2.2); // 広がり（度）→ カメラの高さ（地球の半径が1）
 // 選んだら検索の文字は消す（次に開いた時は、選んだ国の都市の一覧から）
-function flyTo(lat, lng, alt) { findQ.value = ''; openFind(false); if (innerWidth <= 640) setClean(true); // スマホでは枠を隠して地図を広く
+function flyTo(lat, lng, alt) { foundCity = null; findQ.value = ''; openFind(false); if (innerWidth <= 640) setClean(true); // スマホでは枠を隠して地図を広く
   closeCard(); showDojosNow(); world.pointOfView({ lat, lng, altitude: alt }, 1300); }
 function pickCountry(f) { flyTo(f.lat, f.lng, altFor(f.span * 1.6)); }
-function pickPlace(p) { flyTo(p[2], p[3], altFor(p[5] * 2.2 + 0.25)); }
+function pickPlace(p) { flyTo(p[2], p[3], p[4] === 1 ? 0.06 : altFor(p[5] * 2.2 + 0.25)); // 1つだけの町は、少し引いて周りの地形も見せる
+  const el = mk('div', 'fcity' + (p[4] === 1 ? ' one' : ''), '<span class="t">' + esc(cityLabel(p)) + ' · ' + cnt(p[4]) + '</span>');
+  foundCity = { lat: p[2], lng: p[3], el }; emit(); }
 function pickListed(id) { const m = DOJO_BY_ID.get(id); flyTo(m[0], m[1], 0.06); setSel('dojo:' + id); setTimeout(() => openDojo(id, null), 700); }
 findBtn.onclick = () => openFind(findPanel.hidden);
 document.getElementById('findClose').onclick = () => openFind(false);

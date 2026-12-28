@@ -37,6 +37,7 @@ import argparse
 import csv
 import json
 import sys
+import unicodedata
 from datetime import date
 
 DETAIL_OK = ('detail', '許可')
@@ -187,7 +188,34 @@ def build(jp_rows, w_rows):
 # AR-0045：名簿・maru さんのリストとも city が「Aikikai Coronel Suárez」。都市は Coronel Suárez（2026-12-21 に見つけて直した）
 # US-0055・US-0119・US-0345・US-0389：オレゴン州とメイン州の Portland が一つにまとまり、どちらでもない場所へ飛んでいた（2026-12-28。オレゴンの道場から「メイン州にも Portland がある」との声）
 CITY_FIX = {'AR-0045': 'Coronel Suárez', 'US-0055': 'Portland, Oregon', 'US-0389': 'Portland, Oregon',
-            'US-0119': 'Portland, Maine', 'US-0345': 'Portland, Maine'}
+            'US-0119': 'Portland, Maine', 'US-0345': 'Portland, Maine',
+            # ロンドンの2件が「Londra - London」で別の項目になっていた（2026-12-28 maru さん）
+            'GB-0012': 'London', 'GB-0013': 'London',
+            # 州や県の違う同じ名前の町（2026-12-28。Portland と同じ直し）
+            'US-0156': 'Glendale, California', 'US-0445': 'Glendale, Arizona',
+            'US-0196': 'Woodstock, Vermont', 'US-0385': 'Woodstock, New York',
+            'US-0294': 'New Castle, Delaware', 'US-0393': 'New Castle, Pennsylvania',
+            'US-0326': 'Springfield, Illinois', 'US-0350': 'Springfield, Missouri',
+            'US-0354': 'Hillsborough, North Carolina', 'US-0359': 'Hillsborough, New Jersey',
+            'FR-0833': 'BELLEGARDE (01)', 'FR-1051': 'BELLEGARDE (30)'}
+
+
+def fold_city(s):
+    return ''.join(ch for ch in unicodedata.normalize('NFD', s).casefold() if ch.isalnum())
+
+
+def merge_spellings(g):
+    """大文字・アクセント・記号だけが違う同じ町（PARIS と Paris など）を一つにまとめる。離れた町（0.3度より遠い）は分けたまま。"""
+    mid = lambda cs: (sum(c[0] for c in cs) / len(cs), sum(c[1] for c in cs) / len(cs))
+    # 残す表記：全部大文字・小文字始まりでないもの → アクセントのあるもの → 道場の多いもの
+    better = lambda kv: (kv[0][1].isupper() or kv[0][1][:1].islower(), kv[0][1].isascii(), -len(kv[1]), kv[0][1])
+    out = {}
+    for (country, city), cs in sorted(g.items(), key=better):
+        m = mid(cs)
+        same = next((k for k, v in out.items() if city and k[0] == country and country != 'Japan' and fold_city(k[1]) == fold_city(city)
+                     and max(abs(mid(v)[0] - m[0]), abs(mid(v)[1] - m[1])) <= 0.3), None)
+        out.setdefault(same or (country, city), []).extend(cs)
+    return out
 
 
 def places(jp_rows, w_rows, city_by_id):
@@ -205,6 +233,7 @@ def places(jp_rows, w_rows, city_by_id):
             continue
         city = (CITY_FIX.get(r['id'].strip()) or city_by_id.get(r['id'].strip()) or r.get('city', '') or '').strip()
         g.setdefault((country, city), []).append(c)
+    g = merge_spellings(g)
     out = []
     for (country, city), cs in sorted(g.items()):
         lat = sum(c[0] for c in cs) / len(cs)
