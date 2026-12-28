@@ -185,7 +185,9 @@ def build(jp_rows, w_rows):
 
 # 都市の欄に、都市名ではなく道場の名前が入っている行の直し（id → 都市名）。
 # AR-0045：名簿・maru さんのリストとも city が「Aikikai Coronel Suárez」。都市は Coronel Suárez（2026-12-21 に見つけて直した）
-CITY_FIX = {'AR-0045': 'Coronel Suárez'}
+# US-0055・US-0119・US-0345・US-0389：オレゴン州とメイン州の Portland が一つにまとまり、どちらでもない場所へ飛んでいた（2026-12-28。オレゴンの道場から「メイン州にも Portland がある」との声）
+CITY_FIX = {'AR-0045': 'Coronel Suárez', 'US-0055': 'Portland, Oregon', 'US-0389': 'Portland, Oregon',
+            'US-0119': 'Portland, Maine', 'US-0345': 'Portland, Maine'}
 
 
 def places(jp_rows, w_rows, city_by_id):
