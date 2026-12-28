@@ -197,7 +197,19 @@ CITY_FIX = {'AR-0045': 'Coronel Suárez', 'US-0055': 'Portland, Oregon', 'US-038
             'US-0294': 'New Castle, Delaware', 'US-0393': 'New Castle, Pennsylvania',
             'US-0326': 'Springfield, Illinois', 'US-0350': 'Springfield, Missouri',
             'US-0354': 'Hillsborough, North Carolina', 'US-0359': 'Hillsborough, New Jersey',
-            'FR-0833': 'BELLEGARDE (01)', 'FR-1051': 'BELLEGARDE (30)'}
+            'FR-0769': 'Saint-Denis (Réunion)', 'FR-1177': 'Saint-Denis (Réunion)', 'FR-0833': 'BELLEGARDE (01)', 'FR-1051': 'BELLEGARDE (30)'}
+
+
+# 国の欄が、道場のある国ではなく所属する会の国になっている行の直し（住所・座標とも別の国。2026-12-28）
+COUNTRY_FIX = {'AT-0021': 'Germany', 'CZ-0003': 'Serbia', 'BO-0008': 'Argentina'}
+COUNTRY_ALIAS = {'United States': 'U.S.A.'}  # 同じ国が二つに分かれないように
+
+
+def fix_country(rows):
+    for r in rows:
+        c = (r.get('country') or '').strip()
+        r['country'] = COUNTRY_FIX.get(r['id'].strip()) or COUNTRY_ALIAS.get(c, c)
+    return rows
 
 
 def fold_city(s):
@@ -249,9 +261,16 @@ def main():
     ap.add_argument('world_csv')
     ap.add_argument('--requests', default='data/ueshiba_dojo_requests.csv')
     ap.add_argument('--places', default='')
+    ap.add_argument('--skip-status', default='', help='organization_status がこの値の行は印にしない（掲載の了承が出るまで）')
     ap.add_argument('--out', default='data/ueshiba_dojo_marks.js')
     a = ap.parse_args()
-    jp_rows, w_rows = read(a.japan_csv), read(a.world_csv)
+    jp_rows, w_rows = read(a.japan_csv), fix_country(read(a.world_csv))
+    skipped = 0
+    if a.skip_status:  # 印にしないだけ。名簿の行は残す（replaces_id で引けるように座標だけ空にする）
+        for r in w_rows:
+            if (r.get('organization_status') or '').strip() == a.skip_status and coord(r):
+                r['lat'] = r['lng'] = ''
+                skipped += 1
     city_by_id = {r.get('aikikai_roster_number', '').strip(): r.get('city', '').strip() for r in read(a.places)} if a.places else {}
     place_list = places(jp_rows, w_rows, city_by_id)
     if a.requests:
@@ -277,6 +296,7 @@ def main():
     with open(a.out, 'w', encoding='utf-8', newline='\n') as f:
         f.write(js)
     stats['places'] = len(place_list)
+    stats['skipped_status'] = skipped
     stats['countries'] = len({p[0] for p in place_list})
     print(json.dumps(stats, ensure_ascii=False))
 
