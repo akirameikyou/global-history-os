@@ -206,7 +206,9 @@ COUNTRY_ALIAS = {'United States': 'U.S.A.'}  # 同じ国が二つに分かれな
 
 # 名簿の住所が古く、公式サイトで今の稽古場所を確かめた行（id → 都市, lat, lng）。名簿が直ったら外してよい
 # US-0353：旧 206 Sugar Creek Rd., Weaverville → 今 370 N Louisiana Ave. Unit H4, Asheville（https://www.aikidonc.org/contact-us/ 2026-12-28 確認。座標は maru さん）
-PLACE_FIX = {'US-0353': ('Asheville', '35.5903662', '-82.5936308')}
+PLACE_FIX = {'US-0353': ('Asheville', '35.5903662', '-82.5936308'),
+             # 公式サイトの今の稽古場所 315 G St SE（名簿は前の場所 201 4th St SE）。座標は U.S. Census Bureau Geocoder
+             'US-0293': ('Washington', '38.881214', '-77.001781')}
 
 
 def fix_country(rows):
