@@ -202,6 +202,14 @@ CITY_FIX = {'AR-0045': 'Coronel Suárez', 'US-0055': 'Portland, Oregon', 'US-038
 
 # 国の欄が、道場のある国ではなく所属する会の国になっている行の直し（住所・座標とも別の国。2026-12-28）
 COUNTRY_FIX = {'AT-0021': 'Germany', 'CZ-0003': 'Serbia', 'BO-0008': 'Argentina'}
+# ギリシャの町は「ローマ字 (ギリシャ文字)」にそろえる。Athens と Αθήνα が別の項目になっていた（2026-12-29 アテネの道場からの声）。どちらの文字でも探せる
+GREEK_CITY = {'Αθήνα': 'Athens (Αθήνα)', 'Athens': 'Athens (Αθήνα)', 'Athen': 'Athens (Αθήνα)', 'Atena': 'Athens (Αθήνα)',
+              'Καλαμάτα': 'Kalamata (Καλαμάτα)', 'Kalamata': 'Kalamata (Καλαμάτα)', 'Θεσσαλονίκη': 'Thessaloniki (Θεσσαλονίκη)', 'Thessaloniki': 'Thessaloniki (Θεσσαλονίκη)',
+              'Καισαριανή': 'Kaisariani (Καισαριανή)', 'Γέρακας': 'Gerakas (Γέρακας)', 'Δάσος Χαϊδαρίου': 'Chaidari (Δάσος Χαϊδαρίου)', 'Ζωγράφου': 'Zografou (Ζωγράφου)',
+              'Πειραιάς': 'Piraeus (Πειραιάς)', 'Ερμούπολη, Σύρος': 'Ermoupoli, Syros (Ερμούπολη, Σύρος)', 'Ελληνικό': 'Elliniko (Ελληνικό)', 'ΕΛΛΗΝΙΚΟ': 'Elliniko (Ελληνικό)',
+              'Ίλιον': 'Ilion (Ίλιον)', 'Ταύρος': 'Tavros (Ταύρος)', 'Κηφισιά': 'Kifisia (Κηφισιά)', 'Ξάνθη': 'Xanthi (Ξάνθη)', 'Ηράκλειο': 'Heraklion (Ηράκλειο)',
+              'Κατερίνη': 'Katerini (Κατερίνη)', 'Λάρισα': 'Larissa (Λάρισα)', 'Κερατέα': 'Keratea (Κερατέα)', 'Λιβαδειά': 'Livadeia (Λιβαδειά)',
+              'ΑΙΓΑΛΕΩ': 'Aigaleo (Αιγάλεω)', 'ΑΓ. ΔΗΜΗΤΡΙΟΣ': 'Agios Dimitrios (Άγιος Δημήτριος)', 'ΠΕΡΙΣΤΕΡΙ': 'Peristeri (Περιστέρι)'}
 COUNTRY_ALIAS = {'United States': 'U.S.A.'}  # 同じ国が二つに分かれないように
 
 # 名簿の住所が古く、公式サイトで今の稽古場所を確かめた行（id → 都市, lat, lng）。名簿が直ったら外してよい
@@ -252,6 +260,8 @@ def places(jp_rows, w_rows, city_by_id):
         if not c or not country or country == 'Japan':
             continue
         city = (CITY_FIX.get(r['id'].strip()) or city_by_id.get(r['id'].strip()) or r.get('city', '') or '').strip()
+        if country == 'Greece':
+            city = GREEK_CITY.get(city, city)
         g.setdefault((country, city), []).append(c)
     g = merge_spellings(g)
     out = []
