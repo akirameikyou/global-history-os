@@ -78,21 +78,34 @@ const yearOf = p => { const e = W.eventsOf(p.id).filter(e => !full(p) || W.alive
 // ── 時間の目盛り：今に近いほど広い。拡大すると、ふつうの等間隔に近づく ──
 const T0 = THIS_YEAR + 100, END = THIS_YEAR + 4, u = y => -Math.log(T0 - y), v = t => T0 - Math.exp(-t);
 const tl = $('#tl'), gut = () => small.matches ? 14 : EN ? 76 : 52, wide = () => WID;
-let WID = 600, HT = 112, OFF = 0; const measure = () => { WID = tl.clientWidth || 600; HT = tl.clientHeight || 112; OFF = tl.getBoundingClientRect().left - $('#tlBar').getBoundingClientRect().left; }; // 描くたびに測ると遅いので、大きさが変わったときだけ測る
+let WID = 600, HT = 112, OFF = 0, NX = 300; const measure = () => { WID = tl.clientWidth || 600; HT = tl.clientHeight || 112; const l = tl.getBoundingClientRect().left; OFF = l - $('#tlBar').getBoundingClientRect().left; NX = Math.max(gut(), Math.min(WID - 16, innerWidth / 2 - l)); $('#tlBar').style.setProperty('--nx', NX + OFF - 1 + 'px'); }; // 描くたびに測ると遅いので、大きさが変わったときだけ測る
 const X = y => { const a = u(S.win[0]), z = u(S.win[1]); return gut() + (u(y) - a) / (z - a) * (wide() - gut() - 16); };
 const Yx = x => { const a = u(S.win[0]), z = u(S.win[1]); return v(a + (x - gut()) / (wide() - gut() - 16) * (z - a)); };
+// ── 針は画面の真ん中に止まり、年代のほうが動く（?hari=0 で、針が動く前の形） ──
+const PIN = !/[?&]hari=0/.test(location.search); if (PIN) document.body.classList.add('pin');
+const nx = () => PIN ? NX : X(S.y); let SPAN = 0; // SPAN＝見えている幅（u の目盛りで）
+const spanFit = s => Math.max(u(S.y + 6) - u(S.y - 6), Math.min(u(END) - u(FIRST), s));
+function pin(anim, y = S.y) { const w = wide() - gut() - 16; SPAN = spanFit(SPAN); const a = u(y) - (NX - gut()) / w * SPAN; pin.y = S.y; slide(a, a + SPAN, anim); }
+function slide(a1, z1, anim) {
+  const id = ++setWin.id; if (!anim || calm.matches) { S.win = [v(a1), v(z1)]; return drawTime(); }
+  const [a0, z0] = S.win.map(u), t0 = performance.now();
+  const f = t => { if (id !== setWin.id) return; const p = Math.max(0, Math.min(1, (t - t0) / 420)), q = 1 - (1 - p) ** 3; S.win = [v(a0 + (a1 - a0) * q), v(z0 + (z1 - z0) * q)]; drawTime(); if (p < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
 function setWin(a, z, anim) {
+  if (PIN) { SPAN = u(Math.min(END, z)) - u(Math.max(FIRST, a)); return pin(anim); }
   a = Math.max(FIRST, a); z = Math.min(END, z); if (z - a < 12) { const m = (a + z) / 2; a = m - 6; z = m + 6; if (z > END) { z = END; a = z - 12; } }
   const id = ++setWin.id; if (!anim || calm.matches) { S.win = [a, z]; return drawTime(); }
   const [a0, z0] = S.win.map(u), a1 = u(a), z1 = u(z), t0 = performance.now();
   const f = t => { if (id !== setWin.id) return; const p = Math.max(0, Math.min(1, (t - t0) / 420)), q = 1 - (1 - p) ** 3; S.win = [v(a0 + (a1 - a0) * q), v(z0 + (z1 - z0) * q)]; drawTime(); if (p < 1) requestAnimationFrame(f); };
   requestAnimationFrame(f);
 }
-setWin.id = 0;
+setWin.id = 0; { const q = new URLSearchParams(location.search); for (const k of ['iro', 'ji', 'oki']) if (q.get(k)) document.body.dataset[k] = q.get(k); } // 見比べ用：色・書体・置き場所
 function frame(anim) { // 主軸の一生が入る窓。主軸がいなければ、いまの年のまわり
   const p = P(); let a, z;
   if (full(p) && !walk) { const d = Math.max(8, (p.died - p.born) * .14); a = p.born - d; z = p.died + d; if (S.y < a || S.y > z) { a = Math.min(a, S.y - 10); z = Math.max(z, S.y + 10); } }
   else { const r = Math.max(40, (T0 - S.y) * .3); a = S.y - r; z = S.y + r; }
+  if (PIN) { const w = wide() - gut() - 16, c = u(S.y); SPAN = Math.max((c - u(Math.max(FIRST, a))) / (NX - gut()), (u(Math.min(END, z)) - c) / (wide() - 16 - NX)) * w; return pin(anim); } // いまの年を真ん中に置いて、一生が両側に入る幅
   if (anim) setWin(a, z, true); else { setWin.id++; S.win = [Math.max(FIRST, a), Math.min(END, z)]; }
 }
 
@@ -103,7 +116,7 @@ function axisSVG(y) {
   const w = wide(), used = [], out = [], [a, z] = S.win;
   for (const st of [20000, 10000, 5000, 1000, 500, 100, 50, 20, 10, 5, 1]) {
     if ((z - a) / st > 3000) break;
-    for (let q = Math.ceil(a / st) * st; q <= Math.min(z, THIS_YEAR); q += st) { if (!q) continue; const x = X(q); if (x < gut() || x > w - 14 || used.some(m => Math.abs(m - x) < 54)) continue; used.push(x); out.push(`<line x1="${x}" x2="${x}" y1="6" y2="${y - 11}" stroke="#ffffff12"/><text class="ax" x="${x}" y="${y}" text-anchor="middle">${Y4(q)}</text>`); }
+    for (let q = Math.ceil(Math.max(a, FIRST) / st) * st; q <= Math.min(z, THIS_YEAR); q += st) { if (!q) continue; const x = X(q); if (x < gut() || x > w - 14 || used.some(m => Math.abs(m - x) < 54)) continue; used.push(x); out.push(`<line x1="${x}" x2="${x}" y1="6" y2="${y - 11}" stroke="#ffffff12"/><text class="ax" x="${x}" y="${y}" text-anchor="middle">${Y4(q)}</text>`); }
   }
   return out.join('');
 }
@@ -111,8 +124,8 @@ function axisSVG(y) {
 function flag(x, y, t, c) { const w = tw(t) + 9, l = x + w > wide() - 2; return `<rect x="${l ? x - w : x}" y="${y - 8}" width="${w}" height="16" fill="#050c16" stroke="${c}"/><text x="${(l ? x - w : x) + 5}" y="${y + 4}" style="fill:${c};font-weight:600">${t}</text>`; }
 const evYears = p => { if (evYears.id === p?.id) return evYears.v; const m = {}; if (full(p)) { persons.forEach(q => { if (q !== p) (baseEvents[q.id] || []).forEach(e => { if (e.y >= p.born && e.y <= p.died && status(q, e.y) === 'alive') m[e.y] = (m[e.y] || 0) + (e.k === 'curated' ? 3 : 1); }); }); worldEv.forEach(e => { if (e.y >= p.born && e.y <= p.died) m[e.y] = (m[e.y] || 0) + 3; }); } evYears.id = p?.id; return evYears.v = m; };
 function drawBar() {
-  $('#span').textContent = `${Y4(Math.round(S.win[0]) || 1)} – ${Y4(Math.min(THIS_YEAR, Math.round(S.win[1])) || 1)}`;
-  const H = HT, w = wide(), [a, z] = S.win, p = P(), o = O(), out = [], x = X(S.y), mob = small.matches, L = [16, 36, 55, 69, H - 21], cx = q => Math.max(gut(), Math.min(w - 4, X(Math.max(FIRST, Math.min(END, q)))));
+  $('#span').textContent = `${Y4(Math.max(FIRST, Math.round(S.win[0])) || 1)} – ${Y4(Math.min(THIS_YEAR, Math.round(S.win[1])) || 1)}`;
+  const H = HT, w = wide(), [a, z] = S.win, p = P(), o = O(), out = [], x = nx(), mob = small.matches, L = H < 108 ? [14, 30, 45, 60, H - 21] : [16, 36, 55, 71, H - 21], cx = q => Math.max(gut(), Math.min(w - 4, X(Math.max(FIRST, Math.min(END, q)))));
   out.push(axisSVG(H - 3));
   const bar = (q, y, c, f) => { if (!q || q.died < a || q.born > z) return ''; if (!full(q)) return ''; const x0 = cx(q.born), x1 = cx(q.died); return `<rect x="${x0}" y="${y - 5}" width="${Math.max(2, x1 - x0)}" height="10" rx="2" fill="${f}" stroke="${c}" ${rough(q) ? 'stroke-dasharray="4 3"' : ''}/>`; };
   if (p) { out.push(bar(p, L[0], '#66e0ff', 'rgba(102,224,255,.34)'), life(p).filter(e => e.y >= a && e.y <= z).map(e => `<circle cx="${X(e.y)}" cy="${L[0]}" r="3" fill="#c8f4ff"><title>${yearText(e.y)}　${esc(e.t)}</title></circle>`).join('')); }
@@ -124,12 +137,12 @@ function drawBar() {
   if (!mob) out.push([[p ? '主軸' : '', L[0]], [o ? '選んだ人' : '', L[1]], ['日本', L[2]], ['世界', L[3]], [p ? '同時代' : '', L[4]]].map(([t, y]) => t ? `<text x="0" y="${y + 4}">${t}</text>` : '').join(''));
   const name = (q, y, c) => q && full(q) && q.died >= a && q.born <= z ? `<text class="halo" x="${Math.max(gut(), Math.min(w - tw(nick(q)) - 12, cx(q.born) + 6))}" y="${y + 4}" style="fill:${c};font-size:11px;font-weight:600">${esc(nick(q))}</text>` : '';
   out.push(name(p, L[0], '#eafaff'), name(o, L[1], '#fff'));
-  if (x >= gut() - 2 && x <= w) { out.push(`<line x1="${x}" x2="${x}" y1="4" y2="${H - 14}" stroke="#66e0ff" stroke-width="1.5"/><path d="M${x - 5},0h10l-5,7z" fill="#fff"/>`); if (p) out.push(flag(x, L[0], ageShort(p, S.y), '#66e0ff')); if (o) out.push(flag(x, L[1], ageShort(o, S.y), '#ffffff')); }
+  if (x >= gut() - 2 && x <= w) { out.push(`<line x1="${x}" x2="${x}" y1="4" y2="${H - 14}" class="hari"/><path d="M${x - 5},0h10l-5,7z" class="hari"/>`); if (p) out.push(flag(x, L[0], ageShort(p, S.y), '#66e0ff')); if (o) out.push(flag(x, L[1], ageShort(o, S.y), '#ffffff')); }
   tl.setAttribute('viewBox', `0 0 ${w} ${H}`); tl.innerHTML = out.join('');
   tl.setAttribute('aria-valuenow', S.y); tl.setAttribute('aria-valuetext', yearText(S.y));
 }
 function drawHead() {
-  const p = P(), o = O(); $('#tlYear').textContent = $('#miniYear').textContent = yearText(S.y);
+  const p = P(), o = O(); $('#miniYear').textContent = Y4(S.y); $('#tlYear').innerHTML = S.y < 0 ? _(`<small>前</small>${-S.y}`, `${-S.y}<small>BC</small>`) : S.y;
   const era = W.agesAt(S.y).filter(g => g.lane === 'jp').sort((a, b) => a.w - b.w)[0];
   $('#tlEra').textContent = [era && `日本は${era.short}`, p && `${nick(p)} ${ageShort(p, S.y)}`, o && `${nick(o)} ${ageShort(o, S.y)}`, S.who && _(`${whoName()}だけ表示`, `${whoName()} only`)].filter(Boolean).join(' ／ ');
 }
@@ -148,7 +161,7 @@ const la = new Map(), lifeAll = id => la.get(id) || la.set(id, W.lifeOf(id)).get
 function rowBar(p, i, cls, always) {
   const w = wide(), y = 5 + i * 19, a = Math.max(-40, X(Math.max(p.born, S.win[0] - 1e4))), z = Math.min(w + 40, X(Math.min(p.died, THIS_YEAR))), n = p.ja || p.en, yr = `${Y4(p.born)}–${Y4(p.died)}${rough(p) ? KORO : ''}`;
   if (z < 0 || a > w) return `<g class="b" data-go="p:${p.id}"><text x="${z < 0 ? 8 : w - 8}" y="${y + 12}" text-anchor="${z < 0 ? 'start' : 'end'}">${z < 0 ? '← ' : ''}${esc(n)}${z < 0 ? '' : ' →'}</text></g>`;
-  const al = W.alive(p, S.y), inw = z - Math.max(a, 0), nw = tw(n), inside = inw > nw + 14, tx = inside ? Math.max(a, 0) + 7 : z + nw + 8 < w ? z + 6 : a - 6, tk = always || inw > 80 ? lifeAll(p.id).filter(e => e.y >= p.born && e.y <= p.died) : [], x = X(S.y);
+  const al = W.alive(p, S.y), inw = z - Math.max(a, 0), nw = tw(n), inside = inw > nw + 14, tx = inside ? Math.max(a, 0) + 7 : z + nw + 8 < w ? z + 6 : a - 6, tk = always || inw > 80 ? lifeAll(p.id).filter(e => e.y >= p.born && e.y <= p.died) : [], x = nx();
   const ag = al && W.exact(p) ? `<text class="ag" ${small.matches ? `x="${w - 8}" text-anchor="end"` : x > w - 50 ? `x="${x - 5}" text-anchor="end"` : `x="${x + 5}"`} y="${y + 12}">${gap(p.born, S.y)}</text>` : '';
   return `<g class="b ${cls} ${rough(p) ? 'fz' : ''} ${al ? 'al' : ''}" data-go="p:${p.id}"><title>${esc(n)}　${yr}　${esc(p.desc)}</title><rect class="life" x="${a}" y="${y}" width="${Math.max(3, z - a)}" height="15" rx="2"/>${tk.map(e => `<rect class="tk" x="${X(e.y) - 1}" y="${y + 1}" width="2" height="13"><title>${yearText(e.y)}　${esc(e.t)}</title></rect>`).join('')}<text class="halo" x="${tx}" y="${y + 12}" ${!inside && tx < a ? 'text-anchor="end"' : ''}>${esc(n)}${inw > nw + tw(yr) + 60 ? `<tspan class="yr" dx="8">${yr}</tspan>` : ''}</text>${ag}</g>`;
 }
@@ -184,8 +197,9 @@ function drawFlow() {
 let lastRows = '';
 let tq = 0; const drawTime = () => { tq ||= requestAnimationFrame(() => { tq = 0; paintTime(); }); };
 function paintTime() {
+  if (PIN && pin.y !== S.y) return pin(true);
   drawBar(); if (!S.rows) return; const pos = S.mode === 'people' ? drawPeople() : drawFlow(), R = $('#rows'), key = S.mode + S.p + S.o + S.k + (walk?.i ?? '');
-  const x = X(S.y); $('#line').style.left = x + OFF + 'px'; $('#line').style.visibility = x < 0 || x > wide() ? 'hidden' : '';
+  const x = nx(); $('#line').style.left = x + OFF + 'px'; $('#line').style.visibility = x < 0 || x > wide() ? 'hidden' : '';
   if (lastRows !== key) { const first = !lastRows.startsWith(S.mode + S.p); lastRows = key; if (S.mode === 'people') { if (first) R.scrollTop = drawPeople.first; } else if (pos && (pos[1] < R.scrollTop + 20 || pos[1] > R.scrollTop + R.clientHeight - 20)) R.scrollTop = pos[1] - R.clientHeight / 2; }
 }
 
@@ -446,8 +460,8 @@ async function view(v) {
 
 // ── 動かす ──
 let yT = 0;
-function setYear(y) {
-  y = clampY(y); if (y === S.y) return; S.y = y; if (S.y < S.win[0] || S.y > S.win[1]) { const d = (S.win[1] - S.win[0]) / 2; setWin(y - d, y + d); } else if (S.rows) { drawBar(); clearTimeout(setYear.t); setYear.t = setTimeout(drawTime, 40); } else drawBar();
+function setYear(y, live) { // live＝指で帯を引いている間（年のあいだも、なめらかに動かす）
+  const f = Math.min(THIS_YEAR, Math.max(FIRST, y)); y = clampY(y); if (y === S.y) { if (PIN && live) pin(false, f); return; } S.y = y; if (PIN) pin(!live, live ? f : y); else if (S.y < S.win[0] || S.y > S.win[1]) { const d = (S.win[1] - S.win[0]) / 2; setWin(y - d, y + d); } else if (S.rows) { drawBar(); clearTimeout(setYear.t); setYear.t = setTimeout(drawTime, 40); } else drawBar();
   drawHead(); if (!yT) yT = setTimeout(() => { yT = 0; drawEvents(); drawFocus(); drawPLink(); if (!S.k && !S.p) drawLinks(); cards.forEach((c, k) => k[0] === 'p' && refresh(k)); drawGlobe(); }, 80); writeHash();
 }
 function all() {
@@ -509,21 +523,21 @@ $('#pick').onchange = e => { if (S.mode === 'people') return setWho(e.target.val
 $('#era').onchange = e => { const x = e.target.value; e.target.value = ''; if (x === 'me') { if (P()) { stopWalk(); if (status(P(), S.y) === 'no') S.y = yearOf(P()); frame(true); all(); } else toast('主軸の人がいません'); } else if (x) { const [a, z] = x.split(',').map(Number); if (S.y < a || S.y > z) S.y = clampY(v((u(a) + u(z)) / 2)); setWin(a, z, true); all(); } };
 const nudge = d => { const n = tol(S.y) > 8 ? Math.max(1, Math.round(tol(S.y) / 4)) : 1, y = S.y + d * n; setYear(y === 0 || (S.y < 0) !== (y < 0) ? d : y); }; $('#prev').onclick = () => walk ? (play(false), step(-1)) : nudge(-1); $('#next').onclick = () => walk ? (play(false), step(1)) : nudge(1);
 $('#play').onclick = () => walk ? play(!play.on) : S.p ? trip() : toast('主軸の人を選ぶと、その一生を自動でたどれます');
-const zoom = (f, x = X(S.y)) => { const c = u(Yx(x)), [a, z] = S.win.map(u); setWin(v(c - (c - a) * f), v(Math.min(u(END), c + (z - c) * f))); }; $('#zin').onclick = () => zoom(.6); $('#zout').onclick = () => zoom(1.7);
+const zoom = (f, x = X(S.y)) => { if (PIN) { SPAN *= f; return pin(); } const c = u(Yx(x)), [a, z] = S.win.map(u); setWin(v(c - (c - a) * f), v(Math.min(u(END), c + (z - c) * f))); }; $('#zin').onclick = () => zoom(.6); $('#zout').onclick = () => zoom(1.7);
 
 // 年代バーの引き方：線の近く＝年が動く／背景＝窓が動く／押すだけ＝その年へ。二本指で拡大
-const pts = new Map(); let g0 = null; const px = e => e.clientX - tl.getBoundingClientRect().left;
-function down(e, onRows) { if (e.button) return; pts.set(e.pointerId, px(e)); const x = px(e); g0 = { yr: !onRows && Math.abs(x - X(S.y)) < (small.matches ? 24 : 14), w: S.win.map(u), p: [...pts.values()], x: e.clientX, y: e.clientY, moved: false, onRows, t: e.target.closest('[data-go]') }; dragged = false; if (play.on) play(false); }
+const pts = new Map(); let g0 = null, wx = 0; const px = e => e.clientX - tl.getBoundingClientRect().left;
+function down(e, onRows) { if (e.button) return; pts.set(e.pointerId, px(e)); const x = px(e); g0 = { u: u(S.y), s: SPAN, yr: !onRows && Math.abs(x - X(S.y)) < (small.matches ? 24 : 14), w: S.win.map(u), p: [...pts.values()], x: e.clientX, y: e.clientY, moved: false, onRows, t: e.target.closest('[data-go]') }; dragged = false; if (play.on) play(false); }
 tl.addEventListener('pointerdown', e => { tl.setPointerCapture(e.pointerId); down(e); }); $('#rows').addEventListener('pointerdown', e => down(e, true));
 addEventListener('pointermove', e => {
   if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, px(e)); const p = [...pts.values()], k = (g0.w[1] - g0.w[0]) / (wide() - gut() - 16);
-  if (p.length === 1) { if (!g0.moved && Math.abs(e.clientX - g0.x) < 4) return; g0.moved = true; if (g0.onRows) dragged = true; if (g0.yr) return setYear(Math.max(S.win[0], Math.min(S.win[1], Yx(p[0])))); let s = (p[0] - g0.p[0]) * k; s = Math.min(Math.max(s, g0.w[1] - u(END)), g0.w[0] - u(FIRST)); setWin(v(g0.w[0] - s), v(g0.w[1] - s)); }
-  else if (g0.p.length === 2) { g0.moved = true; const f = Math.abs(g0.p[0] - g0.p[1]) / Math.max(20, Math.abs(p[0] - p[1])), c = g0.w[0] + ((g0.p[0] + g0.p[1]) / 2 - gut()) * k; setWin(v(c - (c - g0.w[0]) * f), v(Math.min(u(END), c + (g0.w[1] - c) * f))); }
+  if (p.length === 1) { if (!g0.moved && Math.abs(e.clientX - g0.x) < 4) return; g0.moved = true; if (g0.onRows) dragged = true; if (PIN) return setYear(v(g0.u - (p[0] - g0.p[0]) * k), true); if (g0.yr) return setYear(Math.max(S.win[0], Math.min(S.win[1], Yx(p[0])))); let s = (p[0] - g0.p[0]) * k; s = Math.min(Math.max(s, g0.w[1] - u(END)), g0.w[0] - u(FIRST)); setWin(v(g0.w[0] - s), v(g0.w[1] - s)); }
+  else if (g0.p.length === 2) { g0.moved = true; const f = Math.abs(g0.p[0] - g0.p[1]) / Math.max(20, Math.abs(p[0] - p[1])); if (PIN) { SPAN = g0.s * f; return pin(); } const c = g0.w[0] + ((g0.p[0] + g0.p[1]) / 2 - gut()) * k; setWin(v(c - (c - g0.w[0]) * f), v(Math.min(u(END), c + (g0.w[1] - c) * f))); }
 });
-['pointerup', 'pointercancel'].forEach(t => addEventListener(t, e => { if (!pts.delete(e.pointerId)) return; if (t === 'pointerup' && !g0.moved && !g0.onRows) { if (g0.t) go(g0.t.dataset.go); else setYear(Yx(px(e))); } setTimeout(() => { dragged = false; }, 0); }));
+['pointerup', 'pointercancel'].forEach(t => addEventListener(t, e => { if (!pts.delete(e.pointerId)) return; if (PIN && g0.moved && !pts.size) pin(true); if (t === 'pointerup' && !g0.moved && !g0.onRows) { if (g0.t) go(g0.t.dataset.go); else setYear(Yx(px(e))); } setTimeout(() => { dragged = false; }, 0); }));
 tl.addEventListener('click', e => e.stopPropagation());
 tl.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1, PageDown: -10, PageUp: 10 }[e.key]; if (d) { e.preventDefault(); setYear(S.y + d || Math.sign(d)); } });
-$('#tlBar').addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); const k = (u(S.win[1]) - u(S.win[0])) / wide() * e.deltaX, [a, z] = S.win.map(u); if (z + k <= u(END) && a + k >= u(FIRST)) setWin(v(a + k), v(z + k)); } else if (e.ctrlKey || !e.target.closest('#rows')) { e.preventDefault(); zoom(e.deltaY > 0 ? 1.18 : .85, px(e)); } }, { passive: false });
+$('#tlBar').addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); const k = (u(S.win[1]) - u(S.win[0])) / wide() * e.deltaX, [a, z] = S.win.map(u); if (PIN) { wx = setYear.t0 && performance.now() - setYear.t0 < 300 ? wx + k : u(S.y) + k; setYear.t0 = performance.now(); return setYear(v(wx), true); } if (z + k <= u(END) && a + k >= u(FIRST)) setWin(v(a + k), v(z + k)); } else if (e.ctrlKey || !e.target.closest('#rows')) { e.preventDefault(); zoom(e.deltaY > 0 ? 1.18 : .85, px(e)); } }, { passive: false });
 
 // 探す：人は主軸に、出来事と国はカードに、数字は年に
 const q = $('#q'); let hi = 0;
@@ -539,7 +553,7 @@ function cover(on, what) {
   menus(); const c = $('#cover'); if (!on && what === 'open') on = true; if (!on) { c.hidden = true; if (what === 'ask') $('#askBtn').click(); if (what === 'find') findIt(); if (what === 'play') trip(); return; }
   if (what === 'open') what = '';
   c.innerHTML = what === 'src' ? `<p class="en">SOURCES</p><h2>出典と、確かさ</h2><p style="text-align:left"><b>人物</b>　${people.length} 人の生没年・場所・説明は Wikidata（CC0、2026-11-04 取得）です。だれを載せるかは、三つの AI が挙げた候補を突き合わせて選びました。画家 ${painters.length} 人は、北斎の前後の時代を中心に、あとから足しました。生没年は Wikidata などと照らし、説明と「画家として」の一行は AI が書きました。ほかに、各 Focus の主役 ${EXTRA.length} 人を加えています。</p><p style="text-align:left"><b>出来事</b>　${data.events.length} 件と、国と時代 ${data.ages.length}、つながり ${data.links.length} 本の文は、AI（Claude）が書きました。出来事の文は、別の AI 二つ（Codex・Gemini）の指摘を受けて直しています。つながりの理由と問いの文は、三つ（Codex・Gemini・GPT）の指摘を受けて直しました。</p><p style="text-align:left">${_(`このうち、絵の流れの ${data.events.filter(e => e.nu).length} 件と、そのつながり、三つの問い（絵の流れ・祈りと絵・国と絵）、画家の一行を見直したのは、別の AI 一つ（Codex）だけです。指摘を受けて直したあとの文は、もう一度の見直しを受けていません。`, `The ${data.events.filter(e => e.nu).length} events on the stream of painting, their links, three questions (The stream of painting, Prayer and painting, The state and painting) and the lines about painters were reviewed by only one other AI (Codex). Texts corrected after that review have not been reviewed again.`)}</p><p style="text-align:left"><b>年の確かめ</b>　Wikidata と年が合ったもの ${data.events.filter(e => e.chk?.s === 'ok').length} 件、違いを画面に出しているもの ${data.events.filter(e => ['near', 'note'].includes(e.chk?.s)).length} 件。残りは機械で照らせていません。</p><p style="text-align:left">${_(`<b>画像</b>　出来事に添えた ${Object.keys(eventImages).length} 点は、メトロポリタン美術館か Wikimedia Commons の頁で、自由に使える（CC0・パブリックドメイン）と示されているものです。画像を押すと、権利と、元の頁へのリンクが出ます。後の時代に描かれたものは、そう書いています。`, `<b>Images</b> The ${Object.keys(eventImages).length} images added to events are marked as free to use (CC0 or public domain) on the pages of the Metropolitan Museum of Art or Wikimedia Commons. Select an image to see its rights and a link to the original page. Images made in a later period say so.`)}</p><p style="text-align:left"><b>まだのこと</b>　専門家の監査はまだです。何を載せ、どう結ぶかには、作った側の見方が入っています。</p><p class="sm">地球：NASA Blue Marble: Next Generation（2004年の衛星画像。選んだ年の姿ではありません）　深さ・高さ：GEBCO Compilation Group　海流：OSCAR（ESR / NOAA）　風：NCEP/NCAR Reanalysis 1（NOAA PSL）　日本地図：国土地理院 地理院タイル　描画：globe.gl・MapLibre GL JS</p><div class="go"><button class="b" data-cover="">閉じる</button></div>`
-    : `<p class="en">PERSON GLOBE</p><h2>この画面の見方</h2><p>日本史と世界史を分けずに、同じ年の上に置きました。<br>人物を選ぶと、その一生を軸に、同じ年に生きていた人と、世界で起きていたことが見えます。</p><p class="sm">年代バーを引くと年が動き、地球の国の名前と、人の顔ぶれが変わります。<br>橙は出来事、紫はつながり、水色は主軸の人、白は選んだ人です。</p><p class="sm">左の印の列が道具箱です。押すと欄が開き、もう一度押すとしまわれます。<br>H のキーで、地球だけにできます。もう一度押すと戻ります。</p><p class="sm">欄とカードは、見出しをつかむと動き、右下の角を引くと大きさが変わります。A＋ と A− で文字の大きさを変えられます。<br>年代バーは、線の近くを引くと年が、背景を引くと年代が動きます。上の縁を引くと、人物の帯が広がります。</p><div class="go"><button class="b main" data-cover="">閉じて、地球を見る</button><button class="b" data-cover="find">人や年を探す</button><button class="b" data-cover="ask">問いから歩く</button><button class="b" data-cover="play" ${full(P()) ? '' : 'hidden'}>一生を自動でたどる</button></div><div class="foc"><span style="color:var(--sub)">深く見る</span>${FOCUSES.map(f => `<a href="${focusHref(f.href, root)}">${esc(_(f.ja, f.en))}</a>`).join('')}</div><p class="sm" style="margin-top:16px">個人製作のサイトです。出来事の文は AI が書いたもので、専門家の監査はまだです。</p>`;
+    : `<p class="en">PERSON GLOBE</p><h2>この画面の見方</h2><p>日本史と世界史を分けずに、同じ年の上に置きました。<br>人物を選ぶと、その一生を軸に、同じ年に生きていた人と、世界で起きていたことが見えます。</p><p class="sm">年代バーを引くと年が動き、地球の国の名前と、人の顔ぶれが変わります。<br>橙は出来事、紫はつながり、水色は主軸の人、白は選んだ人です。</p><p class="sm">左の印の列が道具箱です。押すと欄が開き、もう一度押すとしまわれます。<br>H のキーで、地球だけにできます。もう一度押すと戻ります。</p><p class="sm">欄とカードは、見出しをつかむと動き、右下の角を引くと大きさが変わります。A＋ と A− で文字の大きさを変えられます。<br>${PIN ? '年代バーは、引くと年が動きます。真ん中の線が、いま見ている年です。' : '年代バーは、線の近くを引くと年が、背景を引くと年代が動きます。'}上の縁を引くと、人物の帯が広がります。</p><div class="go"><button class="b main" data-cover="">閉じて、地球を見る</button><button class="b" data-cover="find">人や年を探す</button><button class="b" data-cover="ask">問いから歩く</button><button class="b" data-cover="play" ${full(P()) ? '' : 'hidden'}>一生を自動でたどる</button></div><div class="foc"><span style="color:var(--sub)">深く見る</span>${FOCUSES.map(f => `<a href="${focusHref(f.href, root)}">${esc(_(f.ja, f.en))}</a>`).join('')}</div><p class="sm" style="margin-top:16px">個人製作のサイトです。出来事の文は AI が書いたもので、専門家の監査はまだです。</p>`;
   c.hidden = false; c.scrollTop = 0; if (what !== 'src') c.querySelector('.go .b')?.focus({ preventScroll: true });
 }
 
@@ -562,10 +576,10 @@ $('#dmd').onclick = async () => { const m = `# History OS の机\n\n` + S.pins.m
 // ── 起動 ──
 const door = location.hash.slice(1), plain = !location.hash && !/[?&](p|y|s|t)=/.test(location.search); if (!plain) readURL(); if (S.k[0] === 'e') S.lk = 'w'; layout();
 if (walk && TB.isBare) D.box.bare = false; TB.apply();
-frame(); if (S.k) openCard(S.k); else if (S.o) openCard('p:' + S.o); tab(''); if (walk) arrive(); else all(); $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
+measure(); frame(); if (S.k) openCard(S.k); else if (S.o) openCard('p:' + S.o); tab(''); if (walk) arrive(); else all(); $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
 if (PROFILES[S.p]?.load) PROFILES[S.p].load().then(s => { SP = s; all(); }).catch(e => console.warn('特化データを読めません', e));
 globe().then(() => { if (S.view === 'JAPAN') view('JAPAN'); });
-new ResizeObserver(() => { measure(); drawTime(); tidy(); }).observe($('#tlBar'));
+new ResizeObserver(() => { measure(); if (PIN) pin(); drawTime(); tidy(); }).observe($('#tlBar'));
 Object.assign(window, { __TB: TB, __S: S, __W: W, __go: go, __main: setMain, __walk: () => walk });
 // 表紙の扉から：#ask＝問いの一覧、#src＝出典
 if (door === 'ask') $('#askBtn').click(); else if (door === 'src') cover(true, 'src');
