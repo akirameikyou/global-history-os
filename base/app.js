@@ -529,8 +529,10 @@ const zoom = (f, x = X(S.y)) => { if (PIN) { SPAN *= f; return pin(); } const c 
 
 // 年代バーの引き方：線の近く＝年が動く／背景＝窓が動く／押すだけ＝その年へ。二本指で拡大
 const pts = new Map(); let g0 = null, wx = 0; const px = e => e.clientX - tl.getBoundingClientRect().left;
-function down(e, onRows) { if (e.button) return; pts.set(e.pointerId, px(e)); const x = px(e); g0 = { u: u(S.y), s: SPAN, yr: !onRows && Math.abs(x - X(S.y)) < (small.matches ? 24 : 14), w: S.win.map(u), p: [...pts.values()], x: e.clientX, y: e.clientY, moved: false, onRows, t: e.target.closest('[data-go]') }; dragged = false; if (play.on) play(false); }
+function down(e, onRows) { if (e.button) return; if (e.isPrimary) pts.clear(); /* 一本目の指が触れた時は、離れた知らせを取りこぼした指を忘れる（残ると、一本で引いても拡大になる） */ pts.set(e.pointerId, px(e)); const x = px(e); g0 = { u: u(S.y), s: SPAN, yr: !onRows && Math.abs(x - X(S.y)) < (small.matches ? 24 : 14), w: S.win.map(u), p: [...pts.values()], x: e.clientX, y: e.clientY, moved: false, onRows, t: e.target.closest('[data-go]') }; dragged = false; if (play.on) play(false); }
 tl.addEventListener('pointerdown', e => { tl.setPointerCapture(e.pointerId); down(e); }); $('#rows').addEventListener('pointerdown', e => down(e, true));
+$('#tlBar').addEventListener('pointerdown', e => { if (e.target.closest('#tl,#rows,#tlGrip,button,select,input,a')) return; $('#tlBar').setPointerCapture(e.pointerId); down(e, true); }); // 年の数字のまわりも、同じように引ける
+
 addEventListener('pointermove', e => {
   if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, px(e)); const p = [...pts.values()], k = (g0.w[1] - g0.w[0]) / (wide() - gut() - 16);
   if (p.length === 1) { if (!g0.moved && Math.abs(e.clientX - g0.x) < 4) return; g0.moved = true; if (g0.onRows) dragged = true; if (PIN) return setYear(v(g0.u - (p[0] - g0.p[0]) * k), true); if (g0.yr) return setYear(Math.max(S.win[0], Math.min(S.win[1], Yx(p[0])))); let s = (p[0] - g0.p[0]) * k; s = Math.min(Math.max(s, g0.w[1] - u(END)), g0.w[0] - u(FIRST)); setWin(v(g0.w[0] - s), v(g0.w[1] - s)); }
