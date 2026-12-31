@@ -1,4 +1,4 @@
-// data/painters.js — 画家。自動生成：tools/painters/build.py（原稿は painters.txt）。
+// data/painters.js — 足した人と、画家のリスト。自動生成：tools/people/build.py（原稿は people.txt と lists/painters.txt）。
 // painters＝基本人物に足した画家。STANCE＝「画家」の篩に入れる人と、その立場（だれのために、だれの支えで描いたか）の一行［日, 英］。
 export const painters = [
 {"id":"a_hakuin","ja":"白隠慧鶴","en":"Hakuin Ekaku","qid":"Q177059","born":1686,"died":1769,"bp":11,"dp":9,"region":"日本","domain":["宗教","美術"],"notHuman":false,"desc":"江戸時代の禅僧。達磨などの力強い墨の絵を数多く残した","descEn":"Zen monk of the Edo period; left a great many bold ink paintings, such as his Daruma","bpl":{"name":"駿河・原宿","en":"Hara, Suruga","lat":35.1253,"lng":138.7979},"dpl":{"name":"駿河・松蔭寺","en":"Shoin-ji, Suruga","lat":35.1235,"lng":138.8001}},

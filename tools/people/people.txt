@@ -1,0 +1,32 @@
+# 基本人物（data/base_persons.js）に足した人。人の事実だけを、一人一行で書く。リストの一行は lists/ に書く。
+# 番号 | 名 | 英名 | Wikidata | 生年:精度 | 没年:精度 | 地域 | 分野 | 生地(名/英/緯,経) | 没地 | 説明 | 英
+# 精度：11=日 10=月 9=年 8=十年 7=世紀。分からない所は空ける。
+# 番号：a_ は 2026-12 に足した画家（変えない）。これから足す人は n0001 からの通し番号。番号に分野の印を付けない。
+a_hakuin|白隠慧鶴|Hakuin Ekaku|Q177059|1686:11|1769:9|日本|宗教,美術|駿河・原宿/Hara, Suruga/35.1253,138.7979|駿河・松蔭寺/Shoin-ji, Suruga/35.1235,138.8001|江戸時代の禅僧。達磨などの力強い墨の絵を数多く残した|Zen monk of the Edo period; left a great many bold ink paintings, such as his Daruma
+a_jakuchu|伊藤若冲|Ito Jakuchu|Q1240575|1716:11|1800:11|日本|美術|京都・錦/Nishiki, Kyoto/35.0050,135.7661|京都・石峰寺/Sekiho-ji, Kyoto/34.9647,135.7751|江戸時代中期の京の画家。『動植綵絵』|Kyoto painter of the mid-Edo period; Colorful Realm of Living Beings
+a_buson|与謝蕪村|Yosa Buson|Q31523|1716:9|1784:11|日本|文学,美術|摂津・毛馬/Kema, Osaka/34.7200,135.5150|京都/Kyoto/35.0116,135.7681|江戸時代中期の俳人、画家|Haiku poet and painter of the mid-Edo period
+a_harunobu|鈴木春信|Suzuki Harunobu|Q360978|1725:8|1770:11|日本|美術|江戸/Edo/35.6839,139.7744|江戸/Edo/35.6839,139.7744|浮世絵師。多色刷りの錦絵が始まるころの第一人者|Ukiyo-e artist, the leading name when full-colour prints began
+a_shunsho|勝川春章|Katsukawa Shunsho|Q1358636|1726:8|1793:11|日本|美術|江戸/Edo/35.6839,139.7744|江戸/Edo/35.6839,139.7744|浮世絵師。役者の似顔絵を広めた。北斎の最初の師|Ukiyo-e artist who made true likenesses of actors popular; Hokusai’s first master
+a_shohaku|曾我蕭白|Soga Shohaku|Q3076703|1730:9|1781:11|日本|美術|京都/Kyoto/35.0111,135.7669|京都/Kyoto/35.0111,135.7669|江戸時代中期の画家。型やぶりな水墨画で知られる|Painter of the mid-Edo period, known for unruly ink painting
+a_okyo|円山応挙|Maruyama Okyo|Q405444|1733:11|1795:11|日本|美術|丹波・穴太/Ano, Tanba/35.0100,135.5400|京都/Kyoto/35.0116,135.7681|江戸時代中期の京の画家。写生をもとにした絵を広めた|Kyoto painter who built his pictures on sketching from life
+a_kokan|司馬江漢|Shiba Kokan|Q652953|1747:9|1818:11|日本|美術,科学・技術|江戸/Edo/35.6839,139.7744|江戸/Edo/35.6839,139.7744|江戸時代後期の画家、蘭学者。西洋風の絵と銅版画をつくった|Painter and student of Western learning; made Western-style paintings and etchings
+a_sengai|仙厓義梵|Sengai Gibon|Q1370392|1750:9|1837:11|日本|宗教,美術|美濃/Mino/35.5448,136.9076|博多/Hakata/33.5950,130.4140|江戸時代の禅僧。ゆるやかで、おかしみのある墨の絵を残した|Zen monk who left loose and humorous ink paintings
+a_rosetsu|長沢芦雪|Nagasawa Rosetsu|Q1632536|1754:9|1799:11|日本|美術|丹波・篠山/Sasayama, Tanba/35.0757,135.2190|大坂/Osaka/34.6937,135.5021|江戸時代中期の画家。応挙の弟子|Painter of the mid-Edo period, a pupil of Okyo
+a_hoitsu|酒井抱一|Sakai Hoitsu|Q3469342|1761:11|1829:11|日本|美術|江戸/Edo/35.6948,139.7637|江戸・根岸/Negishi, Edo/35.7232,139.7809|江戸時代後期の画家。光琳の絵を受けついだ|Painter of the late Edo period who took up the art of Korin
+a_kuniyoshi|歌川国芳|Utagawa Kuniyoshi|Q317736|1798:11|1861:11|日本|美術|江戸・日本橋/Nihonbashi, Edo/35.6840,139.7740|江戸/Edo/35.6839,139.7744|浮世絵師。武者絵、猫の絵、風刺のある絵で知られる|Ukiyo-e artist known for warriors, cats and satire
+a_oi|葛飾応為|Katsushika Oi|Q11621076|1800:8|1866:8|日本|美術|江戸/Edo/35.6839,139.7744||北斎の娘。光と影の絵『吉原格子先之図』|Hokusai’s daughter; known for a night scene of light and shadow in the Yoshiwara
+a_kyosai|河鍋暁斎|Kawanabe Kyosai|Q2838030|1831:11|1889:11|日本|美術|古河/Koga/36.1783,139.7554|東京/Tokyo/35.6894,139.6917|幕末から明治の画家。浮世絵と狩野派の両方を学んだ|Painter of the late Edo and Meiji periods, trained in both ukiyo-e and the Kano school
+a_taikan|横山大観|Yokoyama Taikan|Q2034441|1868:11|1958:11|日本|美術|水戸/Mito/36.3700,140.4800|東京/Tokyo/35.7120,139.7680|日本画家。輪郭の線をなくす描き方を試し、富士を多く描いた|Painter of nihonga who tried painting without outlines and often painted Mount Fuji
+a_kimhongdo|金弘道|Kim Hong-do|Q494712|1745:9|1806:8|東アジア|美術|安山/Ansan/37.3236,126.8219||朝鮮王朝の画家。町の人の暮らしの絵で知られる|Painter of Joseon Korea, known for scenes of everyday life
+a_luoping|羅聘|Luo Ping|Q32019|1733:9|1799:9|東アジア|美術|揚州/Yangzhou/32.3900,119.4200|揚州/Yangzhou/32.3900,119.4200|清の画家。揚州八怪の最も若い一人。幽霊の絵で知られる|Qing painter, youngest of the Eight Eccentrics of Yangzhou, famed for pictures of ghosts
+a_gaiqi|改琦|Gai Qi|Q614351|1774:9|1829:9|東アジア|美術,文学|||清の画家。『紅楼夢』の人物の絵で知られる|Qing painter known for his figures from Dream of the Red Chamber
+a_nainsukh|ナインスク|Nainsukh|Q1252229|1710:8|1778:9|南アジア|美術|グレール/Guler/32.0000,76.1600|バソーリ/Basohli/32.5000,75.8200|インド北部の山の国々で活躍した細密画の画家|Miniature painter of the hill states of northern India
+a_mihrali|ミフル・アリー|Mihr Ali|Q4298226|||西アジア・中央アジア・北アフリカ|美術|||イランの宮廷画家。1795年から1830年ごろに活動した|Iranian court painter, active from about 1795 to 1830
+a_saleh|ラデン・サレー|Raden Saleh|Q1375979|1811:8|1880:11|東南アジア|美術|スマラン/Semarang/-6.9900,110.4225|ボゴール/Bogor/-6.5978,106.7993|ジャワの画家。ヨーロッパで油絵を学んだ|Javanese painter who trained in oils in Europe
+a_goya|フランシスコ・デ・ゴヤ|Francisco de Goya|Q5432|1746:11|1828:11|ヨーロッパ|美術|フエンデトードス/Fuendetodos/41.3413,-0.9595|ボルドー/Bordeaux/44.8378,-0.5794|スペインの画家|Spanish painter
+a_vigee|ヴィジェ＝ルブラン|Elisabeth Vigee Le Brun|Q213163|1755:11|1842:11|ヨーロッパ|美術|パリ/Paris/48.8567,2.3522|パリ/Paris/48.8567,2.3522|フランスの画家。王妃マリー・アントワネットの肖像を描いた|French painter; portraitist of Queen Marie Antoinette
+a_friedrich|カスパー・ダーヴィト・フリードリヒ|Caspar David Friedrich|Q104884|1774:11|1840:11|ヨーロッパ|美術|グライフスヴァルト/Greifswald/54.0833,13.3833|ドレスデン/Dresden/51.0493,13.7381|ドイツのロマン主義の画家|German Romantic painter
+a_turner|J・M・W・ターナー|J. M. W. Turner|Q159758|1775:11|1851:11|ヨーロッパ|美術|ロンドン/London/51.5107,-0.1229|ロンドン/London/51.4823,-0.1727|イギリスの画家。光と天気、汽車や蒸気船も描いた|British painter of light and weather, and of trains and steamships
+a_audubon|ジョン・ジェームズ・オーデュボン|John James Audubon|Q182882|1785:11|1851:11|北アメリカ|美術,科学・技術|レカイ（ハイチ）/Les Cayes, Haiti/18.2000,-73.7500|ニューヨーク/New York/40.7128,-74.0061|アメリカの画家、鳥の研究家|American painter and student of birds
+a_gilcastro|ホセ・ヒル・デ・カストロ|Jose Gil de Castro|Q3848316|1785:9|1840:8|中南米|美術|リマ/Lima/-12.0600,-77.0375|リマ/Lima/-12.0600,-77.0375|ペルーの画家。独立の指導者たちの肖像を描いた|Peruvian painter of the leaders of independence
+a_delacroix|ウジェーヌ・ドラクロワ|Eugene Delacroix|Q33477|1798:11|1863:11|ヨーロッパ|美術|サン＝モーリス/Saint-Maurice/48.8183,2.4347|パリ/Paris/48.8567,2.3522|フランスのロマン主義の画家|French Romantic painter

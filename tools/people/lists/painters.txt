@@ -1,0 +1,51 @@
+# 画家のリスト
+# 入れる基準：「画家を見たい」という人に、出てきてほしいか。本業が別でもよく、ほかのリストと重なってよい。
+# 一行に書くこと：だれのために、だれの支えで描いたか。
+# 番号 | 画家としての一行 | 英
+a_hakuin|寺の僧。人々に教えを伝えるために、たくさんの絵を描いた|A temple monk who painted a great deal to teach ordinary people
+a_jakuchu|京の青物問屋の主人。いちばんの大作は、注文でなく寺への寄進だった|Head of a Kyoto greengrocery house; his greatest work was no commission but a gift to a temple
+a_buson|俳人としても名高い。絵を売って暮らしを立てた|Famed also as a haiku poet; he lived by selling his paintings
+a_harunobu|趣味人たちが絵暦を交換しあう会から、多色刷りの版画が育った。その絵を多く手がけた|Colour printing grew out of gatherings where hobbyists exchanged picture calendars; he designed many of them
+a_shunsho|芝居の町の客に、版元を通して役者の絵を売った|Sold pictures of actors, through publishers, to the theatre-going public
+a_shohaku|伊勢や播磨をめぐり、寺や町の家の襖に描いた|Travelled in Ise and Harima, painting sliding doors for temples and town houses
+a_okyo|農家の生まれ。京の寺や、三井家のような商家が注文した|Born to a farming family; Kyoto temples and merchant houses such as the Mitsui gave him work
+a_kokan|オランダ語の本を手がかりに、銅版画の作り方を試した|Worked out how to make etchings with the help of Dutch books
+a_sengai|博多の寺の住職。頼まれると、身分を問わず絵を与えたと伝わる|Abbot in Hakata; said to have given pictures to anyone who asked, high or low
+a_rosetsu|師の応挙に代わって紀伊の南へ行き、寺の襖に大きな虎を描いた|Sent south to Kii in his master’s place, he painted a huge tiger on temple doors
+a_hoitsu|姫路の大名家の子。僧になって家を離れ、絵と俳諧に打ちこんだ|Son of the lords of Himeji; became a monk, left the house and gave himself to painting and haikai
+a_kuniyoshi|版元の注文で描く町の絵師。役者の絵が禁じられると、役者を猫などに置きかえた絵も描いた|A town artist working for publishers; when pictures of actors were banned, he also drew actors as cats and the like
+a_oi|父の仕事を手伝った。本人の絵とされるものは、十数点しか残っていない|Worked at her father’s side; only a dozen or so pictures are known as hers
+a_kyosai|1870 年、酒の席で描いた絵が役人をからかったとして捕らえられた|Arrested in 1870 for a picture, drawn at a drinking party, taken as mocking officials
+a_taikan|官の学校を離れ、仲間の会で描いた。戦争の時代には、絵の売り上げを軍に献納し、国の美術団体の会長も務めた|Left the state school to work with fellow artists; in wartime he gave the proceeds of his paintings to the military and headed a national artists’ association
+a_kimhongdo|王に仕える、図の役所の絵師|A painter in the royal bureau of painting, serving the king
+a_luoping|宮廷でなく、商人の町で絵を売った。師の金農の名で描いた絵もある|Sold his work in a merchant city, not at court; some he painted under his master’s name
+a_gaiqi|小説の人物の絵が、木版の本になって広まった|His figures from a novel spread as a woodblock book
+a_nainsukh|小さな国の王族バルワント・シングに仕え、日々の姿を描いた|Served Balwant Singh, prince of a small state, and painted him in daily life
+a_mihrali|王ファトフ・アリー・シャーに気に入られ、その肖像を描いた|A favourite of Fath-Ali Shah, whose portraits he painted
+a_saleh|ジャワの、アラブ系の身分の高い家の生まれ。支配する側のオランダで学び、注文も受けた|Born in Java to a noble family of Arab descent; trained and commissioned in the Netherlands, the ruling power
+a_goya|王の首席画家。一方で、戦争のむごさを写した版画は、生きている間に出版しなかった|First painter to the king; his prints of the horrors of war were not published in his lifetime
+a_vigee|王妃に引き立てられた。革命のときに国を出て、各国の宮廷で描き続けた|Favoured by the queen; she left France at the Revolution and went on working at courts across Europe
+a_friedrich|祭壇の絵を、聖書の場面でなく山の風景で描き、議論になった|Painted an altarpiece as a mountain landscape, not a Bible scene, and stirred debate
+a_turner|床屋の子。少年のうちに王立の美術学校に入り、作品を国に残した|A barber’s son; entered the Royal Academy school as a boy and left his works to the nation
+a_audubon|本の予約を自分で集めて出版した。奴隷を所有していたことも、いま問い直されている|Gathered his own subscribers to publish; that he owned slaves is now being re-examined
+a_gilcastro|アフリカ系の画家。植民地の上流の人々を描き、のちに独立の指導者たちも描いた|A painter of African descent; he portrayed the colonial elite and, later, the leaders of independence
+a_delacroix|国の展覧会で名を上げ、議会や教会の壁の絵も頼まれた|Made his name at the state exhibition and was hired to paint walls in parliament and churches
+b0090|役人でもあった。顧愷之の作と伝わる『女史箴図』は、いまは、のちの時代の絵と見られている|Also an official; the Admonitions Scroll, long said to be his, is now thought to be of a later date
+b0171|役人で詩人。職業の絵師でない文人が、心を描くという考えに、大きな影響を与えた|Official and poet; a strong influence on the idea that scholars, not professionals, paint the mind
+b0257|禅寺の僧。大内氏の助けで明へ渡った|A Zen monk; crossed to Ming China with the help of the Ouchi lords
+b0266|工房で学び、ミラノの公爵やフランスの王に仕えた|Trained in a workshop; served the duke of Milan and the king of France
+b0273|教皇たちの注文を受けた。本人は、自分を彫刻家だと考えていた|Worked for popes, though he thought of himself as a sculptor
+b0299|能登の仏画の絵師から京へ出て、寺や秀吉の仕事をした|From painter of Buddhist images in Noto to work in Kyoto for temples and Hideyoshi
+b0302|代々続く狩野派の長。信長と秀吉の城を飾った|Head of the hereditary Kano school; decorated the castles of Nobunaga and Hideyoshi
+b0329|おもに町の市民の注文で描いた。宮廷の仕事もした。のちに破産した|Painted mostly for townspeople, with some work for the court; later went bankrupt
+b0349|京の呉服商の家の生まれ。公家や町人が客だった|Born to a Kyoto textile merchant; worked for courtiers and townspeople
+b0379|版元と組んで描いた。1804 年、秀吉を描いた絵がもとで罰を受けた|Worked with publishers; punished in 1804 over pictures of Hideyoshi
+b0384|版元の注文で描く、町の絵師。勝川春章の弟子から始めた|A town artist working for publishers; began as a pupil of Shunsho
+b0393|版元の蔦屋重三郎だけから絵を出し、10 か月ほどで消えた|Issued only by the publisher Tsutaya, and gone within some ten months
+b0407|田原藩の武士。貧しい家を助けるために絵を学んだ|A samurai of the Tahara domain; learned painting to support a poor family
+b0409|江戸の火消しの役の家に生まれ、版元の注文で描いた|Born to a family of Edo fire wardens; worked for publishers
+b0453|国の展覧会の外で仲間と展覧会を開き、画商が支えた|Exhibited with friends outside the state show; a dealer supported them
+b0466|売れた絵は少なく、弟テオの仕送りで描いた|Sold few pictures; painted on money sent by his brother Theo
+b0492|ロシアの商人シチューキンなどの収集家が買い支えた|Sustained by collectors such as the Russian merchant Shchukin
+b0516|画商と組んで名を上げた。共和国政府の頼みで『ゲルニカ』を描いた|Rose with the help of dealers; painted Guernica for the Spanish Republic
+b0556|自分の体と暮らしを描いた。長く、画家ディエゴ・リベラの妻として知られていた|Painted her own body and life; long known mainly as the wife of Diego Rivera
