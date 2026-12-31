@@ -101,7 +101,7 @@ function setWin(a, z, anim) {
   const f = t => { if (id !== setWin.id) return; const p = Math.max(0, Math.min(1, (t - t0) / 420)), q = 1 - (1 - p) ** 3; S.win = [v(a0 + (a1 - a0) * q), v(z0 + (z1 - z0) * q)]; drawTime(); if (p < 1) requestAnimationFrame(f); };
   requestAnimationFrame(f);
 }
-setWin.id = 0; { const q = new URLSearchParams(location.search); for (const k of ['iro', 'ji', 'oki', 'cho']) if (q.get(k)) document.body.dataset[k] = q.get(k); document.body.dataset.cho ||= 'a'; } // 見比べ用：色・書体・置き場所
+setWin.id = 0;
 function frame(anim) { // 主軸の一生が入る窓。主軸がいなければ、いまの年のまわり
   const p = P(); let a, z;
   if (full(p) && !walk) { const d = Math.max(8, (p.died - p.born) * .14); a = p.born - d; z = p.died + d; if (S.y < a || S.y > z) { a = Math.min(a, S.y - 10); z = Math.max(z, S.y + 10); } }
