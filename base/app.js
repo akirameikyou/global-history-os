@@ -11,6 +11,7 @@ import { EN, _ } from './lang.js';
 import { movable, put, unput, scale, nextScale, front } from './cards.js';
 import { mountGeo, LAYERS } from './geo.js';
 import { mountToolbox } from './toolbox.js';
+import { gengo } from '../data/gengo.js';
 import { eventImages } from '../data/event_images.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -100,7 +101,7 @@ function setWin(a, z, anim) {
   const f = t => { if (id !== setWin.id) return; const p = Math.max(0, Math.min(1, (t - t0) / 420)), q = 1 - (1 - p) ** 3; S.win = [v(a0 + (a1 - a0) * q), v(z0 + (z1 - z0) * q)]; drawTime(); if (p < 1) requestAnimationFrame(f); };
   requestAnimationFrame(f);
 }
-setWin.id = 0; { const q = new URLSearchParams(location.search); for (const k of ['iro', 'ji', 'oki']) if (q.get(k)) document.body.dataset[k] = q.get(k); } // 見比べ用：色・書体・置き場所
+setWin.id = 0; { const q = new URLSearchParams(location.search); for (const k of ['iro', 'ji', 'oki', 'cho']) if (q.get(k)) document.body.dataset[k] = q.get(k); document.body.dataset.cho ||= 'a'; } // 見比べ用：色・書体・置き場所
 function frame(anim) { // 主軸の一生が入る窓。主軸がいなければ、いまの年のまわり
   const p = P(); let a, z;
   if (full(p) && !walk) { const d = Math.max(8, (p.died - p.born) * .14); a = p.born - d; z = p.died + d; if (S.y < a || S.y > z) { a = Math.min(a, S.y - 10); z = Math.max(z, S.y + 10); } }
@@ -132,8 +133,8 @@ function drawBar() {
   if (o) { out.push(bar(o, L[1], '#fff', 'rgba(255,255,255,.2)')); if (full(o) && full(p)) { const s = Math.max(o.born, p.born), t = Math.min(o.died, p.died); if (t > s && t > a && s < z) out.push(`<rect x="${cx(s)}" y="${L[1] - 5}" width="${Math.max(1, cx(t) - cx(s))}" height="10" rx="2" fill="#ffffff66"><title>重なる年 ${gap(s, t)} 年</title></rect>`); } }
   const lk = S.k[0] === 'e' ? new Set([...W.before(S.k.slice(2)).map(l => l.a), ...W.after(S.k.slice(2)).map(l => l.b)]) : new Set(), cur = S.k[0] === 'e' ? S.k.slice(2) : '';
   const top = z - a > 900 ? 1 : z - a > 260 ? 2 : 3;
-  data.events.forEach(e => { if (e.y < a || e.y > z || e.w > top && !lk.has(e.id) && e.id !== cur) return; const me = e.id === cur; out.push(`<circle data-go="e:${e.id}" cx="${X(e.y)}" cy="${e.lane === 'jp' ? L[2] : L[3]}" r="${me ? 5 : e.w === 1 ? 3.2 : 2.4}" fill="${me ? '#fff' : lk.has(e.id) ? '#c79bff' : '#E69445'}" ${me ? 'stroke="#E69445" stroke-width="2"' : ''}><title>${esc(e.name)}　${spanText(e)}</title></circle>`); });
-  const m = evYears(p); for (const q in m) if (q >= a && q <= z) { const h = Math.min(10, 2 + m[q] * 1.5); out.push(`<rect x="${X(+q) - 1}" y="${L[4] - h + 4}" width="2" height="${h}" fill="#f0b578" opacity=".8"><title>${yearText(+q)}　同じ時代を生きた人の出来事や作品 ${m[q]}</title></rect>`); }
+  data.events.forEach(e => { if (e.y < a || e.y > z || e.w > top && !lk.has(e.id) && e.id !== cur) return; const me = e.id === cur; out.push(`<circle data-go="e:${e.id}" cx="${X(e.y)}" cy="${e.lane === 'jp' ? L[2] : L[3]}" r="${me ? 5 : e.w === 1 ? 3.2 : 2.4}" fill="${me ? '#fff' : lk.has(e.id) ? '#c79bff' : 'var(--world)'}" ${me ? 'stroke="var(--world)" stroke-width="2"' : ''}><title>${esc(e.name)}　${spanText(e)}</title></circle>`); });
+  const m = evYears(p); for (const q in m) if (q >= a && q <= z) { const h = Math.min(10, 2 + m[q] * 1.5); out.push(`<rect x="${X(+q) - 1}" y="${L[4] - h + 4}" width="2" height="${h}" fill="var(--worldL)" opacity=".8"><title>${yearText(+q)}　同じ時代を生きた人の出来事や作品 ${m[q]}</title></rect>`); }
   if (!mob) out.push([[p ? '主軸' : '', L[0]], [o ? '選んだ人' : '', L[1]], ['日本', L[2]], ['世界', L[3]], [p ? '同時代' : '', L[4]]].map(([t, y]) => t ? `<text x="0" y="${y + 4}">${t}</text>` : '').join(''));
   const name = (q, y, c) => q && full(q) && q.died >= a && q.born <= z ? `<text class="halo" x="${Math.max(gut(), Math.min(w - tw(nick(q)) - 12, cx(q.born) + 6))}" y="${y + 4}" style="fill:${c};font-size:11px;font-weight:600">${esc(nick(q))}</text>` : '';
   out.push(name(p, L[0], '#eafaff'), name(o, L[1], '#fff'));
@@ -144,7 +145,7 @@ function drawBar() {
 function drawHead() {
   const p = P(), o = O(); $('#miniYear').textContent = Y4(S.y); $('#tlYear').innerHTML = S.y < 0 ? _(`<small>前</small>${-S.y}`, `${-S.y}<small>BC</small>`) : S.y;
   const era = W.agesAt(S.y).filter(g => g.lane === 'jp').sort((a, b) => a.w - b.w)[0];
-  $('#tlEra').textContent = [era && `日本は${era.short}`, p && `${nick(p)} ${ageShort(p, S.y)}`, o && `${nick(o)} ${ageShort(o, S.y)}`, S.who && _(`${whoName()}だけ表示`, `${whoName()} only`)].filter(Boolean).join(' ／ ');
+  const g = !EN && gengo(S.y); $('#tlEra').innerHTML = [g || era && `日本は${era.short}`, p && `${nick(p)} ${ageShort(p, S.y)}`, o && `${nick(o)} ${ageShort(o, S.y)}`, S.who && _(`${whoName()}だけ表示`, `${whoName()} only`)].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('<i> ／ </i>');
 }
 
 // ── 帯：同時代の人を一生の長さで並べる／出来事を地域ごとに流す ──
