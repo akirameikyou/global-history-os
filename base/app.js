@@ -85,7 +85,8 @@ const Yx = x => { const a = u(S.win[0]), z = u(S.win[1]); return v(a + (x - gut(
 // ── 針は画面の真ん中に止まり、年代のほうが動く（?hari=0 で、針が動く前の形） ──
 const PIN = !/[?&]hari=0/.test(location.search); if (PIN) document.body.classList.add('pin');
 const nx = () => PIN ? NX : X(S.y); let SPAN = 0; // SPAN＝見えている幅（u の目盛りで）
-const spanFit = s => Math.max(u(S.y + 6) - u(S.y - 6), Math.min(u(END) - u(FIRST), s));
+const spanFit = s => Math.max(u(S.y + 6) - u(S.y - 6), Math.min(spanOf(FIRST, END), s));
+function spanOf(a, z) { const w = wide() - gut() - 16, c = u(S.y); return Math.max((c - u(Math.max(FIRST, a))) / (NX - gut()), (u(Math.min(END, z)) - c) / Math.max(1, wide() - 16 - NX)) * w; } // いまの年を真ん中に置いて、a から z までが両側に入る幅
 function pin(anim, y = S.y) { const w = wide() - gut() - 16; SPAN = spanFit(SPAN); const a = u(y) - (NX - gut()) / w * SPAN; pin.y = S.y; slide(a, a + SPAN, anim); }
 function slide(a1, z1, anim) {
   const id = ++setWin.id; if (!anim || calm.matches) { S.win = [v(a1), v(z1)]; return drawTime(); }
@@ -94,7 +95,7 @@ function slide(a1, z1, anim) {
   requestAnimationFrame(f);
 }
 function setWin(a, z, anim) {
-  if (PIN) { SPAN = u(Math.min(END, z)) - u(Math.max(FIRST, a)); return pin(anim); }
+  if (PIN) { SPAN = spanOf(a, z); return pin(anim); }
   a = Math.max(FIRST, a); z = Math.min(END, z); if (z - a < 12) { const m = (a + z) / 2; a = m - 6; z = m + 6; if (z > END) { z = END; a = z - 12; } }
   const id = ++setWin.id; if (!anim || calm.matches) { S.win = [a, z]; return drawTime(); }
   const [a0, z0] = S.win.map(u), a1 = u(a), z1 = u(z), t0 = performance.now();
@@ -106,7 +107,7 @@ function frame(anim) { // 主軸の一生が入る窓。主軸がいなければ
   const p = P(); let a, z;
   if (full(p) && !walk) { const d = Math.max(8, (p.died - p.born) * .14); a = p.born - d; z = p.died + d; if (S.y < a || S.y > z) { a = Math.min(a, S.y - 10); z = Math.max(z, S.y + 10); } }
   else { const r = Math.max(40, (T0 - S.y) * .3); a = S.y - r; z = S.y + r; }
-  if (PIN) { const w = wide() - gut() - 16, c = u(S.y); SPAN = Math.max((c - u(Math.max(FIRST, a))) / (NX - gut()), (u(Math.min(END, z)) - c) / (wide() - 16 - NX)) * w; return pin(anim); } // いまの年を真ん中に置いて、一生が両側に入る幅
+  if (PIN) { SPAN = spanOf(a, z); return pin(anim); }
   if (anim) setWin(a, z, true); else { setWin.id++; S.win = [Math.max(FIRST, a), Math.min(END, z)]; }
 }
 
@@ -535,7 +536,7 @@ addEventListener('pointermove', e => {
   if (p.length === 1) { if (!g0.moved && Math.abs(e.clientX - g0.x) < 4) return; g0.moved = true; if (g0.onRows) dragged = true; if (PIN) return setYear(v(g0.u - (p[0] - g0.p[0]) * k), true); if (g0.yr) return setYear(Math.max(S.win[0], Math.min(S.win[1], Yx(p[0])))); let s = (p[0] - g0.p[0]) * k; s = Math.min(Math.max(s, g0.w[1] - u(END)), g0.w[0] - u(FIRST)); setWin(v(g0.w[0] - s), v(g0.w[1] - s)); }
   else if (g0.p.length === 2) { g0.moved = true; const f = Math.abs(g0.p[0] - g0.p[1]) / Math.max(20, Math.abs(p[0] - p[1])); if (PIN) { SPAN = g0.s * f; return pin(); } const c = g0.w[0] + ((g0.p[0] + g0.p[1]) / 2 - gut()) * k; setWin(v(c - (c - g0.w[0]) * f), v(Math.min(u(END), c + (g0.w[1] - c) * f))); }
 });
-['pointerup', 'pointercancel'].forEach(t => addEventListener(t, e => { if (!pts.delete(e.pointerId)) return; if (PIN && g0.moved && !pts.size) pin(true); if (t === 'pointerup' && !g0.moved && !g0.onRows) { if (g0.t) go(g0.t.dataset.go); else setYear(Yx(px(e))); } setTimeout(() => { dragged = false; }, 0); }));
+['pointerup', 'pointercancel'].forEach(t => addEventListener(t, e => { if (!pts.delete(e.pointerId)) return; if (pts.size) { Object.assign(g0, { u: u(S.y), s: SPAN, w: S.win.map(u), p: [...pts.values()], yr: false, moved: true }); return; } /* 片方の指を離したら、残った指の今の位置から数え直す（年が飛ばないように） */ if (PIN && g0.moved && !pts.size) pin(true); if (t === 'pointerup' && !g0.moved && !g0.onRows) { if (g0.t) go(g0.t.dataset.go); else setYear(Yx(px(e))); } setTimeout(() => { dragged = false; }, 0); }));
 tl.addEventListener('click', e => e.stopPropagation());
 tl.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1, PageDown: -10, PageUp: 10 }[e.key]; if (d) { e.preventDefault(); setYear(S.y + d || Math.sign(d)); } });
 $('#tlBar').addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); const k = (u(S.win[1]) - u(S.win[0])) / wide() * e.deltaX, [a, z] = S.win.map(u); if (PIN) { wx = setYear.t0 && performance.now() - setYear.t0 < 300 ? wx + k : u(S.y) + k; setYear.t0 = performance.now(); return setYear(v(wx), true); } if (z + k <= u(END) && a + k >= u(FIRST)) setWin(v(a + k), v(z + k)); } else if (e.ctrlKey || !e.target.closest('#rows')) { e.preventDefault(); zoom(e.deltaY > 0 ? 1.18 : .85, px(e)); } }, { passive: false });
