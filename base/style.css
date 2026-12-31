@@ -139,6 +139,8 @@ body.bare{--tlh:0px;--rowsH:0px}@media (min-width:821px){body.x-tl{--tlh:0px;--r
 #who{display:block;margin:0 16px 8px;flex:none;max-width:calc(100% - 32px)}select.tgl.on{border-color:var(--focus);color:var(--focusL)}select optgroup,select option{background:#0b1622;color:#e6ecf1}
 .stance{margin:8px 0 0;padding:6px 10px;border-left:2px solid var(--focus);font-size:12.5px;line-height:1.6;color:var(--ink,#e6ecf1)}.stance b{display:block;font-size:11px;font-weight:600;color:var(--focusL)}
 .mk.per.nm:not(.foc):not(.two) .l{visibility:inherit}.mk.per.nm.mute:not(.foc):not(.two):not(:hover) .l{visibility:hidden}
+/* 年の数字の書体：Jost の細字から 0–9 と B・C だけを取り出したもの。Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)、SIL Open Font License 1.1 (http://scripts.sil.org/OFL)。サイトの中から読む */
+@font-face{font-family:"Jost";font-style:normal;font-weight:300;font-display:swap;src:url(fonts/jost-300-num.woff2) format("woff2");unicode-range:U+30-39,U+42-43}
 /* いまの年：ほかの意味に使っていないオリーブ（出来事の橙と、鮮やかさをそろえてある）。数字は針の真上に置き、針と同じ色にする */
 :root{--now:#d1d07d;--num:"Jost","Century Gothic","Futura",var(--sans)}
 #tl .hari{stroke:var(--now);stroke-width:1.5;fill:var(--now)}#tl path.hari{stroke:none}body.rows #line{background:var(--now)}
