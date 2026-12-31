@@ -428,12 +428,14 @@ function drawGeo() { // 地球の層の欄
 $('#geoBtn').onclick = () => { const p = $('#pGeo'); p.hidden = !p.hidden; $('#geoBtn').setAttribute('aria-expanded', !p.hidden); if (!p.hidden) { if (S.view === 'JAPAN') view('WORLD'); front(p); } drawGeo(); tidy(); };
 $('#pGeo').addEventListener('input', e => { if (e.target.id === 'month') geo.month = Number(e.target.value); });
 let atT = 0; $('#globeViz').addEventListener('pointermove', e => { if (!geo || $('#pGeo').hidden || atT) return; atT = setTimeout(() => { atT = 0; const t = geo.at(e.clientX, e.clientY), n = $('#geoAt'); if (n && t) n.textContent = t; }, 90); });
+// つなぐ線の高さ。離れた二点では、地球の面に潜らない高さまで上げる（three-globe の曲線は、155度あたりから先で地面を割る）
+const arcAlt = ({ a, b }) => { const r = Math.PI / 180, t = Math.acos(Math.max(-1, Math.min(1, Math.sin(a.lat * r) * Math.sin(b.lat * r) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.cos((a.lng - b.lng) * r)))); return Math.max(t * .16, ((1 + .08 * t - .25 * Math.cos(t / 2)) / (.75 * Math.cos(t / 4)) - 1) / 1.5); };
 async function globe() {
   try {
     const { default: Globe } = await import('https://esm.sh/globe.gl@2.46.2?deps=three-globe@2.45.2'), h = document.createElement('div'); $('#globeViz').append(h);
     world = Globe({ rendererConfig: { preserveDrawingBuffer: !!navigator.webdriver } })(h).globeImageUrl('https://unpkg.com/three-globe@2.45.2/example/img/earth-blue-marble.jpg').backgroundColor('#050c16').atmosphereColor('#4aa8d8').atmosphereAltitude(.15)
       .htmlTransitionDuration(0).htmlLat('lat').htmlLng('lng').htmlAltitude(.004).htmlElement(m => { if (!m.el) { m.el = face(m); paint(m.el, m); } return m.el; }).htmlElementVisibilityModifier((n, on) => { n.style.visibility = on ? 'visible' : 'hidden'; })
-      .arcStartLat(d => d.a.lat).arcStartLng(d => d.a.lng).arcEndLat(d => d.b.lat).arcEndLng(d => d.b.lng).arcColor(() => ['#c79bff55', '#e6d4ff']).arcStroke(.35).arcAltitudeAutoScale(.32).arcDashLength(.5).arcDashGap(.12).arcDashAnimateTime(calm.matches ? 0 : 3200).arcsTransitionDuration(300);
+      .arcStartLat(d => d.a.lat).arcStartLng(d => d.a.lng).arcEndLat(d => d.b.lat).arcEndLng(d => d.b.lng).arcColor(() => ['#c79bff55', '#e6d4ff']).arcStroke(.35).arcAltitude(arcAlt).arcDashLength(.5).arcDashGap(.12).arcDashAnimateTime(calm.matches ? 0 : 3200).arcsTransitionDuration(300);
     const fit = () => world.width(innerWidth).height(innerHeight).globeOffset([0, TB.isBare ? 0 : small.matches ? -90 : document.body.classList.contains('x-tl') ? 0 : S.rows ? -innerHeight * .2 : -62]); fit(); addEventListener('resize', fit); globe.fit = fit;
     world.controls().autoRotate = false; const o = placeNow(); world.pointOfView({ lat: (o?.lat ?? 32) - 5, lng: o?.lng ?? 138, altitude: small.matches ? 2.7 : 1.9 });
     let last = 0; world.controls().addEventListener('change', () => { const t = performance.now(); if (t - last > 120) { last = t; tidy(); } clearTimeout(globe.t); globe.t = setTimeout(tidy, 160); });
