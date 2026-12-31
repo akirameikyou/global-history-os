@@ -414,7 +414,7 @@
 
 <div id="globeViz"></div>
 <div id="japanMap" hidden></div>
-<div class="attrib" id="attrib">地球: NASA Blue Marble</div>
+<div class="attrib" id="attrib">地球: NASA Blue Marble（2004年の衛星画像）</div>
 
 <div class="title">
   <h1>葛飾北斎</h1>
@@ -863,7 +863,7 @@ document.getElementById('spaceSeg').addEventListener('click',e=>{const b=e.targe
   if(State.spaceView==='JAPAN'){ gW.hidden=true;jM.hidden=false; document.getElementById('attrib').textContent='地理院タイル（https://maps.gsi.go.jp）';
     State.nowMode=false; document.getElementById('nowBtn').classList.remove('on'); // JAPAN詳細はNOW(HOLDINGS)対象外
     if(!map)initMap(); else setTimeout(()=>{map.resize();renderJapan();focusSelection();},30); }
-  else { jM.hidden=true;gW.hidden=false; document.getElementById('attrib').textContent='地球: NASA Blue Marble';
+  else { jM.hidden=true;gW.hidden=false; document.getElementById('attrib').textContent='地球: NASA Blue Marble（2004年の衛星画像）';
     setTimeout(()=>{const s=sz();world.width(s.w).height(s.h);focusSelection();},20); }
   renderWorld(); renderLeftBottom(true); syncLegend(); // 左下パネルの意味を切替（JAPAN=WORKS / WORLD=時間・NOW）
 });
@@ -1504,5 +1504,8 @@ renderLeftBottom(true); syncTimeLabels(); drawTL(); emit();
 if(window.innerWidth<=640){ const jb=document.querySelector('#spaceSeg button[data-v="JAPAN"]'); if(jb)jb.click(); }
 window.addEventListener('resize',()=>{drawTL(); if(State.spaceView==='WORLD'){const s=sz();world.width(s.w).height(s.h);} if(map)map.resize(); syncMobileTL();});
 syncMobileTL(); // 初期位置合わせ
+// 寄った所だけ細かい地球の画像（人物地球・万次郎と同じ部品）。日本の地図を出している間は休む。?fine=0 で読まない
+if(new URLSearchParams(location.search).get('fine')!=='0') import('../assets/earth/fine_earth.js?v=20261227b').then(m=>m.fineOnGlobe(world,{paused:()=>State.spaceView==='JAPAN'})).then(f=>{window.__fine=f;}).catch(e=>console.error('細かい地球を読めませんでした（元の地球のまま）',e));
+window.__world=world; // 確かめ用
 </script>
 </body></html>
