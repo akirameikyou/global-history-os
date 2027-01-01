@@ -319,6 +319,15 @@
   .dcard::-webkit-scrollbar{width:6px} .dcard::-webkit-scrollbar-thumb{background:rgba(102,224,255,.25);border-radius:3px}
   @keyframes cardIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .dcard .dc-head{cursor:move;user-select:none}
+  /* 周年記念の水引：カードの上辺に留める。はみ出した花が切れないよう、中身だけを送る */
+  .dcard.anniv{overflow:visible;display:flex;flex-direction:column}
+  .dcard.anniv .dc-head{position:relative;min-height:60px;flex:none}
+  .dcard.anniv .dc-title{padding-right:104px}
+  .dcard.anniv .dc-body{margin-top:8px;overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(102,224,255,.25) transparent}
+  .dcard.anniv .dc-act{flex:none;align-self:flex-start}
+  .am,.aw{position:absolute;pointer-events:none}
+  .am{right:18px;width:76px;height:76px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+  .aw{right:12px;width:88px;text-align:center;font:14px/1 Questrial,"Century Gothic",sans-serif;letter-spacing:.02em;color:#f2dcaa}
   .dcard .dc-x{position:absolute;top:8px;right:9px;background:transparent;border:0;color:var(--sub);font-size:14px;cursor:pointer;z-index:2}
   .dcard .dc-tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;font-weight:700;padding-right:22px}
   .dcard .dc-title{font-family:var(--serif);font-size:19px;font-weight:700;margin-top:6px;line-height:1.3}
@@ -702,6 +711,7 @@
     <div class="dc-tag" id="dcTag"></div>
     <div class="dc-title" id="dcTitle"></div>
     <div class="dc-sub" id="dcSub"></div>
+    <div id="dcAnniv"></div>
   </div>
   <div class="dc-body" id="dcBody"></div>
   <button class="dc-act" id="dcAct" type="button" hidden>地点を見る</button>
@@ -716,6 +726,7 @@ import { ueshibaWorld as WORLD0 } from '../data/ueshiba_world.js?v=20261115g';
 import { aikidoDojos as NETWORK0, aikidoDojoFoundings as FOUND0, aikidoFirstContacts as FIRST0 } from '../data/ueshiba_spread.js?v=20261115g';
 import { UI } from '../data/ueshiba_i18n.js?v=20261225a';
 import { dojoMarksJP, dojoMarksWorld, dojoDetails, dojoPlaces } from '../data/ueshiba_dojo_marks.js?v=20270101a'; // 道場の印（scripts/build_ueshiba_dojo_marks.py で生成）
+import { annivOf, annivHead } from './annivMark.js?v=20270101b'; // 周年記念の水引
 import { EN } from '../data/ueshiba_en.js?v=20261211d';
 
 // ---------- 言語（?lang=en で英語。無ければ日本語）----------
@@ -938,22 +949,28 @@ function positionCard(src) {
   const c = detailCard, M = 12, W = innerWidth;
   // カードは年代バーの上で止める（重ならない）。長い時はカードの中で送る
   const tbTop = document.getElementById('timelineBar').getBoundingClientRect().top, Ht = Math.min(innerHeight, tbTop - 4);
-  c.style.maxHeight = Math.max(220, Ht - (W <= 640 ? 52 : 12) - M) + 'px';
+  const up = c.classList.contains('anniv') ? (W <= 640 ? 3 : 16) : 0; // 水引が上のボタンや画面の端にかからないよう、その分だけ下げる
+  c.style.maxHeight = Math.max(220, Ht - (W <= 640 ? 52 : 12) - up - M) + 'px';
   const cw = c.offsetWidth || 340, ch = c.offsetHeight || 200; let x, y;
-  if (W <= 640) { c.style.left = '8px'; c.style.top = '52px'; return; }
+  if (W <= 640) { c.style.left = '8px'; c.style.top = 52 + up + 'px'; return; }
   if (src && src.getBoundingClientRect) { const r = src.getBoundingClientRect(); x = r.right + M; if (x + cw > W - M) x = r.left - cw - M; y = r.top; }
   else if (src && typeof src.x === 'number') { x = src.x + M; y = src.y + M; }
   else { const lr = leftColRight(); x = lr ? lr + M : 24; y = 120; }
-  c.style.left = clamp(x, M, W - cw - M) + 'px'; c.style.top = clamp(y, 12, Ht - ch - M) + 'px';
+  c.style.left = clamp(x, M, W - cw - M) + 'px'; c.style.top = clamp(y, 12 + up, Ht - ch - M) + 'px';
 }
-function showCard({ kind, tag, title, sub, html, look }, src) {
-  detailCard.className = 'dcard' + (kind ? ' k-' + kind : '');
+function annivFont() { // 「Anniversary」の書体。使う文字だけを、水引のあるカードを初めて開いた時に読む
+  if (document.getElementById('annivFont')) return;
+  const l = document.createElement('link'); l.id = 'annivFont'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Questrial&text=Aniversy&display=swap'; document.head.appendChild(l);
+}
+function showCard({ kind, tag, title, sub, html, look, anniv }, src) {
+  detailCard.className = 'dcard' + (kind ? ' k-' + kind : '') + (anniv ? ' anniv' : '');
+  document.getElementById('dcAnniv').innerHTML = anniv ? annivHead(anniv, isEn) : ''; if (anniv) annivFont(); // 道場以外のカードでは必ず消える
   document.getElementById('dcTag').textContent = tag;
   document.getElementById('dcTitle').textContent = title;
   document.getElementById('dcSub').textContent = sub || '';
   const b = document.getElementById('dcBody'); b.innerHTML = html || ''; bindTerms(b);
   const act = document.getElementById('dcAct'); act.hidden = !look; act.onclick = look ? e => { e.stopPropagation(); goTo(look); } : null;
-  detailCard.hidden = false; detailCard.scrollTop = 0; positionCard(src);
+  detailCard.hidden = false; detailCard.scrollTop = b.scrollTop = 0; positionCard(src);
 }
 function closeCard() { detailCard.hidden = true; if (State.sel) setSel(null); }
 document.getElementById('dcClose').onclick = closeCard;
@@ -1591,7 +1608,8 @@ function openDojo(id, src) {
       ((d.place || d.address) ? '<div class="kv"><div class="k">' + T('kvAddr') + '</div><div class="v">' + placeHtml(d) + '</div></div>' : '') +
       (u ? '<div class="ev-links"><a class="main" href="' + esc(u) + '" target="_blank" rel="noopener">' + T('dojoSite') + '</a>' + (safeUrl(d.socialUrl) ? '<a href="' + esc(d.socialUrl) + '" target="_blank" rel="noopener">' + T('dojoSocial') + '</a>' : '') + '</div>' : '') +
       (d.source ? '<p class="dc-para" style="font-size:11px;color:var(--sub)">' + T('dojoSrc') + (isEn ? ': ' : '：') + esc(d.source) + '</p>' : '') + '</div>'; }).join('');
-  showCard({ kind: 'dojo', tag: T('tagDojo'), title: dojoTitleOf(m[2]), sub: '', html, look: 'dojo:' + id }, src);
+  const ns = open.map(x => annivOf(DOJO_DETAILS[x], new Date().getFullYear())), anniv = ns.every(n => n === ns[0]) ? ns[0] : 0; // 一枚に複数の道場があり、周年が違う時は付けない
+  showCard({ kind: 'dojo', tag: T('tagDojo'), title: dojoTitleOf(m[2]), sub: '', html, look: 'dojo:' + id, anniv }, src);
 }
 function attribHtml() { // 下の注記：地図の出典（JAPAN）と、道場の場所の出典（道場を出している時）
   let h = T('attrib'); if (Dojo.view === 'JAPAN') h = h.replace(/^[^<]*/, T('attribMapJP'));
